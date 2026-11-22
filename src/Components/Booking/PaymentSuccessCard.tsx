@@ -2,9 +2,10 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, ShieldCheck, ArrowRight } from "lucide-react";
+import { CheckCircle2, ShieldCheck, ArrowRight, Calendar, Clock } from "lucide-react";
 import { useBookingModal } from "@/context/BookingContext";
 import WhatsAppIcon from "@/Components/Shared/WhatsAppIcon";
+import { formatDateDisplay, formatTimeDisplay } from "@/utils/timeValidation";
 
 interface PaymentSuccessCardProps {
   title?: string;
@@ -27,22 +28,48 @@ export default function PaymentSuccessCard({
 
   const [resolvedBookingId, setResolvedBookingId] = useState<string>(bookingId || "");
   const [resolvedAmount, setResolvedAmount] = useState<string>(amount ? String(amount) : "");
+  const [resolvedDate, setResolvedDate] = useState<string>("");
+  const [resolvedTime, setResolvedTime] = useState<string>("");
+  const [resolvedFleet, setResolvedFleet] = useState<string>("");
+  const [resolvedPickup, setResolvedPickup] = useState<string>("");
+  const [resolvedDropoff, setResolvedDropoff] = useState<string>("");
 
   useEffect(() => {
-    if (!resolvedBookingId && typeof window !== "undefined") {
+    if (typeof window !== "undefined") {
       const storedId = sessionStorage.getItem("last_booking_id");
-      if (storedId) setResolvedBookingId(storedId);
+      if (storedId && !resolvedBookingId) setResolvedBookingId(storedId);
 
       const storedAmt = sessionStorage.getItem("last_booking_amount");
       if (storedAmt && !resolvedAmount) setResolvedAmount(storedAmt);
+
+      const storedDate = sessionStorage.getItem("last_booking_date");
+      if (storedDate) setResolvedDate(storedDate);
+
+      const storedTime = sessionStorage.getItem("last_booking_time");
+      if (storedTime) setResolvedTime(storedTime);
+
+      const storedFleet = sessionStorage.getItem("last_booking_fleet");
+      if (storedFleet) setResolvedFleet(storedFleet);
+
+      const storedPickup = sessionStorage.getItem("last_booking_pickup");
+      if (storedPickup) setResolvedPickup(storedPickup);
+
+      const storedDropoff = sessionStorage.getItem("last_booking_dropoff");
+      if (storedDropoff) setResolvedDropoff(storedDropoff);
     }
   }, [resolvedBookingId, resolvedAmount]);
 
   const displayName = customerName || bookingData?.name?.trim() || "Valued Customer";
   const displayBookingId = resolvedBookingId || "CONFIRMED";
+  const displayDate = bookingData?.pickupDate || resolvedDate;
+  const displayTime = bookingData?.pickupTime || resolvedTime;
+  const displayFleet = bookingData?.selectedFleet || resolvedFleet;
+  const displayPickup = bookingData?.pickup || resolvedPickup;
+  const displayDropoff = bookingData?.dropoff || resolvedDropoff;
 
+  const dateSnippet = displayDate ? ` on ${formatDateDisplay(displayDate)}${displayTime ? ` at ${formatTimeDisplay(displayTime)} SGT` : ""}` : "";
   const whatsappMessage = encodeURIComponent(
-    `Hi Singapore Maxicabs! I just completed my Stripe payment for Booking Reference: ${displayBookingId} (${displayName}). Could you please share the driver dispatch details when ready? Thank you!`
+    `Hi Singapore Maxicabs! I just completed my Stripe payment for Booking Reference: ${displayBookingId} (${displayName})${dateSnippet}. Could you please share the driver dispatch details when ready? Thank you!`
   );
   const whatsappUrl = `https://wa.me/6588006006?text=${whatsappMessage}`;
 
@@ -88,27 +115,51 @@ export default function PaymentSuccessCard({
             </span>
           </div>
 
-          {bookingData?.selectedFleet && (
-            <div className="flex justify-between items-center">
-              <span className="text-[#5F6B7A]">Confirmed Vehicle</span>
-              <span className="font-semibold">{bookingData.selectedFleet}</span>
-            </div>
-          )}
-
-          {bookingData?.pickup && (
+          {displayDate && (
             <div className="flex justify-between items-center text-xs">
-              <span className="text-[#5F6B7A]">Pickup</span>
-              <span className="font-medium text-right truncate max-w-[220px]">
-                {bookingData.pickup}
+              <span className="text-[#5F6B7A] font-medium flex items-center gap-1.5">
+                <Calendar className="w-3.5 h-3.5 text-[#C6A45A]" />
+                Scheduled Date
+              </span>
+              <span className="font-bold text-[#071E3B]">
+                {formatDateDisplay(displayDate)}
               </span>
             </div>
           )}
 
-          {bookingData?.dropoff && (
+          {displayTime && (
+            <div className="flex justify-between items-center text-xs">
+              <span className="text-[#5F6B7A] font-medium flex items-center gap-1.5">
+                <Clock className="w-3.5 h-3.5 text-[#C6A45A]" />
+                Pickup Time
+              </span>
+              <span className="font-bold text-[#C6A45A]">
+                {formatTimeDisplay(displayTime)} SGT
+              </span>
+            </div>
+          )}
+
+          {displayFleet && (
+            <div className="flex justify-between items-center text-xs">
+              <span className="text-[#5F6B7A]">Confirmed Vehicle</span>
+              <span className="font-semibold text-[#071E3B]">{displayFleet}</span>
+            </div>
+          )}
+
+          {displayPickup && (
+            <div className="flex justify-between items-center text-xs">
+              <span className="text-[#5F6B7A]">Pickup</span>
+              <span className="font-medium text-right truncate max-w-[220px] text-[#071E3B]">
+                {displayPickup}
+              </span>
+            </div>
+          )}
+
+          {displayDropoff && (
             <div className="flex justify-between items-center text-xs">
               <span className="text-[#5F6B7A]">Dropoff</span>
-              <span className="font-medium text-right truncate max-w-[220px]">
-                {bookingData.dropoff}
+              <span className="font-medium text-right truncate max-w-[220px] text-[#071E3B]">
+                {displayDropoff}
               </span>
             </div>
           )}

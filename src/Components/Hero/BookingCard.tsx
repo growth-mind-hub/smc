@@ -154,17 +154,17 @@ export default function BookingCard() {
             </div>
           </div>
 
-          {/* Luggage */}
+          {/* Bags */}
           <div className="px-3 sm:px-3.5 py-2 sm:py-2.5 bg-white rounded-xl flex items-center justify-between gap-2 sm:gap-3 shadow-sm">
             <span className="text-[#5F6B7A] text-[11px] sm:text-xs font-bold font-manrope uppercase tracking-tight shrink-0 pr-1.5 sm:pr-2">
-              Luggage
+              Bags
             </span>
             <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
               <button
                 type="button"
                 onClick={() => handleLuggageChange(bookingData.luggage - 1)}
                 className="w-7 h-7 sm:w-8 sm:h-8 bg-[#F8F7F4] hover:bg-slate-200 active:bg-slate-300 rounded-lg flex items-center justify-center text-[#071E3B] text-base font-bold font-manrope transition-colors cursor-pointer"
-                aria-label="Decrease luggage"
+                aria-label="Decrease bags"
               >
                 −
               </button>
@@ -175,7 +175,7 @@ export default function BookingCard() {
                 type="button"
                 onClick={() => handleLuggageChange(bookingData.luggage + 1)}
                 className="w-7 h-7 sm:w-8 sm:h-8 bg-[#F8F7F4] hover:bg-slate-200 active:bg-slate-300 rounded-lg flex items-center justify-center text-[#071E3B] text-base font-bold font-manrope transition-colors cursor-pointer"
-                aria-label="Increase luggage"
+                aria-label="Increase bags"
               >
                 +
               </button>

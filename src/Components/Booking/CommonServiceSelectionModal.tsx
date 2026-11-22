@@ -70,7 +70,6 @@ export default function CommonServiceSelectionModal() {
       id: "airport",
       title: "Airport Transfer",
       displayTitle: "Arrival / Departure",
-      discount: "10% OFF",
       fromPrice: `From $${minAirportFare}`,
       fare: minAirportFare,
       fleet: "Mercedes-Benz V-Class / Toyota Vellfire",
@@ -84,7 +83,6 @@ export default function CommonServiceSelectionModal() {
       id: "hourly",
       title: "Hourly Charter",
       displayTitle: "Hourly Charter",
-      discount: "10% OFF",
       fromPrice: `From $${minHourlyRate}/hr`,
       fare: minHourlyRate,
       fleet: "Toyota Vellfire / Alphard Executive",
@@ -98,13 +96,12 @@ export default function CommonServiceSelectionModal() {
       id: "city",
       title: "City Transfer",
       displayTitle: "City Transfer",
-      discount: "10% OFF",
       fromPrice: `From $${minCityFare}`,
       fare: minCityFare,
       fleet: "Toyota Vellfire / Alphard",
       slug: "6-seater",
       description: `Effortless hotel, office, and point-to-point journeys across Singapore. Fixed rates from $${minCityFare}.`,
-      tags: ["Direct Route", "Zero Surge", "Luggage Assist"],
+      tags: ["Direct Route", "Zero Surge", "Bags Assist"],
       icon: <Car className="w-3.5 h-3.5 text-[#C6A45A]" />,
       bgImage: "/images/Home/what_are_you_booking.png",
     },
@@ -112,7 +109,6 @@ export default function CommonServiceSelectionModal() {
       id: "tour",
       title: "City Tour",
       displayTitle: "City Tour",
-      discount: "10% OFF",
       fromPrice: `From $${minCityTourFare}`,
       fare: minCityTourFare,
       fleet: "Mercedes-Benz Vito / Toyota HiAce",
@@ -182,16 +178,11 @@ export default function CommonServiceSelectionModal() {
 
             {/* Bottom Content Area */}
             <div className="relative z-10 p-3.5 sm:p-5 pt-6 bg-gradient-to-t from-[#0B1220]/95 via-[#0B1220]/80 to-transparent flex flex-col gap-1.5 sm:gap-2">
-              {/* Title & Discount Badge */}
+              {/* Title */}
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <h3 className="text-sm sm:text-base font-bold text-white tracking-wide font-manrope">
-                    {item.displayTitle}
-                  </h3>
-                  <span className="px-1.5 py-0.5 rounded bg-[#FEF3C7] text-[#92400E] text-[10px] font-bold font-manrope tracking-tight">
-                    {item.discount}
-                  </span>
-                </div>
+                <h3 className="text-sm sm:text-base font-bold text-white tracking-wide font-manrope">
+                  {item.displayTitle}
+                </h3>
                 <ChevronRight className="w-4 h-4 text-white group-hover:translate-x-1 transition-transform shrink-0" />
               </div>
 

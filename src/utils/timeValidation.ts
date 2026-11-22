@@ -1,7 +1,7 @@
 /**
  * Time and Form Validation Utilities for Singapore Maxi Cabs
  *
- * Late-night operations window: 10:00 PM (22:00) to 6:00 AM (06:00) UAE timezone (Asia/Dubai).
+ * Mid-night operations window: 10:00 PM (22:00) to 6:00 AM (06:00).
  */
 
 export interface UAETimeInfo {
@@ -9,12 +9,13 @@ export interface UAETimeInfo {
   minutes: number;
   timeString: string;
   isLateNight: boolean;
+  isMidnight: boolean;
 }
 
 /**
  * Returns the current time converted to UAE timezone (Asia/Dubai, UTC+4).
  * Asia/Dubai does not observe Daylight Saving Time.
- * Late-night window: 10:00 PM (22:00) to 6:00 AM (06:00) UAE time.
+ * Mid-night window: 10:00 PM (22:00) to 6:00 AM (06:00) UAE time.
  */
 export function getUAETime(date: Date = new Date()): UAETimeInfo {
   const formatter = new Intl.DateTimeFormat("en-US", {
@@ -31,7 +32,7 @@ export function getUAETime(date: Date = new Date()): UAETimeInfo {
   const hours = hourPart ? parseInt(hourPart.value, 10) % 24 : 0;
   const minutes = minutePart ? parseInt(minutePart.value, 10) : 0;
 
-  // Window: 10:00 PM (22:00) to 6:00 AM (06:00) UAE
+  // Window: 10:00 PM (22:00) to 6:00 AM (06:00)
   // 22:00 - 23:59: hours >= 22
   // 00:00 - 05:59: hours < 6
   const isLateNight = hours >= 22 || hours < 6;
@@ -48,18 +49,19 @@ export function getUAETime(date: Date = new Date()): UAETimeInfo {
     minutes,
     timeString: `${displayTime} (UAE)`,
     isLateNight,
+    isMidnight: isLateNight,
   };
 }
 
 /**
- * Helper to check if current moment in UAE timezone is late night (10 PM to 6 AM).
+ * Helper to check if current moment in UAE timezone is mid night (10 PM to 6 AM).
  */
 export function isCurrentTimeUAENight(date: Date = new Date()): boolean {
-  return getUAETime(date).isLateNight;
+  return getUAETime(date).isMidnight;
 }
 
 /**
- * Checks if a selected pickup time falls within the late-night window
+ * Checks if a selected pickup time falls within the mid-night window
  * of 10:00 PM (22:00) to 6:00 AM (06:00).
  *
  * Supported formats:
@@ -89,6 +91,7 @@ export function isNightOrEarlyMorningTime(timeStr?: string): boolean {
 }
 
 export const isLateNightPickupTime = isNightOrEarlyMorningTime;
+export const isMidnightPickupTime = isNightOrEarlyMorningTime;
 
 /**
  * Validates passenger contact and journey details
@@ -142,17 +145,23 @@ export function validateBookingDetails(data: {
 
 /**
  * Formats a YYYY-MM-DD date string into a luxury readable string, e.g. "Wed, 25 Nov 2026"
+ * Uses UTC parsing to prevent any local timezone day-shift.
  */
 export function formatDateDisplay(dateStr?: string): string {
   if (!dateStr) return "—";
   try {
-    const parts = dateStr.split("-").map(Number);
+    const cleanDate = dateStr.split("T")[0].trim();
+    const parts = cleanDate.split("-").map(Number);
     if (parts.length !== 3) return dateStr;
     const [year, month, day] = parts;
     if (!year || !month || !day) return dateStr;
-    const date = new Date(year, month - 1, day);
+
+    // Use UTC date to completely avoid local timezone shift
+    const date = new Date(Date.UTC(year, month - 1, day, 12, 0, 0));
     if (isNaN(date.getTime())) return dateStr;
+
     return date.toLocaleDateString("en-US", {
+      timeZone: "UTC",
       weekday: "short",
       day: "numeric",
       month: "short",

@@ -212,7 +212,7 @@ export default function PricingSection() {
                       {row.luggage && (
                         <span
                           className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[#F7F5EF] text-[#071E3B] font-bold text-xs font-manrope border border-[#E9ECEF]"
-                          title={`${row.luggage} Luggage`}
+                          title={`${row.luggage} Bags`}
                         >
                           <Luggage className="w-3.5 h-3.5 text-[#C6A45A]" />
                           <span>{row.luggage}</span>
@@ -303,7 +303,7 @@ export default function PricingSection() {
                         {row.luggage && (
                           <span
                             className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white border border-[#E9ECEF] text-xs font-bold text-[#071E3B]"
-                            title={`${row.luggage} Luggage`}
+                            title={`${row.luggage} Bags`}
                           >
                             <Luggage className="w-3.5 h-3.5 text-[#C6A45A]" />
                             <span>{row.luggage}</span>

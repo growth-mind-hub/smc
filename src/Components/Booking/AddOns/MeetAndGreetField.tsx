@@ -57,7 +57,7 @@ export default function MeetAndGreetField({ onRemove }: MeetAndGreetFieldProps) 
       </div>
 
       <p className="text-xs text-[#667085] font-manrope leading-relaxed">
-        Includes dedicated terminal greeting, 60-min flight delay buffer, and chauffeur luggage assistance.
+        Includes dedicated terminal greeting, 60-min flight delay buffer, and chauffeur bags assistance.
       </p>
     </div>
   );

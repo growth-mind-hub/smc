@@ -302,7 +302,7 @@ export default function CustomDateTimePicker({
           </span>
           {isNight && (
             <span className="ml-1 text-[10px] font-extrabold text-[#8A5A00] bg-[#FFF8E7] px-1.5 py-0.5 rounded flex items-center gap-0.5">
-              <Moon className="w-2.5 h-2.5" /> Night
+              <Moon className="w-2.5 h-2.5" /> Mid Night
             </span>
           )}
         </div>
@@ -447,6 +447,7 @@ export default function CustomDateTimePicker({
                     disabled={isPast}
                     onClick={() => {
                       onDateChange(iso);
+                      setIsCalendarExpanded(false);
                     }}
                     className={`w-8 h-8 sm:w-9 sm:h-9 mx-auto rounded-xl flex items-center justify-center text-xs font-manrope transition-all cursor-pointer relative ${
                       isPast
@@ -640,7 +641,7 @@ export default function CustomDateTimePicker({
           <div className="p-2.5 bg-[#FAF7F0] rounded-xl border border-[#C6A45A]/40 flex items-start gap-2 text-[11px] text-[#8A5A00] font-manrope leading-tight animate-in fade-in">
             <Moon className="w-3.5 h-3.5 shrink-0 text-[#8A5A00] mt-0.5" />
             <span>
-              <strong>Late-Night Transfer Window (10:00 PM – 6:00 AM SGT):</strong> A +$10 SGD dispatch surcharge is automatically applied to confirm dedicated night drivers.
+              <strong>Mid-Night Transfer Window (10:00 PM – 6:00 AM SGT):</strong> A +$10 SGD dispatch surcharge is automatically applied to confirm dedicated night drivers.
             </span>
           </div>
         )}

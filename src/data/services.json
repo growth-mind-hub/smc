@@ -321,7 +321,7 @@
         { "vehicle": "13-Seater Minibus Crew Change (Bulk Luggage)", "rate": "$85 SGD" },
         { "vehicle": "3-Hour Port Standby / Medical Escort", "rate": "$210 SGD" },
         { "vehicle": "8-Hour Full Day Maritime Agent Charter", "rate": "$520 SGD" },
-        { "vehicle": "Late Night / Round-The-Clock Dispatch", "rate": "Fixed Rate + $10" }
+        { "vehicle": "Mid Night / Round-The-Clock Dispatch", "rate": "Fixed Rate + $10" }
       ],
       "faqs": [
         {

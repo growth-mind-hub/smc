@@ -83,7 +83,7 @@ export default function FleetDetailTemplate({ vehicle }: { vehicle: VehicleDetai
 
   const specs = [
     { label: "Passengers", value: vehicle.pax },
-    { label: "Luggage", value: vehicle.bags },
+    { label: "Bags", value: vehicle.bags },
     { label: "Arrival Driveway Pickup", value: vehicle.arrivalDrivewayPickup || vehicle.meetAndGreet },
     { label: "3-Hour Charter", value: liveCharter3h },
     { label: "8-Hour Charter", value: liveCharter8h },

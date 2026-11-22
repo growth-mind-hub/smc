@@ -11,7 +11,7 @@ import ChildSeatField from "./AddOns/ChildSeatField";
 import AdditionalStopField from "./AddOns/AdditionalStopField";
 import WheelchairField from "./AddOns/WheelchairField";
 import CustomDateTimePicker from "./CustomDateTimePicker";
-import { isNightOrEarlyMorningTime, validateBookingDetails, getUAETime } from "@/utils/timeValidation";
+import { isNightOrEarlyMorningTime, validateBookingDetails } from "@/utils/timeValidation";
 
 interface Step2CardProps {
   isModal?: boolean;
@@ -24,8 +24,6 @@ export default function Step2Card({ isModal = true }: Step2CardProps) {
   const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false);
 
   const isNightPickup = isNightOrEarlyMorningTime(bookingData.pickupTime);
-  const uaeTime = getUAETime();
-  const isBookingCreationNight = uaeTime.isLateNight;
   const [selectedAddOnIds, setSelectedAddOnIds] = useState<string[]>(() => {
     if (bookingData.selectedAddOnIds && bookingData.selectedAddOnIds.length > 0) {
       return bookingData.selectedAddOnIds;
@@ -194,16 +192,16 @@ export default function Step2Card({ isModal = true }: Step2CardProps) {
           timeError={hasAttemptedSubmit ? formErrors.pickupTime : undefined}
         />
 
-        {/* UAE Late-Night Operations Notice if user booking during UAE night */}
-        {isBookingCreationNight && (
+        {/* Mid-Night Operations Notice if user scheduled during mid-night hours */}
+        {isNightPickup && (
           <div className="self-stretch p-3 bg-[#FAF7F0] rounded-xl border border-[#C6A45A]/40 flex items-start gap-2.5 text-xs text-[#8A5A00] font-manrope animate-in fade-in">
             <Moon className="w-4 h-4 shrink-0 text-[#8A5A00] mt-0.5" />
             <div className="flex flex-col gap-0.5 leading-relaxed">
               <span className="font-bold text-[#071E3B]">
-                Late-Night Booking Operations (10:00 PM – 6:00 AM UAE Time)
+                Mid-Night Transfer Window (10:00 PM – 6:00 AM SGT)
               </span>
               <span>
-                Current UAE Time: <strong>{uaeTime.timeString}</strong>. Bookings submitted during late-night UAE hours are confirmed directly with our Operations Desk via WhatsApp.{isNightPickup ? " A +$10 SGD late-night transfer surcharge applies for night pickups." : ""}
+                Your scheduled pickup is during mid-night hours. A +$10 SGD mid-night transfer surcharge applies to your journey.
               </span>
             </div>
           </div>
@@ -310,7 +308,7 @@ export default function Step2Card({ isModal = true }: Step2CardProps) {
           <div className="self-stretch p-3 bg-white rounded-xl border border-[#7A8593] flex justify-start items-center overflow-hidden focus-within:border-[#C6A45A] focus-within:ring-1 focus-within:ring-[#C6A45A] transition-all">
             <textarea
               rows={2}
-              placeholder="Eg. Flight SQ 321, extra luggage buffer, or special stop request..."
+              placeholder="Eg. Flight SQ 321, extra bags buffer, or special stop request..."
               value={bookingData.specialRequests}
               onChange={(e) => updateBookingData({ specialRequests: e.target.value })}
               className="flex-1 text-sm sm:text-xs font-normal font-manrope leading-relaxed text-[#071E3B] placeholder:text-[#667085] outline-none bg-transparent resize-none"

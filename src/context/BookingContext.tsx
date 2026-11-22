@@ -476,6 +476,14 @@ export function BookingModalProvider({ children }: { children: ReactNode }) {
             sessionStorage.setItem("last_booking_id", response.booking_id || "");
             sessionStorage.setItem("last_booking_amount", String(response.amount || ""));
             sessionStorage.setItem("last_booking_currency", response.currency || "SGD");
+            sessionStorage.setItem("last_booking_date", bookingData.pickupDate || "");
+            sessionStorage.setItem("last_booking_time", bookingData.pickupTime || "");
+            sessionStorage.setItem("last_booking_fleet", bookingData.selectedFleet || "");
+            sessionStorage.setItem("last_booking_pickup", bookingData.pickup || "");
+            sessionStorage.setItem("last_booking_dropoff", bookingData.dropoff || "");
+            sessionStorage.setItem("last_booking_pax", String(bookingData.passengers || 7));
+            sessionStorage.setItem("last_booking_bags", String(bookingData.luggage || 5));
+            sessionStorage.setItem("last_booking_customer", bookingData.name || "");
           } catch {}
           // Navigate to Stripe checkout URL
           window.location.href = response.stripe_checkout_url;

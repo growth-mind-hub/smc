@@ -238,17 +238,17 @@ export default function AirportTransferCard({ isModal = true }: AirportTransferC
             </div>
           </div>
 
-          {/* Luggage */}
+          {/* Bags */}
           <div className="px-3 py-2 sm:py-2.5 bg-[#F8F7F4] rounded-lg border border-slate-200/90 flex justify-between items-center gap-2">
             <span className="text-[#5F6B7A] text-xs font-semibold font-manrope leading-4 shrink-0 pr-1">
-              Luggage
+              Bags
             </span>
             <div className="flex items-center gap-1.5 sm:gap-2">
               <button
                 type="button"
                 onClick={() => handleLuggageChange(bookingData.luggage - 1)}
                 className="w-6 h-6 bg-white rounded-sm shadow-[0px_0px_0px_1px_rgba(0,0,0,0.09)] flex justify-center items-center text-[#5F6B7A] text-xs font-bold font-manrope hover:bg-slate-100 active:scale-95 transition-all cursor-pointer"
-                aria-label="Decrease luggage"
+                aria-label="Decrease bags"
               >
                 -
               </button>
@@ -259,7 +259,7 @@ export default function AirportTransferCard({ isModal = true }: AirportTransferC
                 type="button"
                 onClick={() => handleLuggageChange(bookingData.luggage + 1)}
                 className="w-6 h-6 bg-white rounded-sm shadow-[0px_0px_0px_1px_rgba(0,0,0,0.09)] flex justify-center items-center text-[#5F6B7A] text-xs font-bold font-manrope hover:bg-slate-100 active:scale-95 transition-all cursor-pointer"
-                aria-label="Increase luggage"
+                aria-label="Increase bags"
               >
                 +
               </button>
