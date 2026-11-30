@@ -1,62 +1,50 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Phone } from "lucide-react";
 import WhatsAppIcon from "@/Components/Shared/WhatsAppIcon";
+import { useBookingModal } from "@/context/BookingContext";
+import { resolveSlugFromApiVehicle } from "@/lib/fleetResolver";
 
 export default function Footer() {
-  const footerData = {
-    brand: {
-      name: "SINGAPORE MAXICABS",
-      description:
-        "Airport transfers, corporate transport, and comfortable rides across Singapore with fixed flat rates.",
-      whatsappHref: "https://wa.me/6588006006",
-    },
-    columns: [
-      {
-        title: "FLEET",
-        links: [
-          { label: "6-Seater Maxi Cab", href: "/fleets/6-seater" },
-          { label: "7-Seater Maxi Cab", href: "/fleets/7-seater" },
-          { label: "9-Seater Maxi Cab", href: "/fleets/9-seater" },
-          { label: "13-Seater Minibus", href: "/fleets/13-seater" },
-          { label: "Wheelchair Cab", href: "/fleets/wheelchair-cab" },
-          { label: "VIP Lounge", href: "/fleets/vip-lounge" },
-        ],
-      },
-      {
-        title: "MAXI CAB TYPE",
-        links: [
-          { label: "6-Seater Maxi Cab", href: "/fleets/6-seater" },
-          { label: "7-Seater Maxi Cab", href: "/fleets/7-seater" },
-          { label: "9-Seater Maxi Cab", href: "/fleets/9-seater" },
-          { label: "13-Seater Minibus", href: "/fleets/13-seater" },
-          { label: "Wheelchair Maxi Cab", href: "/fleets/wheelchair-cab" },
-          { label: "Executive Minibus", href: "/fleets/13-seater" },
-        ],
-      },
-      {
-        title: "SERVICES",
-        links: [
-          { label: "Airport Transfers", href: "/services/airport-transfers" },
-          { label: "VIP Limousine & Chauffeur", href: "/services/vip-delegate-limousine" },
-          { label: "City Tours & Sightseeing", href: "/services/city-tours-sightseeing" },
-          { label: "Corporate Transport", href: "/services/corporate-business" },
-          { label: "Weddings & Special Occasions", href: "/services/weddings-special-occasions" },
-          { label: "Shipping Crew & Port Services", href: "/services/shipping-crew-agent-services" },
-        ],
-      },
-      {
-        title: "COMPANY",
-        links: [
-          { label: "About Us", href: "/about" },
-          { label: "Contact", href: "/contact" },
-          { label: "Pricing Matrix", href: "/pricing" },
-          { label: "Corporate Accounts", href: "/corporate" },
-          { label: "All Fleets", href: "/fleets" },
-        ],
-      },
-    ],
+  const { vehicles: liveVehicles, isLoadingVehicles } = useBookingModal();
+
+  const activeVehicles = React.useMemo(() => {
+    if (!liveVehicles || liveVehicles.length === 0) return [];
+    return liveVehicles.filter((v) => v.status !== "inactive" && v.isActive !== false);
+  }, [liveVehicles]);
+
+  const fleetLinks = activeVehicles.map((v) => ({
+    label: v.name,
+    href: `/fleets/${resolveSlugFromApiVehicle(v)}`,
+  }));
+
+  const isTwoColFleet = fleetLinks.length > 7;
+
+  const serviceLinks = [
+    { label: "Airport Transfers", href: "/services/airport-transfers" },
+    { label: "VIP Limousine & Chauffeur", href: "/services/vip-delegate-limousine" },
+    { label: "City Tours & Sightseeing", href: "/services/city-tours-sightseeing" },
+    { label: "Corporate Transport", href: "/services/corporate-business" },
+    { label: "Weddings & Special Occasions", href: "/services/weddings-special-occasions" },
+    { label: "Shipping Crew & Port Services", href: "/services/shipping-crew-agent-services" },
+  ];
+
+  const companyLinks = [
+    { label: "About Us", href: "/about" },
+    { label: "Contact", href: "/contact" },
+    { label: "Pricing Matrix", href: "/pricing" },
+    { label: "Corporate Accounts", href: "/corporate" },
+    { label: "All Fleets", href: "/fleets" },
+  ];
+
+  const brandInfo = {
+    name: "SINGAPORE MAXICABS",
+    description:
+      "Airport transfers, corporate transport, and comfortable rides across Singapore with fixed flat rates.",
+    whatsappHref: "https://wa.me/6588006006",
   };
 
   return (
@@ -76,7 +64,7 @@ export default function Footer() {
               />
               <div className="flex flex-col items-start">
                 <span className="text-xs sm:text-sm font-extrabold text-[#071E3B] uppercase tracking-[2px] sm:tracking-[2.64px] font-manrope leading-tight">
-                  {footerData.brand.name}
+                  {brandInfo.name}
                 </span>
                 <span className="text-[10px] text-[#C6A45A] font-semibold uppercase tracking-wider">
                   Your Preferred Chauffeurs
@@ -85,13 +73,13 @@ export default function Footer() {
             </Link>
 
             <p className="text-xs sm:text-sm font-normal text-[#667085] font-manrope leading-relaxed max-w-sm">
-              {footerData.brand.description}
+              {brandInfo.description}
             </p>
 
             {/* WhatsApp Booking Pill */}
             <div className="flex flex-wrap items-center gap-2 pt-1">
               <a
-                href={footerData.brand.whatsappHref}
+                href={brandInfo.whatsappHref}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-3.5 py-2 bg-[#ECFDF3] rounded-xl border border-[#16803C]/40 inline-flex items-center gap-2 text-[#16803C] text-xs sm:text-sm font-bold font-manrope hover:bg-emerald-100 transition-colors active:scale-95"
@@ -112,15 +100,22 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* 4 Link Columns (2 columns per row on mobile, 4 on desktop) */}
-          <div className="lg:col-span-4 grid grid-cols-2 sm:grid-cols-4 gap-6 sm:gap-8">
-            {footerData.columns.map((col, idx) => (
-              <div key={idx} className="flex flex-col gap-3">
-                <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#071E3B] font-inter">
-                  {col.title}
-                </h4>
-                <ul className="flex flex-col gap-2">
-                  {col.links.map((link, lIdx) => (
+          {/* Link Columns: Single FLEET section (1 col if <= 7, 2 cols if > 7) + SERVICES + COMPANY */}
+          <div className={`lg:col-span-4 grid grid-cols-2 ${isTwoColFleet ? "sm:grid-cols-4" : "sm:grid-cols-3"} gap-6 sm:gap-8`}>
+            {/* FLEET Column */}
+            <div className={`flex flex-col gap-3 ${isTwoColFleet ? "col-span-2" : "col-span-1"}`}>
+              <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#071E3B] font-inter">
+                FLEET
+              </h4>
+              <ul className={isTwoColFleet ? "grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2" : "flex flex-col gap-2"}>
+                {isLoadingVehicles && fleetLinks.length === 0 ? (
+                  Array.from({ length: 4 }).map((_, sIdx) => (
+                    <li key={sIdx} className="h-4 w-28 bg-slate-100 rounded animate-pulse my-1" />
+                  ))
+                ) : fleetLinks.length === 0 ? (
+                  <li className="text-xs text-[#667085] font-manrope">No fleets available</li>
+                ) : (
+                  fleetLinks.map((link, lIdx) => (
                     <li key={lIdx}>
                       <Link
                         href={link.href}
@@ -129,10 +124,48 @@ export default function Footer() {
                         {link.label}
                       </Link>
                     </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+                  ))
+                )}
+              </ul>
+            </div>
+
+            {/* SERVICES Column */}
+            <div className="flex flex-col gap-3">
+              <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#071E3B] font-inter">
+                SERVICES
+              </h4>
+              <ul className="flex flex-col gap-2">
+                {serviceLinks.map((link, lIdx) => (
+                  <li key={lIdx}>
+                    <Link
+                      href={link.href}
+                      className="text-xs sm:text-sm font-normal text-[#667085] hover:text-[#071E3B] font-manrope leading-5 transition-colors block py-0.5"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* COMPANY Column */}
+            <div className="flex flex-col gap-3">
+              <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#071E3B] font-inter">
+                COMPANY
+              </h4>
+              <ul className="flex flex-col gap-2">
+                {companyLinks.map((link, lIdx) => (
+                  <li key={lIdx}>
+                    <Link
+                      href={link.href}
+                      className="text-xs sm:text-sm font-normal text-[#667085] hover:text-[#071E3B] font-manrope leading-5 transition-colors block py-0.5"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </div>
 

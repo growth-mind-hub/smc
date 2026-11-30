@@ -2,8 +2,7 @@
 
 import React, { useState } from "react";
 import { useBookingModal } from "@/context/BookingContext";
-import { ArrowRight, ChevronDown, Info, X } from "lucide-react";
-import fleetData from "@/data/fleet.json";
+import { ArrowRight, Info, X } from "lucide-react";
 import LocationAutocompleteInput from "./LocationAutocompleteInput";
 import { getRecommendedFleet } from "@/utils/recommendation";
 import { getVehicleFareForBooking } from "@/utils/serviceResolver";
@@ -23,7 +22,7 @@ export default function AirportTransferCard({ isModal = true }: AirportTransferC
   );
   const meetGreetPrice = meetGreetAddOn?.price ?? 20;
 
-  // Derive fleet options from live API vehicles with fallback to fleet.json
+  // Derive fleet options strictly from live API vehicles
   const fleetOptions =
     vehicles && vehicles.length > 0
       ? vehicles.map((v) => {
@@ -38,21 +37,7 @@ export default function AirportTransferCard({ isModal = true }: AirportTransferC
             fare,
           };
         })
-      : fleetData.vehicles.map((v) => ({
-          id: v.id,
-          numericId:
-            v.id === "6-seater"
-              ? 1
-              : v.id === "7-seater"
-              ? 3
-              : v.id === "9-seater"
-              ? 12
-              : 6,
-          slug: v.slug || v.id,
-          name: v.name,
-          model: v.model,
-          fare: getVehicleFareForBooking({ slug: v.slug, passengerCapacity: v.paxCount }, bookingData, services),
-        }));
+      : [];
 
   const handlePaxChange = (newPax: number) => {
     const val = Math.max(1, Math.min(13, newPax));

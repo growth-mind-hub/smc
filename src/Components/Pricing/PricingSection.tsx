@@ -1,15 +1,20 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import pricingData from "@/data/pricing.json";
 import { ShieldCheck, Clock, Plane, ArrowRight, Users, Luggage } from "lucide-react";
 import { useBookingModal } from "@/context/BookingContext";
+import { resolveSlugFromApiVehicle } from "@/lib/fleetResolver";
 import WhatsAppIcon from "@/Components/Shared/WhatsAppIcon";
 import Link from "next/link";
-import { resolveSlugFromApiVehicle } from "@/lib/fleetResolver";
 
 export default function PricingSection() {
-  const { openModal, vehicles: liveVehicles } = useBookingModal();
+  const { openModal, vehicles: liveVehicles, isLoadingVehicles } = useBookingModal();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const handleBookVehicle = (slug: string, name: string, fareStr: string) => {
     const fare = parseInt(fareStr.replace(/[^0-9]/g, "")) || 65;
@@ -21,104 +26,41 @@ export default function PricingSection() {
     });
   };
 
-  // Derive matrix rows from pricingData.matrix, enriching with live API rates where available
-  const matrixRows = (() => {
-    // 1. Map all canonical vehicles from pricing matrix
-    const rows = pricingData.matrix.map((item) => {
-      // Find matching vehicle from live API by apiId or exact/close name match
-      const liveMatch = liveVehicles?.find(
-        (v) =>
-          v.id === item.apiId ||
-          v.name.toLowerCase().trim() === item.name.toLowerCase().trim() ||
-          (item.id === "mercedes-e-class" && v.name.toLowerCase().includes("e class")) ||
-          (item.id === "mercedes-s-class" && v.name.toLowerCase().includes("s class")) ||
-          (item.id === "6-seater" && (v.passengerCapacity === 6 || v.name.toLowerCase().includes("alphard"))) ||
-          (item.id === "7-seater" && (v.name.toLowerCase().includes("vito") || v.name.toLowerCase().includes("viano"))) ||
-          (item.id === "mercedes-v-class" && v.name.toLowerCase().includes("v-class")) ||
-          (item.id === "9-seater" && v.passengerCapacity === 9) ||
-          (item.id === "13-seater" && v.name.toLowerCase().includes("13") && !v.name.toLowerCase().includes("vip")) ||
-          (item.id === "vip-lounge" && (v.name.toLowerCase().includes("vip") || v.name.toLowerCase().includes("executive"))) ||
-          (item.id === "wheelchair-cab" && v.name.toLowerCase().includes("wheelchair")) ||
-          (item.id === "23-seater" && v.passengerCapacity === 23)
-      );
+  // Derive matrix rows strictly from live backend API vehicles (0 hardcoded fleets)
+  const matrixRows = React.useMemo(() => {
+    if (!liveVehicles || liveVehicles.length === 0) return [];
 
-      const pointToPoint = liveMatch?.prices?.departure_transfer?.amount
-        ? `$${liveMatch.prices.departure_transfer.amount} SGD`
-        : item.pointToPoint;
+    return liveVehicles
+      .filter((v) => v.status !== "inactive" && v.isActive !== false)
+      .map((v) => {
+        const slug = resolveSlugFromApiVehicle(v);
+        const pointToPointVal =
+          v.prices?.departure_transfer?.amount ?? v.prices?.arrival?.amount;
+        const meetAndGreetVal = v.prices?.arrival?.amount;
+        const hourlyRate = v.prices?.hourly?.amount;
+        const charter3hVal =
+          v.prices?.hourly?.threeHourAmount ??
+          (hourlyRate != null ? hourlyRate * 3 : undefined);
+        const charter8hVal =
+          v.prices?.hourly?.eightHourAmount ??
+          (hourlyRate != null ? hourlyRate * 8 : undefined);
 
-      const meetAndGreet = liveMatch?.prices?.arrival?.amount
-        ? `$${liveMatch.prices.arrival.amount} SGD`
-        : item.meetAndGreet;
-
-      const hourlyRate = liveMatch?.prices?.hourly?.amount;
-      const charter3h = liveMatch?.prices?.hourly?.threeHourAmount
-        ? `$${liveMatch.prices.hourly.threeHourAmount} SGD`
-        : hourlyRate
-        ? `$${hourlyRate * 3} SGD`
-        : item.charter3h;
-
-      const charter8h = liveMatch?.prices?.hourly?.eightHourAmount
-        ? `$${liveMatch.prices.hourly.eightHourAmount} SGD`
-        : hourlyRate
-        ? `$${hourlyRate * 8} SGD`
-        : item.charter8h;
-
-      const pax = liveMatch?.passengerCapacity ? String(liveMatch.passengerCapacity) : item.pax;
-      const luggage = liveMatch?.luggageCapacity ? String(liveMatch.luggageCapacity) : item.luggage;
-      const description =
-        liveMatch?.description ||
-        (item as any).description ||
-        item.model ||
-        "Executive luxury transport";
-
-      return {
-        id: String(liveMatch?.id ?? item.id),
-        slug: liveMatch ? resolveSlugFromApiVehicle(liveMatch) : item.slug,
-        name: liveMatch?.name || item.name,
-        description,
-        pax,
-        luggage,
-        pointToPoint,
-        meetAndGreet,
-        charter3h,
-        charter8h,
-      };
-    });
-
-    // 2. Append any live API vehicles that might not be in the static matrix
-    if (liveVehicles && liveVehicles.length > 0) {
-      liveVehicles.forEach((v) => {
-        const alreadyIncluded = rows.some(
-          (r) =>
-            r.id === String(v.id) ||
-            r.name.toLowerCase().trim() === v.name.toLowerCase().trim()
-        );
-        if (!alreadyIncluded) {
-          const pointToPoint =
-            v.prices?.departure_transfer?.amount ||
-            v.prices?.arrival?.amount ||
-            70;
-          const meetAndGreet =
-            v.prices?.arrival?.amount || pointToPoint + 10;
-          const hourlyRate = v.prices?.hourly?.amount || 65;
-          rows.push({
-            id: String(v.id),
-            slug: resolveSlugFromApiVehicle(v),
-            name: v.name,
-            description: v.description || v.vehicleType || "Executive Maxi Cab",
-            pax: `${v.passengerCapacity || 7}`,
-            luggage: `${v.luggageCapacity || 5}`,
-            pointToPoint: `$${pointToPoint} SGD`,
-            meetAndGreet: `$${meetAndGreet} SGD`,
-            charter3h: `$${hourlyRate * 3} SGD`,
-            charter8h: `$${hourlyRate * 8} SGD`,
-          });
-        }
+        return {
+          id: String(v.id),
+          slug,
+          name: v.name,
+          model: v.vehicleType || v.description || v.name,
+          pax: String(v.passengerCapacity ?? 0),
+          luggage: String(v.luggageCapacity ?? 0),
+          pointToPoint: pointToPointVal != null ? `$${pointToPointVal} SGD` : "—",
+          meetAndGreet: meetAndGreetVal != null ? `$${meetAndGreetVal} SGD` : "—",
+          charter3h: charter3hVal != null ? `$${charter3hVal} SGD` : "—",
+          charter8h: charter8hVal != null ? `$${charter8hVal} SGD` : "—",
+        };
       });
-    }
+  }, [liveVehicles]);
 
-    return rows;
-  })();
+  const showSkeleton = !mounted || (isLoadingVehicles && matrixRows.length === 0);
 
   const getGuaranteeIcon = (iconName: string) => {
     switch (iconName) {
@@ -188,22 +130,49 @@ export default function PricingSection() {
 
           {/* Mobile Pricing Cards (shown on < md) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:hidden">
-            {matrixRows.map((row) => (
+            {showSkeleton ? (
+              Array.from({ length: 4 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="bg-white rounded-2xl border border-[#E9ECEF] p-5 h-56 animate-pulse flex flex-col justify-between gap-4"
+                >
+                  <div className="flex justify-between">
+                    <div className="space-y-2 w-2/3">
+                      <div className="h-5 bg-slate-200 rounded w-3/4" />
+                      <div className="h-3 bg-slate-100 rounded w-1/2" />
+                    </div>
+                    <div className="h-6 w-14 bg-slate-100 rounded" />
+                  </div>
+                  <div className="h-16 bg-slate-100 rounded-xl" />
+                  <div className="flex gap-2">
+                    <div className="h-10 bg-slate-100 rounded-lg flex-1" />
+                    <div className="h-10 bg-slate-200 rounded-lg flex-1" />
+                  </div>
+                </div>
+              ))
+            ) : matrixRows.length === 0 ? (
+              <div className="col-span-full py-10 px-4 text-center bg-slate-50 rounded-2xl border border-slate-200">
+                <p className="text-sm font-semibold text-[#071E3B] font-manrope">
+                  No fleets available at the moment.
+                </p>
+              </div>
+            ) : (
+              matrixRows.map((row) => (
               <div
                 key={row.id}
                 className="bg-white rounded-2xl border border-[#E9ECEF] p-5 flex flex-col justify-between gap-4 shadow-xs"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0 pr-1 flex-1">
+                    <div className="min-w-0 pr-1">
                       <Link
                         href={`/fleets/${row.slug}`}
-                        className="font-bold text-lg text-[#071E3B] hover:text-[#C6A45A] transition-colors font-manrope block leading-snug truncate"
+                        className="font-bold text-lg text-[#071E3B] hover:text-[#C6A45A] transition-colors font-manrope block leading-snug"
                       >
                         {row.name}
                       </Link>
-                      <span className="block text-xs text-[#667085] mt-0.5 font-manrope truncate max-w-[240px]" title={row.description}>
-                        {row.description}
+                      <span className="block text-xs text-[#667085] mt-0.5 font-manrope line-clamp-1">
+                        {row.model}
                       </span>
                     </div>
                     {/* Capacity icons: Pax & Luggage */}
@@ -218,7 +187,7 @@ export default function PricingSection() {
                       {row.luggage && (
                         <span
                           className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[#F7F5EF] text-[#071E3B] font-bold text-xs font-manrope border border-[#E9ECEF]"
-                          title={`${row.luggage} Luggage`}
+                          title={`${row.luggage} Bags`}
                         >
                           <Luggage className="w-3.5 h-3.5 text-[#C6A45A]" />
                           <span>{row.luggage}</span>
@@ -228,14 +197,10 @@ export default function PricingSection() {
                   </div>
 
                   {/* Rates Breakdown */}
-                  <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2 bg-[#F8F7F4] p-3 rounded-xl border border-slate-100 text-center">
+                  <div className="mt-4 grid grid-cols-3 gap-2 bg-[#F8F7F4] p-3 rounded-xl border border-slate-100 text-center">
                     <div className="flex flex-col">
                       <span className="text-[10px] text-[#667085] uppercase font-bold font-inter">Point-to-Point</span>
                       <span className="text-base font-bold text-[#C6A45A] font-manrope">{row.pointToPoint}</span>
-                    </div>
-                    <div className="flex flex-col">
-                      <span className="text-[10px] text-[#667085] uppercase font-bold font-inter">Arrival Pickup</span>
-                      <span className="text-sm font-semibold text-[#8A5A00] font-manrope">{row.meetAndGreet}</span>
                     </div>
                     <div className="flex flex-col">
                       <span className="text-[10px] text-[#667085] uppercase font-bold font-inter">3h Charter</span>
@@ -265,24 +230,52 @@ export default function PricingSection() {
                   </button>
                 </div>
               </div>
-            ))}
+              ))
+            )}
           </div>
 
           {/* Desktop Table Container (hidden on < md) */}
           <div className="hidden md:block w-full rounded-2xl border border-[#E9ECEF] overflow-hidden shadow-xs">
-            <table className="w-full text-left border-collapse table-fixed">
+            <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-[#071E3B] text-white text-sm font-bold font-manrope">
-                  <th className="py-4 px-6 w-[28%]">Vehicle</th>
-                  <th className="py-4 px-3 text-center w-[12%]">Capacity</th>
-                  <th className="py-4 px-3 text-center w-[15%]">Point-to-Point</th>
-                  <th className="py-4 px-3 text-center w-[15%]">Arrival Driveway Pickup</th>
-                  <th className="py-4 px-3 text-center w-[15%]">3h Charter</th>
-                  <th className="py-4 px-3 text-center w-[15%]">8h Charter</th>
+                  <th className="py-4 px-6">Vehicle</th>
+                  <th className="py-4 px-4 text-center">Capacity</th>
+                  <th className="py-4 px-4 text-center">Point-to-Point</th>
+                  <th className="py-4 px-4 text-center">3h Charter</th>
+                  <th className="py-4 px-4 text-center">8h Charter</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {matrixRows.map((row, idx) => (
+                {showSkeleton ? (
+                  Array.from({ length: 5 }).map((_, idx) => (
+                    <tr key={idx} className={idx % 2 === 0 ? "bg-white" : "bg-[#F7F5EF]"}>
+                      <td className="py-4 px-6">
+                        <div className="h-5 bg-slate-200 rounded w-48 animate-pulse mb-1.5" />
+                        <div className="h-3.5 bg-slate-100 rounded w-32 animate-pulse" />
+                      </td>
+                      <td className="py-4 px-4 text-center">
+                        <div className="h-6 bg-slate-100 rounded w-20 mx-auto animate-pulse" />
+                      </td>
+                      <td className="py-4 px-4 text-center">
+                        <div className="h-5 bg-slate-100 rounded w-16 mx-auto animate-pulse" />
+                      </td>
+                      <td className="py-4 px-4 text-center">
+                        <div className="h-5 bg-slate-100 rounded w-16 mx-auto animate-pulse" />
+                      </td>
+                      <td className="py-4 px-4 text-center">
+                        <div className="h-5 bg-slate-100 rounded w-16 mx-auto animate-pulse" />
+                      </td>
+                    </tr>
+                  ))
+                ) : matrixRows.length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="py-12 text-center text-sm text-[#667085] font-manrope">
+                      No fleets available at the moment.
+                    </td>
+                  </tr>
+                ) : (
+                  matrixRows.map((row, idx) => (
                   <tr
                     key={row.id}
                     className={`${
@@ -292,17 +285,17 @@ export default function PricingSection() {
                     <td className="py-4 px-6">
                       <Link
                         href={`/fleets/${row.slug}`}
-                        className="group flex flex-col min-w-0"
+                        className="group flex flex-col"
                       >
-                        <span className="font-semibold text-lg text-[#071E3B] group-hover:text-[#C6A45A] transition-colors font-manrope leading-7 truncate">
+                        <span className="font-semibold text-xl text-[#071E3B] group-hover:text-[#C6A45A] transition-colors font-manrope leading-8">
                           {row.name}
                         </span>
-                        <span className="text-xs font-normal text-[#667085] font-manrope leading-5 truncate block max-w-[260px]" title={row.description}>
-                          {row.description}
+                        <span className="text-sm font-normal text-[#667085] font-manrope leading-5">
+                          {row.model}
                         </span>
                       </Link>
                     </td>
-                    <td className="py-4 px-3 text-center font-manrope">
+                    <td className="py-4 px-4 text-center font-manrope">
                       <div className="inline-flex items-center justify-center gap-1.5">
                         <span
                           className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white border border-[#E9ECEF] text-xs font-bold text-[#071E3B]"
@@ -314,7 +307,7 @@ export default function PricingSection() {
                         {row.luggage && (
                           <span
                             className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white border border-[#E9ECEF] text-xs font-bold text-[#071E3B]"
-                            title={`${row.luggage} Luggage`}
+                            title={`${row.luggage} Bags`}
                           >
                             <Luggage className="w-3.5 h-3.5 text-[#C6A45A]" />
                             <span>{row.luggage}</span>
@@ -322,20 +315,18 @@ export default function PricingSection() {
                         )}
                       </div>
                     </td>
-                    <td className="py-4 px-3 text-center font-bold text-base text-[#C6A45A] font-manrope leading-6">
+                    <td className="py-4 px-4 text-center font-bold text-base text-[#C6A45A] font-manrope leading-6">
                       {row.pointToPoint}
                     </td>
-                    <td className="py-4 px-3 text-center text-sm font-semibold text-[#8A5A00] font-manrope leading-5">
-                      {row.meetAndGreet}
-                    </td>
-                    <td className="py-4 px-3 text-center text-sm font-semibold text-[#A77E3C] font-manrope leading-5">
+                    <td className="py-4 px-4 text-center text-sm font-semibold text-[#A77E3C] font-manrope leading-5">
                       {row.charter3h}
                     </td>
-                    <td className="py-4 px-3 text-center text-sm font-semibold text-[#A77E3C] font-manrope leading-5">
+                    <td className="py-4 px-4 text-center text-sm font-semibold text-[#A77E3C] font-manrope leading-5">
                       {row.charter8h}
                     </td>
                   </tr>
-                ))}
+                  ))
+                )}
               </tbody>
             </table>
           </div>

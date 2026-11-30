@@ -79,7 +79,7 @@ export function resolveServiceForBooking(
  * Computes the exact vehicle fare matching backend catalog pricing.
  */
 export function getVehicleFareForBooking(
-  vehicle: Partial<VehicleCard> & { slug?: string },
+  vehicle: Partial<VehicleCard>,
   booking: BookingServiceContext,
   services?: ServiceItem[]
 ): number {

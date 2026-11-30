@@ -1,9 +1,10 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { Clock, ShieldCheck, Users, ArrowRight } from "lucide-react";
 import WhatsAppIcon from "@/Components/Shared/WhatsAppIcon";
+import { useBookingModal } from "@/context/BookingContext";
 
 interface BookingValuePropsComponentProps {
   className?: string;
@@ -12,6 +13,12 @@ interface BookingValuePropsComponentProps {
 export default function BookingValueProps({
   className = "",
 }: BookingValuePropsComponentProps) {
+  const { vehicles: liveVehicles, isLoadingVehicles } = useBookingModal();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
   const whyBookItems = [
     {
       icon: <Clock className="w-5 h-5 text-[#C6A45A]" />,
@@ -35,12 +42,22 @@ export default function BookingValueProps({
     },
   ];
 
-  const rateReference = [
-    { name: "Mercedes Vito / Toyota Hiace 6S", price: "From $55" },
-    { name: "Mercedes Vito / Toyota Hiace 7S", price: "From $60" },
-    { name: "Mercedes Vito / Toyota Hiace 9S", price: "From $70" },
-    { name: "Toyota HiAce / Ford Transit 13S", price: "From $110" },
-  ];
+  const rateReference = React.useMemo(() => {
+    if (!liveVehicles || liveVehicles.length === 0) return [];
+    return liveVehicles
+      .filter((v) => v.status !== "inactive" && v.isActive !== false)
+      .slice(0, 4)
+      .map((v) => {
+        const priceNum =
+          v.prices?.departure_transfer?.amount ?? v.prices?.arrival?.amount ?? 70;
+        return {
+          name: v.name,
+          price: `From $${priceNum}`,
+        };
+      });
+  }, [liveVehicles]);
+
+  const showSkeleton = !mounted || (isLoadingVehicles && rateReference.length === 0);
 
   return (
     <div className={`flex flex-col gap-6 sm:gap-8 ${className}`}>
@@ -76,17 +93,28 @@ export default function BookingValueProps({
         </span>
 
         <div className="flex flex-col gap-3 divide-y divide-white/10">
-          {rateReference.map((r, idx) => (
-            <div
-              key={idx}
-              className="flex items-center justify-between text-xs sm:text-sm pt-2.5 first:pt-0"
-            >
-              <span className="text-white/90 font-manrope">{r.name}</span>
-              <span className="text-[#C6A45A] font-bold font-manrope shrink-0 ml-2">
-                {r.price}
-              </span>
-            </div>
-          ))}
+          {showSkeleton ? (
+            Array.from({ length: 4 }).map((_, idx) => (
+              <div key={idx} className="flex items-center justify-between pt-2.5 first:pt-0 animate-pulse">
+                <div className="h-3.5 w-36 bg-white/15 rounded" />
+                <div className="h-3.5 w-16 bg-[#C6A45A]/30 rounded" />
+              </div>
+            ))
+          ) : rateReference.length === 0 ? (
+            <p className="text-xs text-white/70 font-manrope">No fleets available right now.</p>
+          ) : (
+            rateReference.map((r, idx) => (
+              <div
+                key={idx}
+                className="flex items-center justify-between text-xs sm:text-sm pt-2.5 first:pt-0"
+              >
+                <span className="text-white/90 font-manrope">{r.name}</span>
+                <span className="text-[#C6A45A] font-bold font-manrope shrink-0 ml-2">
+                  {r.price}
+                </span>
+              </div>
+            ))
+          )}
         </div>
 
         <Link

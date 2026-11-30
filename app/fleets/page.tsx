@@ -9,7 +9,7 @@ export const revalidate = 60;
 export const metadata: Metadata = {
   title: "Our Fleet | Singapore Maxicabs - Executive Sedans, Maxi Cabs & Minibuses",
   description:
-    "Explore Singapore Maxicabs' luxury fleet section-wise: Executive Mercedes E & S-Class, Toyota Vellfire 6, 7 & 9-Seaters, and 13-Seater Minibuses.",
+    "Explore Singapore Maxicabs' luxury fleet: Executive Sedans, Spacious Maxi Cabs, and High-Capacity Minibuses for every journey.",
 };
 
 export default async function FleetsPage() {

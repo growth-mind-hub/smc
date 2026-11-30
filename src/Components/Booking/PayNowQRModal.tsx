@@ -57,7 +57,7 @@ export default function PayNowQRModal({
       `*Passenger Name:* ${bookingData.name || "Customer"}%0A` +
       `*WhatsApp:* ${bookingData.countryCode} ${bookingData.phone}%0A` +
       `*Service:* ${bookingData.serviceType}%0A` +
-      `*Fleet:* ${bookingData.selectedFleet || "7-Seater Maxi Cab"}%0A` +
+      `*Fleet:* ${bookingData.selectedFleet || "Selected Vehicle"}%0A` +
       `*Pickup:* ${bookingData.pickup}%0A` +
       `*Dropoff:* ${bookingData.dropoff}%0A` +
       `*Date & Time:* ${bookingData.pickupDate} at ${bookingData.pickupTime} SGT%0A` +

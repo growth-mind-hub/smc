@@ -23,9 +23,9 @@ import {
 } from "lucide-react";
 import WhatsAppIcon from "@/Components/Shared/WhatsAppIcon";
 import Link from "next/link";
-import { isNightOrEarlyMorningTime, validateBookingDetails, getUAETime, formatDateDisplay, formatTimeDisplay } from "@/utils/timeValidation";
+import { isNightOrEarlyMorningTime, validateBookingDetails, formatDateDisplay, formatTimeDisplay } from "@/utils/timeValidation";
 import { getVehicleFareForBooking } from "@/utils/serviceResolver";
-import { resolveSlugFromApiVehicle } from "@/lib/fleetResolver";
+import { resolveSlugFromApiVehicle, getVehicleImage } from "@/lib/fleetResolver";
 
 interface Step3CardProps {
   isModal?: boolean;
@@ -78,14 +78,11 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
   } = useBookingModal();
 
   const [isSuccess, setIsSuccess] = useState(false);
-  const [confirmedBookingId, setConfirmedBookingId] = useState<string>("");
   const [isRedirecting, setIsRedirecting] = useState(false);
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<"paynow" | "stripe">("paynow");
   const [validationError, setValidationError] = useState<string | null>(null);
 
-  const uaeTime = getUAETime();
-  const isBookingCreationNight = uaeTime.isLateNight; // Booking created during Singapore night (11:30 PM - 6:30 AM SGT)
-  const isNightPickup = isNightOrEarlyMorningTime(bookingData.pickupTime); // Fleet needed at night (11:30 PM - 6:30 AM SGT)
+  const isNightPickup = isNightOrEarlyMorningTime(bookingData.pickupTime); // Fleet needed at night (10 PM - 6 AM)
   const router = useRouter();
 
   // Reset redirecting state when returning from Stripe (browser Back, BFCache, or tab focus)
@@ -157,6 +154,12 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
     (v) => v.id === bookingData.vehicleId || resolveSlugFromApiVehicle(v) === bookingData.selectedFleetSlug
   );
 
+  const selectedVehicleImage = getVehicleImage(
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    selectedVehicleObj as any,
+    "/images/Cab.png"
+  );
+
   const resolvedListingFare = selectedVehicleObj
     ? getVehicleFareForBooking(selectedVehicleObj, bookingData, services)
     : (bookingData.baseFare || 80);
@@ -190,7 +193,7 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
       } else if (item.code === "MEET_GREET") {
         details = "Arrival Meet & Greet with personalized signboard (60m grace period)";
       } else if (item.code === "NIGHT_TRAVEL" || item.code.includes("NIGHT")) {
-        details = "Late-Night Transfer Surcharge (10:00 PM – 6:00 AM)";
+        details = "Mid-Night Transfer Surcharge (10:00 PM – 6:00 AM)";
       } else if (item.code.includes("STOP")) {
         details = `${item.quantity} stop${item.quantity > 1 ? "s" : ""}${bookingData.additionalStopAddress ? ` (${bookingData.additionalStopAddress})` : ""}`;
       } else {
@@ -212,8 +215,8 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
     if ((bookingData.nightTravel || isNightPickup) && !hasNightInQuote) {
       selectedAddOnsList.push({
         id: "night-surcharge",
-        title: "Late-Night Transfer Surcharge",
-        subtitle: "Night chauffeur dispatch & flight radar buffer (10:00 PM – 6:00 AM)",
+        title: "Mid-Night Transfer Surcharge",
+        subtitle: "Mid-night chauffeur dispatch & flight radar buffer (10:00 PM – 6:00 AM)",
         amount: nightSurchargePrice,
         amountText: `+$${nightSurchargePrice}.00`,
       });
@@ -303,8 +306,8 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
     if (bookingData.nightTravel || isNightPickup) {
       selectedAddOnsList.push({
         id: "night-surcharge",
-        title: "Late-Night Transfer Surcharge",
-        subtitle: "Night chauffeur dispatch & flight radar buffer (11:30 PM – 6:30 AM Singapore Time SGT)",
+        title: "Mid-Night Transfer Surcharge",
+        subtitle: "Mid-night chauffeur dispatch & flight radar buffer (10:00 PM – 6:00 AM)",
         amount: nightSurchargePrice,
         amountText: `+$${nightSurchargePrice}.00`,
       });
@@ -345,20 +348,19 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
         `--------------------------------%0A` +
         `*Service:* ${bookingData.serviceType}%0A` +
         (isHourly ? `*Duration:* ${duration} Hours%0A` : "") +
-        `*Vehicle:* ${bookingData.selectedFleet || "7-Seater Maxi Cab"}%0A` +
+        `*Vehicle:* ${bookingData.selectedFleet || "Selected Vehicle"}%0A` +
         `*Pickup:* ${displayPickup}%0A` +
         (!isHourly
           ? `*Dropoff:* ${displayDropoff}%0A`
           : `*Dropoff / Scope:* ${displayDropoff}%0A`) +
-        `*Date & Time:* ${formatDateDisplay(bookingData.pickupDate)}${bookingData.pickupTime ? ` at ${formatTimeDisplay(bookingData.pickupTime)} (${bookingData.pickupTime} SGT)` : ""}%0A` +
-        `*Pax:* ${bookingData.passengers || 7} | *Luggage:* ${bookingData.luggage || 5} Bags%0A` +
+        `*Scheduled Date & Time:* ${formatDateDisplay(bookingData.pickupDate)}${bookingData.pickupTime ? ` at ${formatTimeDisplay(bookingData.pickupTime)} (${bookingData.pickupTime} SGT)` : ""}%0A` +
+        `*Pax:* ${bookingData.passengers || 7} | *Bags:* ${bookingData.luggage || 5} Bags%0A` +
         `*Passenger Name:* ${bookingData.name || "Customer"}%0A` +
         `*Phone/WhatsApp:* ${bookingData.phone ? `${bookingData.countryCode} ${bookingData.phone}` : "Via WhatsApp"}%0A` +
         `*Email:* ${bookingData.email || "booking@singaporemaxicabs.com.sg"}%0A` +
         (bookingData.flightNumber ? `*Flight Number:* ${bookingData.flightNumber}%0A` : "") +
         (bookingData.signboardName ? `*Signboard Name:* ${bookingData.signboardName}%0A` : "") +
-        (isNightPickup ? `*Late-Night Surcharge (11:30 PM–6:30 AM SGT):* +$${nightSurchargePrice}.00 SGD Included%0A` : "") +
-        `*Booking Created At:* ${uaeTime.timeString}%0A` +
+        (isNightPickup ? `*Mid-Night Surcharge (10 PM–6 AM):* +$${nightSurchargePrice}.00 SGD Included%0A` : "") +
         `*Final Tariff:* $${totalFare}.00 SGD NETT%0A` +
         `--------------------------------%0A` +
         `Please confirm driver dispatch availability. Thank you!`;
@@ -368,6 +370,42 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
       if (!opened) {
         window.location.href = waUrl;
       }
+      setIsSuccess(true);
+    };
+
+    const forwardToWhatsAppWithPayNow = () => {
+      const text =
+        `*Singapore Maxi Cab Booking — PayNow Transfer Requested*%0A` +
+        `--------------------------------%0A` +
+        `*Service:* ${bookingData.serviceType}%0A` +
+        (isHourly ? `*Duration:* ${duration} Hours%0A` : "") +
+        `*Vehicle:* ${bookingData.selectedFleet || "Selected Vehicle"}%0A` +
+        `*Pickup Location:* ${displayPickup}%0A` +
+        (!isHourly
+          ? `*Dropoff Location:* ${displayDropoff}%0A`
+          : `*Dropoff / Charter Scope:* ${displayDropoff}%0A`) +
+        `*Scheduled Date & Time:* ${formatDateDisplay(bookingData.pickupDate)}${bookingData.pickupTime ? ` at ${formatTimeDisplay(bookingData.pickupTime)} (${bookingData.pickupTime} SGT)` : ""}%0A` +
+        `*Passengers:* ${bookingData.passengers || 7} Pax | *Bags:* ${bookingData.luggage || 5} Bags%0A` +
+        `*Passenger Name:* ${bookingData.name || "Customer"}%0A` +
+        `*Contact Number:* ${bookingData.phone ? `${bookingData.countryCode} ${bookingData.phone}` : "Via WhatsApp"}%0A` +
+        `*Email:* ${bookingData.email || "booking@singaporemaxicabs.com.sg"}%0A` +
+        (bookingData.flightNumber ? `*Flight Number:* ${bookingData.flightNumber}%0A` : "") +
+        (bookingData.signboardName ? `*Signboard Name:* ${bookingData.signboardName}%0A` : "") +
+        (isNightPickup ? `*Mid-Night Surcharge (10 PM–6 AM):* +$${nightSurchargePrice}.00 SGD Included%0A` : "") +
+        `--------------------------------%0A` +
+        `*PAYMENT DETAILS*%0A` +
+        `*Payment Method:* PayNow (0% Surcharge)%0A` +
+        `*Total Tariff:* $${totalFare}.00 SGD NETT%0A` +
+        `*Payment Status:* Pending Official PayNow QR from Dispatch Desk%0A` +
+        `--------------------------------%0A` +
+        `Hello Operations Desk, please send me the official PayNow QR code for $${totalFare}.00 SGD to confirm and track my booking. Thank you!`;
+
+      const waUrl = `https://wa.me/6588006006?text=${text}`;
+      const opened = window.open(waUrl, "_blank");
+      if (!opened) {
+        window.location.href = waUrl;
+      }
+      setIsSuccess(true);
     };
 
     if (isContactSupport) {
@@ -378,8 +416,9 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
         `*Service:* ${bookingData.serviceType}%0A` +
         `*Pickup:* ${displayPickup}%0A` +
         `*Dropoff:* ${displayDropoff}%0A` +
-        `*Vehicle:* ${bookingData.selectedFleet || "7-Seater Maxi Cab"}%0A` +
-        `*Pax:* ${bookingData.passengers} | *Luggage:* ${bookingData.luggage}%0A` +
+        `*Vehicle:* ${bookingData.selectedFleet || "Selected Vehicle"}%0A` +
+        `*Scheduled Date & Time:* ${formatDateDisplay(bookingData.pickupDate)}${bookingData.pickupTime ? ` at ${formatTimeDisplay(bookingData.pickupTime)} (${bookingData.pickupTime} SGT)` : ""}%0A` +
+        `*Pax:* ${bookingData.passengers} | *Bags:* ${bookingData.luggage}%0A` +
         `*Contact:* ${bookingData.name} (${bookingData.countryCode} ${bookingData.phone})%0A` +
         `--------------------------------%0A` +
         `Please provide a custom quotation for this route.`;
@@ -391,30 +430,20 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
       return;
     }
 
-    // 2. Late-Night Booking Creation (10:00 PM to 6:00 AM UAE Time)
-    // When created during late night in UAE, forward directly to WhatsApp Operations
-    if (isBookingCreationNight) {
-      forwardToWhatsApp();
-      return;
-    }
-
-    // 3. Daytime Payment: PayNow Option -> Call checkout API with paymentType: 'paynow' and show confirmation
+    // 3. Daytime Payment: PayNow Option -> Call checkout API with paymentType: 'paynow'
     if (selectedPaymentMethod === "paynow") {
       try {
         const checkoutRes = await submitLiveCheckout("paynow");
-        if (checkoutRes && "booking_id" in checkoutRes && checkoutRes.booking_id) {
-          setConfirmedBookingId(checkoutRes.booking_id);
-        }
         if (checkoutRes && "stripe_checkout_url" in checkoutRes && checkoutRes.stripe_checkout_url) {
           setIsRedirecting(true);
           return;
         }
         setIsRedirecting(false);
-        setIsSuccess(true);
+        forwardToWhatsAppWithPayNow();
       } catch (e) {
-        console.warn("PayNow checkout error, proceeding to confirmation:", e);
+        console.warn("PayNow checkout error, forwarding to WhatsApp:", e);
         setIsRedirecting(false);
-        setIsSuccess(true);
+        forwardToWhatsAppWithPayNow();
       }
       return;
     }
@@ -438,12 +467,6 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
   };
 
   if (isSuccess) {
-    const displayBookingId =
-      confirmedBookingId ||
-      bookingData.bookingId ||
-      (typeof window !== "undefined" ? sessionStorage.getItem("last_booking_id") : null) ||
-      `SMC-${(bookingData.pickupDate || new Date().toISOString().slice(0, 10)).replace(/-/g, "")}-${(bookingData.phone || "8800").replace(/\D/g, "").slice(-4) || "8800"}`;
-
     return (
       <div className="w-full max-w-[562px] mx-auto bg-white rounded-2xl border border-[#E9ECEF] p-6 sm:p-10 text-center flex flex-col items-center justify-center gap-6 shadow-2xl relative max-h-[92vh] overflow-y-auto selection:bg-[#C6A45A] selection:text-[#071E3B]">
         {isModal && closeModal && (
@@ -474,25 +497,13 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
 
         {/* Itinerary Quick Summary Pill */}
         <div className="w-full max-w-sm p-4 rounded-xl bg-[#FBF7EC] border border-[#F4EAD1] text-left text-xs space-y-1.5 text-[#071E3B] font-manrope">
-          <div className="flex justify-between font-semibold pb-1.5 border-b border-[#C6A45A]/20">
-            <span className="text-[#5F6B7A]">Booking ID:</span>
-            <span className="font-mono font-bold text-[#071E3B] bg-white px-2 py-0.5 rounded border border-slate-200">
-              {displayBookingId}
-            </span>
-          </div>
-          <div className="flex justify-between font-semibold">
-            <span className="text-[#5F6B7A]">Payment Method:</span>
-            <span className="font-bold text-[#071E3B]">
-              {selectedPaymentMethod === "paynow" ? "PayNow (SGQR)" : "Credit / Debit Card (Stripe)"}
-            </span>
-          </div>
           <div className="flex justify-between font-semibold">
             <span className="text-[#5F6B7A]">Passenger:</span>
             <span>{bookingData.name || "Customer"}</span>
           </div>
           <div className="flex justify-between">
             <span className="text-[#5F6B7A]">Vehicle:</span>
-            <span>{bookingData.selectedFleet || "Toyota Alphard / Vellfire"}</span>
+            <span>{bookingData.selectedFleet || "Selected Vehicle"}</span>
           </div>
           <div className="flex justify-between">
             <span className="text-[#5F6B7A]">Date &amp; Time:</span>
@@ -517,7 +528,7 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
         {/* Action Buttons: WhatsApp Chat & Make Another Booking */}
         <div className="flex flex-col gap-3 w-full max-w-sm">
           <a
-            href={`https://wa.me/6588006006?text=${encodeURIComponent(`Hi, I just placed a booking (Booking ID: ${displayBookingId}) for ${bookingData.name || "Customer"} (${bookingData.selectedFleet || "Toyota Alphard / Vellfire"}) on ${formatDateDisplay(bookingData.pickupDate)}${bookingData.pickupTime ? ` at ${formatTimeDisplay(bookingData.pickupTime)} (${bookingData.pickupTime} SGT)` : ""}. Total: $${totalFare}.00 SGD.`)}`}
+            href={`https://wa.me/6588006006?text=${encodeURIComponent(`Hi, I just placed a booking for ${bookingData.name || "Customer"} (${bookingData.selectedFleet || "Selected Vehicle"}) on ${formatDateDisplay(bookingData.pickupDate)}${bookingData.pickupTime ? ` at ${formatTimeDisplay(bookingData.pickupTime)} (${bookingData.pickupTime} SGT)` : ""}. Total: $${totalFare}.00 SGD.`)}`}
             target="_blank"
             rel="noopener noreferrer"
             className="w-full py-3.5 px-6 bg-[#E8F8EE] hover:bg-[#d5f4e0] border border-[#16803C] text-[#16803C] rounded-lg text-base font-semibold font-manrope transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs"
@@ -591,9 +602,10 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
       {/* Confirmed Vehicle Class Hero Card */}
       <div className="w-full h-[240px] sm:h-[288px] min-h-[240px] sm:min-h-[288px] shrink-0 relative rounded-2xl flex flex-col justify-between p-3.5 sm:p-5 overflow-hidden bg-slate-900 shadow-md">
         <Image
-          src="/images/bookinpage3.png"
-          alt={bookingData.selectedFleet || "Toyota Alphard / Vellfire"}
+          src={selectedVehicleImage || "/images/Cab.png"}
+          alt={bookingData.selectedFleet || "Confirmed Vehicle"}
           fill
+          unoptimized
           sizes="(max-width: 640px) 100vw, 560px"
           className="object-cover object-center"
           priority
@@ -630,13 +642,13 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
               <Briefcase className="w-3 sm:w-3.5 h-3 sm:h-3.5 text-[#C6A45A]" />
               <span>
                 {bookingData.luggage || 5}{" "}
-                <span className="hidden sm:inline">Luggage</span>
-                <span className="sm:hidden">Lug</span>
+                <span className="hidden sm:inline">Bags</span>
+                <span className="sm:hidden">Bags</span>
               </span>
             </div>
           </div>
           <div className="text-white text-lg sm:text-2xl font-bold font-manrope leading-tight tracking-tight drop-shadow-sm">
-            {bookingData.selectedFleet || "Singapore Maxi Cab"}
+            {selectedVehicleObj?.name || bookingData.selectedFleet || "Singapore Maxi Cab"}
           </div>
         </div>
       </div>
@@ -646,10 +658,10 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
         {/* Row 1: Pick Up & Destination */}
         <div className="self-stretch grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-8 items-start">
           {/* Pick Up */}
-          <div className="flex flex-col justify-start items-start gap-1 min-w-0">
+          <div className="flex flex-col justify-start items-start gap-1 sm:gap-2 min-w-0">
             <div className="inline-flex items-center gap-1.5 flex-wrap">
-              <span className="text-[#C6A45A] text-xs font-bold font-manrope leading-4 uppercase tracking-wider">
-                PICK UP
+              <span className="text-[#8A5A00] text-sm font-medium font-inter leading-5">
+                Pick Up
               </span>
               {bookingData.terminal && (
                 <span className="px-2 py-0.5 bg-[#123F6B] rounded-sm text-white text-xs font-normal font-manrope leading-4">
@@ -668,9 +680,9 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
           </div>
 
           {/* Destination */}
-          <div className="flex flex-col justify-start items-start gap-1 min-w-0">
-            <span className="text-[#C6A45A] text-xs font-bold font-manrope leading-4 uppercase tracking-wider">
-              DESTINATION
+          <div className="flex flex-col justify-start items-start gap-1 sm:gap-2 min-w-0">
+            <span className="text-[#8A5A00] text-sm font-medium font-inter leading-5">
+              Destination
             </span>
             <div className="text-[#071E3B] text-base font-bold font-manrope leading-snug sm:leading-7 break-words">
               {displayDropoff}
@@ -686,7 +698,7 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
         {/* Row 2: Date & Time and Meet & Greet Signboard OR Selected Fleet */}
         <div className="self-stretch grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-8 items-start">
           <div className="flex flex-col justify-start items-start gap-1 min-w-0">
-            <span className="text-[#C6A45A] text-xs font-bold font-manrope leading-4 uppercase tracking-wider">
+            <span className="text-[#C6A45A] text-xs font-bold font-manrope leading-4 uppercase">
               DATE &amp; TIME
             </span>
             <div className="text-[#071E3B] text-base font-bold font-manrope leading-6">
@@ -699,7 +711,7 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
 
           {bookingData.meetAndGreet ? (
             <div className="flex flex-col justify-start items-start gap-1 min-w-0">
-              <span className="text-[#C6A45A] text-xs font-bold font-manrope leading-4 uppercase tracking-wider">
+              <span className="text-[#C6A45A] text-xs font-bold font-manrope leading-4 uppercase">
                 ARRIVAL MEET &amp; GREET SIGNBOARD
               </span>
               <div className="text-[#071E3B] text-base font-bold font-manrope leading-6 break-words">
@@ -711,11 +723,11 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
             </div>
           ) : (
             <div className="flex flex-col justify-start items-start gap-1 min-w-0">
-              <span className="text-[#C6A45A] text-xs font-bold font-manrope leading-4 uppercase tracking-wider">
+              <span className="text-[#C6A45A] text-xs font-bold font-manrope leading-4 uppercase">
                 SELECTED FLEET
               </span>
               <div className="text-[#071E3B] text-base font-bold font-manrope leading-6 break-words">
-                {bookingData.selectedFleet || "7-Seater Maxi Cab"}
+                {bookingData.selectedFleet || "Selected Vehicle"}
               </div>
               <div className="text-[#5F6B7A] text-xs sm:text-sm font-medium font-manrope leading-5">
                 Up to {bookingData.passengers || 7} Passengers · {bookingData.luggage || 5} Bags
@@ -726,7 +738,7 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
 
         {/* Row 3: Passenger */}
         <div className="flex flex-col justify-start items-start gap-1">
-          <span className="text-[#C6A45A] text-xs font-bold font-manrope leading-4 uppercase tracking-wider">
+          <span className="text-[#C6A45A] text-xs font-bold font-manrope leading-4 uppercase">
             PASSENGER
           </span>
           <div className="text-[#071E3B] text-base font-bold font-manrope leading-6">
@@ -811,12 +823,12 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
             <div className="self-stretch py-2 flex justify-between items-start gap-3 border-b border-slate-100">
               <div className="flex flex-col justify-start items-start min-w-0 flex-1">
                 <span className="text-slate-900 text-sm font-medium font-inter leading-5">
-                  {bookingData.selectedFleet || "7-Seater Maxi Cab"} {isHourly ? `(${duration} Hours Charter)` : "Transfer"}
+                  {bookingData.selectedFleet || "Selected Vehicle"} {isHourly ? `(${duration} Hours Charter)` : "Transfer"}
                 </span>
                 <span className="text-zinc-600 text-xs font-normal font-manrope leading-4 mt-0.5">
                   {isHourly
                     ? `${duration} hours dedicated chauffeur @ $${hourlyRate}/hr`
-                    : "Includes Peak & Surge Multiplier, toll systems, and driver dispatch"}
+                    : "Includes arrival driveway pickup, toll systems, and driver dispatch"}
                 </span>
               </div>
               <div className="text-right shrink-0 flex flex-col items-end">
@@ -890,7 +902,7 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
                 </div>
                 <div className="flex-1 min-w-[130px] sm:min-w-0 p-2 sm:p-2.5 bg-[#FAF7F0] rounded-xl border border-[#EADBBD]/70 flex flex-col justify-between items-start gap-1 h-full min-h-[64px] sm:min-h-[70px]">
                   <span className="text-[#5F6B7A] text-xs font-medium font-manrope">
-                    60m
+                    {bookingData.meetAndGreet ? "Meet & Greet + 60m Wait" : "Driveway Pickup + 60m"}
                   </span>
                   <span className="text-[#8A5A00] text-xs font-bold font-manrope">
                     INCLUDED ($0)
@@ -898,7 +910,7 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
                 </div>
                 <div className="flex-1 min-w-[130px] sm:min-w-0 p-2 sm:p-2.5 bg-[#FAF7F0] rounded-xl border border-[#EADBBD]/70 flex flex-col justify-between items-start gap-1 h-full min-h-[64px] sm:min-h-[70px]">
                   <span className="text-[#5F6B7A] text-xs font-medium font-manrope">
-                    {isNightPickup ? "Late-Night Dispatch" : "Peak & Surge Multiplier"}
+                    {isNightPickup ? "Mid-Night Dispatch" : "Peak & Surge Multiplier"}
                   </span>
                   <span className="text-[#8A5A00] text-xs font-bold font-manrope">
                     {isNightPickup ? `+$${nightSurchargePrice}.00 SGD` : "WAIVED ($0)"}
@@ -931,135 +943,132 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
           </div>
         </div>
 
-        {/* Night Dispatch Protocol Notice OR Payment Method Selection */}
-        {isBookingCreationNight ? (
-          /* Late-Night Booking Creation (11:30 PM – 6:30 AM Singapore Time) */
-          <div className="self-stretch p-4 bg-[#071E3B] text-white rounded-2xl border border-[#C6A45A]/40 shadow-sm flex flex-col gap-2.5 animate-in fade-in">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-[#C6A45A] font-bold text-sm font-manrope">
-                <Moon className="w-4 h-4 shrink-0 text-[#C6A45A]" />
-                <span>Late-Night Operations Window (11:30 PM – 6:30 AM Singapore Time)</span>
+        {/* Payment Method Selection & Mid-Night Notice */}
+        <div className="self-stretch flex flex-col gap-2.5 pt-1">
+          {/* If fleet is needed at night, inform user about the mid-night surcharge */}
+          {isNightPickup && (
+            <div className="p-3.5 bg-[#FAF7F0] border border-[#EADBBD] rounded-xl flex items-start gap-2.5 text-xs text-[#071E3B] font-manrope animate-in fade-in">
+              <Moon className="w-4 h-4 text-[#8A5A00] shrink-0 mt-0.5" />
+              <div className="flex-1 leading-snug">
+                <span className="font-bold text-[#8A5A00]">
+                  Mid-Night Transfer Schedule (10:00 PM – 6:00 AM SGT):
+                </span>{" "}
+                Pickup scheduled for <strong>{formatTimeDisplay(bookingData.pickupTime)} SGT</strong>. A +${nightSurchargePrice}.00 SGD mid-night surcharge is included in your tariff.
               </div>
-              <span className="px-2 py-0.5 bg-[#C6A45A]/20 text-[#C6A45A] text-[10px] font-bold rounded-md uppercase tracking-wider font-manrope">
-                {uaeTime.timeString}
+            </div>
+          )}
+
+          {/* Payment Method Selector */}
+          <div className="flex items-center justify-between pt-1">
+            <div className="flex items-center gap-1.5">
+              <CreditCard className="w-4 h-4 text-[#8A5A00]" />
+              <span className="text-[#071E3B] text-sm sm:text-base font-bold font-manrope">
+                Select Payment Method
               </span>
             </div>
-            <p className="text-xs text-slate-200 font-manrope leading-relaxed">
-              Your booking is being created during our late-night operations window (current Singapore time: <strong className="text-white">{uaeTime.timeString}</strong>). To guarantee direct chauffeur tracking, terminal meet &amp; greet buffer, and priority assignment, this ride is confirmed directly with our Operations Concierge via WhatsApp.
-            </p>
-            <div className="pt-1.5 border-t border-slate-700/60 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#C6A45A] font-semibold font-manrope">
-              <span>✓ Guaranteed Priority Chauffeur</span>
-              <span>✓ Live Operations Desk</span>
-              <span>✓ {isNightPickup ? `+$${nightSurchargePrice}.00 SGD Night Transfer Surcharge Included` : "No Extra Night Surcharge"}</span>
-            </div>
+            <span className="text-[11px] text-[#8A5A00] font-semibold font-manrope">
+              Secure Checkout
+            </span>
           </div>
-        ) : (
-          /* Daytime Booking Creation */
-          <div className="self-stretch flex flex-col gap-2.5 pt-1">
-            {/* If fleet is needed at night, inform user about the late-night surcharge */}
-            {isNightPickup && (
-              <div className="p-3.5 bg-[#FAF7F0] border border-[#EADBBD] rounded-xl flex items-start gap-2.5 text-xs text-[#071E3B] font-manrope animate-in fade-in">
-                <Moon className="w-4 h-4 text-[#8A5A00] shrink-0 mt-0.5" />
-                <div className="flex-1 leading-snug">
-                  <span className="font-bold text-[#8A5A00]">
-                    Late-Night Transfer Schedule (11:30 PM – 6:30 AM Singapore Time):
-                  </span>{" "}
-                  Pickup scheduled for <strong>{bookingData.pickupTime}</strong>. A +${nightSurchargePrice}.00 SGD late-night surcharge has been added to your tariff. You can complete checkout directly below.
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            {/* Option 1: PayNow */}
+            <div
+              onClick={() => setSelectedPaymentMethod("paynow")}
+              className={`p-3.5 rounded-xl border-2 transition-all cursor-pointer flex flex-col justify-between gap-2 text-left relative ${
+                selectedPaymentMethod === "paynow"
+                  ? "border-[#071E3B] bg-[#F4F7FB] shadow-sm"
+                  : "border-slate-200 bg-white hover:border-slate-300"
+              }`}
+            >
+              <div className="flex items-start justify-between">
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-lg bg-[#071E3B] text-[#C6A45A] flex items-center justify-center shrink-0">
+                    <QrCode className="w-4 h-4 text-[#C6A45A]" />
+                  </div>
+                  <div>
+                    <div className="text-xs sm:text-sm font-bold text-[#071E3B] font-manrope flex items-center gap-1.5">
+                      <span>PayNow</span>
+                      <span className="px-1.5 py-0.5 rounded bg-emerald-100 text-[#16803C] text-[9px] font-extrabold uppercase tracking-wide">
+                        0% Surcharge
+                      </span>
+                    </div>
+                    <span className="text-[10px] text-[#8A5A00] font-bold uppercase tracking-wider font-manrope">
+                      SGQR · Direct Transfer
+                    </span>
+                  </div>
+                </div>
+                <div
+                  className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 mt-0.5 ${
+                    selectedPaymentMethod === "paynow" ? "border-[#071E3B] bg-[#071E3B]" : "border-slate-300"
+                  }`}
+                >
+                  {selectedPaymentMethod === "paynow" && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
                 </div>
               </div>
-            )}
-            {/* Payment Method Selector */}
-            <div className="flex items-center justify-between pt-1">
-              <div className="flex items-center gap-1.5">
-                <CreditCard className="w-4 h-4 text-[#8A5A00]" />
-                <span className="text-[#071E3B] text-sm sm:text-base font-bold font-manrope">
-                  Select Payment Method
-                </span>
+              <p className="text-[11px] text-[#5F6B7A] font-manrope leading-snug">
+                Official PayNow QR code dispatched to your WhatsApp. Instant booking confirmation with zero processing fees.
+              </p>
+              <div className="text-[10px] text-emerald-700 font-bold font-manrope flex items-center gap-1">
+                <ShieldCheck className="w-3 h-3 text-emerald-600" />
+                <span>Zero surcharge applied · Recommended</span>
               </div>
-              <span className="text-[11px] text-[#8A5A00] font-semibold font-manrope">
-                Zero Hidden Charges
-              </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {/* Option 1: PayNow */}
-              <div
-                onClick={() => setSelectedPaymentMethod("paynow")}
-                className={`p-3.5 rounded-xl border-2 transition-all cursor-pointer flex flex-col justify-between gap-2 text-left relative ${
-                  selectedPaymentMethod === "paynow"
-                    ? "border-[#071E3B] bg-[#F4F7FB] shadow-sm"
-                    : "border-slate-200 bg-white hover:border-slate-300"
-                }`}
-              >
-                <div className="flex items-start justify-between">
-                  <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-lg bg-[#071E3B] text-[#C6A45A] flex items-center justify-center shrink-0">
-                      <QrCode className="w-4 h-4 text-[#C6A45A]" />
-                    </div>
-                    <div>
-                      <div className="text-xs sm:text-sm font-bold text-[#071E3B] font-manrope">
-                        PayNow
-                      </div>
-                      <span className="text-[10px] text-[#8A5A00] font-bold uppercase tracking-wider font-manrope">
-                        SGQR · WhatsApp Dispatch
+            {/* Option 2: Credit / Debit Card (Stripe) */}
+            <div
+              onClick={() => setSelectedPaymentMethod("stripe")}
+              className={`p-3.5 rounded-xl border-2 transition-all cursor-pointer flex flex-col justify-between gap-2 text-left relative ${
+                selectedPaymentMethod === "stripe"
+                  ? "border-[#071E3B] bg-[#F4F7FB] shadow-sm"
+                  : "border-slate-200 bg-white hover:border-slate-300"
+              }`}
+            >
+              <div className="flex items-start justify-between">
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-lg bg-[#071E3B] text-[#C6A45A] flex items-center justify-center shrink-0">
+                    <CreditCard className="w-4 h-4 text-[#C6A45A]" />
+                  </div>
+                  <div>
+                    <div className="text-xs sm:text-sm font-bold text-[#071E3B] font-manrope flex items-center gap-1.5">
+                      <span>Credit / Debit Card</span>
+                      <span className="px-1.5 py-0.5 rounded bg-amber-100 text-[#8A5A00] text-[9px] font-extrabold uppercase tracking-wide">
+                        +10% Surcharge
                       </span>
                     </div>
-                  </div>
-                  <div
-                    className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 mt-0.5 ${
-                      selectedPaymentMethod === "paynow" ? "border-[#071E3B] bg-[#071E3B]" : "border-slate-300"
-                    }`}
-                  >
-                    {selectedPaymentMethod === "paynow" && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
+                    <span className="text-[10px] text-[#071E3B] font-bold uppercase tracking-wider font-manrope">
+                      Stripe Global Checkout
+                    </span>
                   </div>
                 </div>
-                <p className="text-[11px] text-[#5F6B7A] font-manrope leading-snug">
-                  Instant booking confirmation with official PayNow SGQR payment reference. Zero transaction fees.
-                </p>
+                <div
+                  className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 mt-0.5 ${
+                    selectedPaymentMethod === "stripe" ? "border-[#071E3B] bg-[#071E3B]" : "border-slate-300"
+                  }`}
+                >
+                  {selectedPaymentMethod === "stripe" && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
+                </div>
               </div>
-
-              {/* Option 2: Credit / Debit Card (Stripe) */}
-              <div
-                onClick={() => setSelectedPaymentMethod("stripe")}
-                className={`p-3.5 rounded-xl border-2 transition-all cursor-pointer flex flex-col justify-between gap-2 text-left relative ${
-                  selectedPaymentMethod === "stripe"
-                    ? "border-[#071E3B] bg-[#F4F7FB] shadow-sm"
-                    : "border-slate-200 bg-white hover:border-slate-300"
-                }`}
-              >
-                <div className="flex items-start justify-between">
-                  <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-lg bg-[#071E3B] text-[#C6A45A] flex items-center justify-center shrink-0">
-                      <CreditCard className="w-4 h-4 text-[#C6A45A]" />
-                    </div>
-                    <div>
-                      <div className="text-xs sm:text-sm font-bold text-[#071E3B] font-manrope">
-                        Credit / Debit Card
-                      </div>
-                      <span className="text-[10px] text-[#071E3B] font-bold uppercase tracking-wider font-manrope">
-                        Stripe Global Checkout
-                      </span>
-                    </div>
-                  </div>
-                  <div
-                    className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 mt-0.5 ${
-                      selectedPaymentMethod === "stripe" ? "border-[#071E3B] bg-[#071E3B]" : "border-slate-300"
-                    }`}
-                  >
-                    {selectedPaymentMethod === "stripe" && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
-                  </div>
-                </div>
-                <p className="text-[11px] text-[#5F6B7A] font-manrope leading-snug">
-                  Visa, Mastercard, AMEX, Apple Pay &amp; Google Pay. Instant digital confirmation invoice emailed.
-                </p>
-                <div className="text-[10px] text-emerald-700 font-semibold font-manrope flex items-center gap-1">
-                  <ShieldCheck className="w-3 h-3 text-emerald-600" />
-                  <span>256-Bit SSL Encrypted</span>
-                </div>
+              <p className="text-[11px] text-[#5F6B7A] font-manrope leading-snug">
+                Visa, Mastercard, AMEX &amp; Apple Pay. Secure instant digital checkout invoice emailed.
+              </p>
+              <div className="text-[10px] text-[#8A5A00] font-semibold font-manrope flex items-center gap-1">
+                <ShieldCheck className="w-3 h-3 text-emerald-600" />
+                <span>256-Bit SSL Encrypted</span>
               </div>
             </div>
           </div>
-        )}
+
+          {/* Surcharge Notice Banner ONLY when Stripe is selected */}
+          {selectedPaymentMethod === "stripe" && (
+            <div className="p-3 bg-amber-50 border border-amber-200/80 rounded-xl flex items-start gap-2.5 text-xs text-[#8A5A00] font-manrope animate-in fade-in duration-200">
+              <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+              <div className="flex-1 leading-snug">
+                <strong className="text-[#071E3B]">Stripe Card Payment Notice:</strong> A <strong>10% payment gateway surcharge</strong> applies for credit/debit card transactions processed via Stripe (charged by gateway and calculated at final checkout). For <strong>0% surcharge</strong>, please select <strong>PayNow</strong>.
+              </div>
+            </div>
+          )}
+        </div>
 
         {/* Disclaimer & Buttons */}
         <div className="self-stretch flex flex-col justify-start items-start gap-2 pt-1">
@@ -1080,7 +1089,7 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
               onClick={handleProceed}
               disabled={isCheckingOut || isRedirecting}
               className={`flex-1 min-w-0 px-4 sm:px-6 py-3.5 min-h-[48px] active:scale-[0.98] text-white rounded-xl flex items-center justify-center gap-2 sm:gap-3 transition-all shadow-md hover:shadow-lg cursor-pointer text-xs sm:text-base font-bold font-manrope disabled:opacity-75 ${
-                isBookingCreationNight || isContactSupport
+                selectedPaymentMethod === "paynow"
                   ? "bg-[#16803C] hover:bg-[#126831]"
                   : "bg-[#071E3B] hover:bg-[#0B2A4A]"
               }`}
@@ -1108,15 +1117,10 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
                   <span>Chat on WhatsApp</span>
                   <WhatsAppIcon className="w-4 h-4 shrink-0" />
                 </>
-              ) : isBookingCreationNight ? (
-                <>
-                  <span>Confirm via WhatsApp (Night Dispatch)</span>
-                  <WhatsAppIcon className="w-4 h-4 shrink-0" />
-                </>
               ) : selectedPaymentMethod === "paynow" ? (
                 <>
                   <span>Proceed via PayNow (${totalFare}.00 SGD)</span>
-                  <ArrowRight className="w-4 h-4 stroke-[2.5] shrink-0" />
+                  <WhatsAppIcon className="w-4 h-4 shrink-0" />
                 </>
               ) : (
                 <>

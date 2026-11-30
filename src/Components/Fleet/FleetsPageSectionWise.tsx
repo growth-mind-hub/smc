@@ -3,7 +3,6 @@
 import React, { useMemo, useState, useEffect } from "react";
 import FleetCard, { Vehicle } from "./FleetCard";
 import FleetCardSkeleton from "./FleetCardSkeleton";
-import fleetData from "@/data/fleet.json";
 import { useBookingModal } from "@/context/BookingContext";
 import { buildSectionVehicles } from "@/lib/fleetResolver";
 import { VehicleCard } from "@/types/api";
@@ -48,13 +47,25 @@ export default function FleetsPageSectionWise({ initialVehicles = [] }: FleetsPa
             </h1>
           </div>
           <p className="text-white/80 text-base sm:text-lg font-medium font-manrope max-w-2xl leading-relaxed">
-            Well-maintained Mercedes-Benz, Toyota Vellfire, and HiAce minibuses driven by experienced, licensed chauffeurs.
+            Spacious, clean, and well-maintained executive sedans, maxi cabs, and minibuses driven by experienced, licensed chauffeurs.
           </p>
         </div>
       </section>
 
       {/* 2. Content Sections Container */}
       <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-16 sm:py-20 flex flex-col gap-16 sm:gap-24">
+        {/* Empty State when 0 fleets */}
+        {!showSkeleton && executive.length === 0 && maxiCabs.length === 0 && minibuses.length === 0 && (
+          <div className="w-full py-16 px-6 text-center bg-slate-50 rounded-2xl border border-slate-200 flex flex-col items-center gap-3">
+            <h2 className="text-xl sm:text-2xl font-bold text-[#071E3B] font-manrope">
+              No Fleets Available
+            </h2>
+            <p className="text-sm text-[#667085] font-manrope max-w-md">
+              There are currently no active vehicles listed. Please check back later or contact our 24/7 dispatch desk on WhatsApp.
+            </p>
+          </div>
+        )}
+
         {/* Section A: Executive Travel */}
         {(showSkeleton || executive.length > 0) && (
           <section id="executive-travel" className="flex flex-col gap-8 sm:gap-10">

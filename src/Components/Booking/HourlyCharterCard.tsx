@@ -2,8 +2,7 @@
 
 import React from "react";
 import { useBookingModal } from "@/context/BookingContext";
-import { ArrowRight, ChevronDown, X } from "lucide-react";
-import fleetData from "@/data/fleet.json";
+import { ArrowRight, X } from "lucide-react";
 import LocationAutocompleteInput from "./LocationAutocompleteInput";
 import { getRecommendedFleet } from "@/utils/recommendation";
 
@@ -21,7 +20,7 @@ export default function HourlyCharterCard({ isModal = true }: HourlyCharterCardP
     updateBookingData({ durationHours: hours });
   };
 
-  // Derive fleet options from live API vehicles with fallback to fleet.json
+  // Derive fleet options strictly from live API vehicles
   const fleetOptions =
     vehicles && vehicles.length > 0
       ? vehicles.map((v) => {
@@ -47,23 +46,7 @@ export default function HourlyCharterCard({ isModal = true }: HourlyCharterCardP
             eightHourAmount: v.prices?.hourly?.eightHourAmount,
           };
         })
-      : fleetData.vehicles.map((v) => ({
-          id: v.id,
-          numericId:
-            v.id === "6-seater"
-              ? 1
-              : v.id === "7-seater"
-              ? 3
-              : v.id === "9-seater"
-              ? 4
-              : 5,
-          slug: v.slug || v.id,
-          name: v.name,
-          model: v.model,
-          hourlyRate: 65,
-          threeHourAmount: 180,
-          eightHourAmount: 480,
-        }));
+      : [];
 
   const handlePaxChange = (newPax: number) => {
     const val = Math.max(1, Math.min(13, newPax));

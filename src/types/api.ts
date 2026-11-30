@@ -35,6 +35,8 @@ export interface VehiclePrices {
 
 export interface VehicleCard {
   id: number;
+  slug?: string | null;
+  fleetNumber?: string | number | null;
   name: string;
   description: string | null;
   passengerCapacity: number | null;

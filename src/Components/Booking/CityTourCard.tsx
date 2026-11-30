@@ -3,8 +3,7 @@
 import React, { useState } from "react";
 import { useBookingModal } from "@/context/BookingContext";
 import LocationAutocompleteInput from "./LocationAutocompleteInput";
-import fleetData from "@/data/fleet.json";
-import { ChevronDown, ArrowRight, X } from "lucide-react";
+import { ArrowRight, X } from "lucide-react";
 import { getRecommendedFleet } from "@/utils/recommendation";
 import { getVehicleFareForBooking } from "@/utils/serviceResolver";
 import { resolveSlugFromApiVehicle } from "@/lib/fleetResolver";
@@ -19,7 +18,7 @@ export default function CityTourCard({ isModal = true }: CityTourCardProps) {
   const [tourDays, setTourDays] = useState(2);
   const dayPills = [2, 3, 5, 7, 10];
 
-  // Derive fleet options from live API or fallback to fleet.json
+  // Derive fleet options strictly from live API
   const fleetOptions =
     vehicles && vehicles.length > 0
       ? vehicles.map((v) => {
@@ -34,21 +33,7 @@ export default function CityTourCard({ isModal = true }: CityTourCardProps) {
             fare,
           };
         })
-      : fleetData.vehicles.map((v) => ({
-          id: v.id,
-          numericId:
-            v.id === "6-seater"
-              ? 1
-              : v.id === "7-seater"
-              ? 3
-              : v.id === "9-seater"
-              ? 12
-              : 6,
-          slug: v.slug || v.id,
-          name: v.name,
-          model: v.model,
-          fare: getVehicleFareForBooking({ slug: v.slug, passengerCapacity: v.paxCount }, bookingData, services),
-        }));
+      : [];
 
   // Automatic recommendation based on pax and bags
   const calculateRecommendation = (p: number, l: number) => {

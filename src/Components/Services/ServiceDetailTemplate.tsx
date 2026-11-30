@@ -1,10 +1,11 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, ArrowRight, Check, ShieldCheck } from "lucide-react";
 import { useBookingModal } from "@/context/BookingContext";
+import { resolveSlugFromApiVehicle } from "@/lib/fleetResolver";
 import WhatsAppIcon from "@/Components/Shared/WhatsAppIcon";
 import PrismicRichTextRenderer from "@/Components/Prismic/PrismicRichTextRenderer";
 import {
@@ -29,7 +30,40 @@ export interface ServiceDetail {
 }
 
 export default function ServiceDetailTemplate({ service }: { service: ServiceDetail }) {
-  const { openModal } = useBookingModal();
+  const { openModal, vehicles: liveVehicles, isLoadingVehicles } = useBookingModal();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const firstFiveFleets = React.useMemo(() => {
+    if (!liveVehicles || liveVehicles.length === 0) return [];
+    const titleLower = service.title.toLowerCase();
+    const isHourly = titleLower.includes("hourly") || titleLower.includes("charter") || titleLower.includes("mice");
+    const isAirport = titleLower.includes("airport");
+
+    return liveVehicles
+      .filter((v) => v.status !== "inactive" && v.isActive !== false)
+      .slice(0, 5)
+      .map((v) => {
+        const slug = resolveSlugFromApiVehicle(v);
+        const rateNum = isHourly
+          ? v.prices?.hourly?.threeHourAmount ?? (v.prices?.hourly?.amount ? v.prices.hourly.amount * 3 : 180)
+          : isAirport
+          ? v.prices?.arrival?.amount ?? v.prices?.departure_transfer?.amount ?? 80
+          : v.prices?.departure_transfer?.amount ?? v.prices?.arrival?.amount ?? 70;
+
+        return {
+          id: String(v.id),
+          slug,
+          name: v.name,
+          rate: isHourly ? `$${rateNum} SGD (3h)` : `$${rateNum} SGD`,
+        };
+      });
+  }, [liveVehicles, service.title]);
+
+  const showSkeleton = !mounted || (isLoadingVehicles && firstFiveFleets.length === 0);
 
   const handleBookNow = () => {
     openModal({
@@ -168,19 +202,40 @@ export default function ServiceDetailTemplate({ service }: { service: ServiceDet
               Pricing
             </h2>
 
-            {/* Pricing Matrix */}
+            {/* Pricing Matrix (First 5 live API fleets) */}
             <div className="w-full rounded-xl border border-[#E9ECEF] overflow-hidden shadow-xs">
-              {pricing.map((p, idx) => (
-                <div
-                  key={`${p.vehicle}-${idx}`}
-                  className={`flex items-center justify-between px-4 sm:px-5 py-3 sm:py-3.5 text-xs sm:text-sm ${
-                    idx % 2 === 0 ? "bg-white" : "bg-[#F7F5EF]"
-                  } border-b border-slate-100 last:border-none`}
-                >
-                  <span className="text-[#5F6B7A] font-medium">{p.vehicle}</span>
-                  <span className="text-[#A77E3C] font-bold">{p.rate}</span>
+              {showSkeleton ? (
+                Array.from({ length: 5 }).map((_, idx) => (
+                  <div
+                    key={idx}
+                    className={`flex items-center justify-between px-4 sm:px-5 py-3 sm:py-3.5 ${
+                      idx % 2 === 0 ? "bg-white" : "bg-[#F7F5EF]"
+                    } border-b border-slate-100 last:border-none animate-pulse`}
+                  >
+                    <div className="h-4 w-40 bg-slate-200 rounded" />
+                    <div className="h-4 w-20 bg-slate-100 rounded" />
+                  </div>
+                ))
+              ) : firstFiveFleets.length === 0 ? (
+                <div className="px-4 py-6 text-center text-xs sm:text-sm text-[#667085] font-manrope bg-white">
+                  No fleets available at the moment.
                 </div>
-              ))}
+              ) : (
+                firstFiveFleets.map((fleet, idx) => (
+                  <Link
+                    key={fleet.id}
+                    href={`/fleets/${fleet.slug}`}
+                    className={`flex items-center justify-between px-4 sm:px-5 py-3 sm:py-3.5 text-xs sm:text-sm ${
+                      idx % 2 === 0 ? "bg-white" : "bg-[#F7F5EF]"
+                    } hover:bg-[#FBF7EC] transition-colors border-b border-slate-100 last:border-none`}
+                  >
+                    <span className="text-[#071E3B] font-medium hover:text-[#C6A45A] transition-colors">
+                      {fleet.name}
+                    </span>
+                    <span className="text-[#A77E3C] font-bold">{fleet.rate}</span>
+                  </Link>
+                ))
+              )}
             </div>
 
             {/* Fixed Fares Guaranteed Card */}

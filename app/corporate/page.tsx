@@ -312,7 +312,7 @@ export default function CorporatePage() {
             </p>
 
             <Link
-              href={`/fleets/${corporateData.vipLounge.slug}`}
+              href="/fleets"
               className="mt-2 px-6 py-3 rounded-xl bg-[#C6A45A] hover:bg-[#B58E45] text-[#071E3B] font-bold text-sm font-manrope transition-all shadow-md hover:shadow-lg active:scale-98 inline-flex items-center gap-2"
             >
               <span>View VIP Fleet</span>

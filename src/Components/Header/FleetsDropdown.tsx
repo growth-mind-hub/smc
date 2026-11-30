@@ -6,7 +6,6 @@ import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { useBookingModal } from "@/context/BookingContext";
 import { resolveSlugFromApiVehicle, getVehicleImage } from "@/lib/fleetResolver";
-import fleetData from "@/data/fleet.json";
 
 interface FleetsDropdownProps {
   onItemClick?: () => void;
@@ -15,55 +14,35 @@ interface FleetsDropdownProps {
 export default function FleetsDropdown({ onItemClick }: FleetsDropdownProps) {
   const { vehicles: liveVehicles, isLoadingVehicles } = useBookingModal();
 
-  // Fallback to static fleetData.vehicles when liveVehicles is empty so dropdown never hangs on skeleton loading
-  const staticFleets = React.useMemo(() => {
-    const seen = new Set<string>();
-    return fleetData.vehicles
-      .filter((v) => {
-        const key = v.slug || v.id;
-        if (seen.has(key)) return false;
-        seen.add(key);
-        return true;
-      })
-      .map((v) => {
-        const slug = v.slug || v.id;
-        return {
-          id: v.id,
-          name: v.name,
-          capacity: `${v.pax} | ${v.bags}`,
-          slug,
-          image: getVehicleImage(slug, v.image || "/images/Cab.png"),
-        };
-      });
-  }, []);
-
   const fleets =
     liveVehicles && liveVehicles.length > 0
-      ? liveVehicles
-          .filter((v) => v.status !== "inactive" && v.isActive !== false)
-          .map((v) => {
-            const slug = resolveSlugFromApiVehicle(v);
-            const pax = v.passengerCapacity ?? 7;
-            const bags = v.luggageCapacity ?? 4;
-            return {
-              id: String(v.id),
-              name: v.name,
-              capacity: `${pax} Pax | ${bags} Bags`,
-              slug,
-              image: getVehicleImage(v, "/images/Cab.png"),
-            };
-          })
-      : staticFleets;
+      ? liveVehicles.map((v) => {
+          const slug = resolveSlugFromApiVehicle(v);
+          const pax = v.passengerCapacity ?? 7;
+          const bags = v.luggageCapacity ?? 4;
+          return {
+            id: String(v.id),
+            name: v.name,
+            capacity: `${pax} Pax | ${bags} Bags`,
+            slug,
+            image: getVehicleImage(v, "/images/Cab.png"),
+          };
+        })
+      : [];
 
   return (
     <div className="w-[360px] sm:w-[504px] max-h-[calc(100vh-100px)] overflow-hidden bg-white rounded-2xl shadow-2xl border border-slate-200/90 flex flex-col z-50">
       {/* Full Vehicle List with natural height */}
       <div className="min-h-0 flex-1 overflow-y-auto p-2 sm:p-3 flex flex-col divide-y divide-slate-100 [scrollbar-width:thin] [scrollbar-color:#C6A45A_transparent]">
-        {fleets.length === 0 ? (
+        {isLoadingVehicles ? (
           <div className="flex flex-col gap-2 p-2">
             <div className="h-12 bg-slate-100 rounded-lg animate-pulse" />
             <div className="h-12 bg-slate-100 rounded-lg animate-pulse" />
             <div className="h-12 bg-slate-100 rounded-lg animate-pulse" />
+          </div>
+        ) : fleets.length === 0 ? (
+          <div className="p-4 text-center text-xs text-slate-500 font-manrope">
+            No vehicles available at the moment.
           </div>
         ) : (
           fleets.map((fleet) => (
@@ -71,19 +50,19 @@ export default function FleetsDropdown({ onItemClick }: FleetsDropdownProps) {
               key={fleet.id}
               href={`/fleets/${fleet.slug}`}
               onClick={onItemClick}
-              className="p-2 sm:p-2.5 rounded-xl flex items-center gap-3.5 hover:bg-[#FBF7EC] active:scale-[0.99] transition-all group"
+              className="p-2.5 sm:p-3 rounded-xl flex items-center gap-3.5 hover:bg-[#FBF7EC] active:scale-[0.99] transition-all group"
             >
-              <div className="w-16 h-11 sm:w-[72px] sm:h-12 shrink-0 relative rounded-lg overflow-hidden bg-slate-100 border border-slate-200/80 shadow-2xs">
+              <div className="w-14 h-11 shrink-0 relative rounded-md overflow-hidden bg-slate-100 flex items-center justify-center p-1 border border-slate-200/70">
                 <Image
                   src={fleet.image}
                   alt={fleet.name}
                   fill
-                  sizes="80px"
-                  className="object-cover object-center group-hover:scale-105 transition-transform duration-300"
+                  sizes="56px"
+                  className="object-contain group-hover:scale-105 transition-transform"
                 />
               </div>
-              <div className="flex flex-col items-start gap-0.5 min-w-0">
-                <span className="text-[#071E3B] text-sm sm:text-base font-semibold font-manrope leading-snug group-hover:text-[#C6A45A] transition-colors truncate w-full">
+              <div className="flex flex-col items-start gap-0.5">
+                <span className="text-[#071E3B] text-sm sm:text-base font-semibold font-manrope leading-snug group-hover:text-[#C6A45A] transition-colors">
                   {fleet.name}
                 </span>
                 <span className="text-[#667085] text-xs font-normal font-manrope leading-4">

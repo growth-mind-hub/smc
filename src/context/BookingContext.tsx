@@ -6,7 +6,6 @@ import {
   calculateQuote,
   createBookingCheckout,
   getVehicles,
-  getCachedVehiclesFromStorage,
   getVehicleRecommendation,
   getServices,
   getAddOns,
@@ -107,7 +106,7 @@ interface BookingContextType {
 }
 
 const defaultBookingData: BookingData = {
-  vehicleId: 3,
+  vehicleId: undefined,
   serviceId: 1,
   serviceCode: "arrival",
   serviceType: "Airport Transfer",
@@ -117,9 +116,9 @@ const defaultBookingData: BookingData = {
   luggage: 5,
   meetAndGreet: false,
   durationHours: 3,
-  selectedFleet: "Toyota Alphard / Vellfire",
-  selectedFleetSlug: "toyota-alphard-vellfire",
-  baseFare: 80,
+  selectedFleet: "",
+  selectedFleetSlug: "",
+  baseFare: 0,
   pickupDate: "",
   pickupTime: "",
   flightNo: "",
@@ -138,7 +137,6 @@ const defaultBookingData: BookingData = {
   phone: "",
   countryCode: "+65",
   email: "",
-  bookingId: "",
 };
 
 const BookingContext = createContext<BookingContextType | undefined>(undefined);
@@ -160,15 +158,9 @@ export function BookingModalProvider({ children }: { children: ReactNode }) {
     setStep(1);
   }, [pathname]);
 
-  // Live Catalog State from API (init from persistent cache if available)
-  const [vehicles, setVehicles] = useState<VehicleCard[]>(() => {
-    const cached = getCachedVehiclesFromStorage();
-    return cached && Array.isArray(cached.data) ? cached.data : [];
-  });
-  const [isLoadingVehicles, setIsLoadingVehicles] = useState(() => {
-    const cached = getCachedVehiclesFromStorage();
-    return !(cached && Array.isArray(cached.data) && cached.data.length > 0);
-  });
+  // Live Catalog State from API
+  const [vehicles, setVehicles] = useState<VehicleCard[]>([]);
+  const [isLoadingVehicles, setIsLoadingVehicles] = useState(true);
   const [services, setServices] = useState<ServiceItem[]>([]);
   const [addOns, setAddOns] = useState<AddOnItem[]>([]);
 
@@ -217,7 +209,29 @@ export function BookingModalProvider({ children }: { children: ReactNode }) {
         if (!isMounted) return;
 
         if (vehiclesRes.status === "fulfilled" && vehiclesRes.value.data) {
-          setVehicles(vehiclesRes.value.data);
+          const liveList = vehiclesRes.value.data;
+          setVehicles(liveList);
+          const activeList = liveList.filter((v) => v.status !== "inactive" && v.isActive !== false);
+          if (activeList.length > 0) {
+            setBookingData((prev) => {
+              if (prev.vehicleId != null && prev.selectedFleet) return prev;
+              const fit =
+                activeList.find(
+                  (v) =>
+                    (v.passengerCapacity ?? 0) >= (prev.passengers || 1) &&
+                    (v.luggageCapacity ?? 0) >= (prev.luggage || 0)
+                ) || activeList[0];
+              const slug = resolveSlugFromApiVehicle(fit);
+              const fare = getVehicleFareForBooking(fit, prev, servicesRes.status === "fulfilled" ? servicesRes.value.services : undefined);
+              return {
+                ...prev,
+                vehicleId: fit.id,
+                selectedFleet: fit.name,
+                selectedFleetSlug: slug,
+                baseFare: fare,
+              };
+            });
+          }
         }
         if (servicesRes.status === "fulfilled" && servicesRes.value.services) {
           setServices(servicesRes.value.services);
@@ -479,21 +493,21 @@ export function BookingModalProvider({ children }: { children: ReactNode }) {
 
     try {
       const response = await createBookingCheckout(payload, { idempotencyKey });
-
-      if (response && "booking_id" in response && response.booking_id) {
+      if (response && "stripe_checkout_url" in response && response.stripe_checkout_url) {
         if (typeof window !== "undefined") {
           try {
             sessionStorage.setItem("last_booking_id", response.booking_id || "");
             sessionStorage.setItem("last_booking_amount", String(response.amount || ""));
             sessionStorage.setItem("last_booking_currency", response.currency || "SGD");
-            sessionStorage.setItem("last_payment_method", paymentType || "stripe");
+            sessionStorage.setItem("last_booking_date", bookingData.pickupDate || "");
+            sessionStorage.setItem("last_booking_time", bookingData.pickupTime || "");
+            sessionStorage.setItem("last_booking_fleet", bookingData.selectedFleet || "");
+            sessionStorage.setItem("last_booking_pickup", bookingData.pickup || "");
+            sessionStorage.setItem("last_booking_dropoff", bookingData.dropoff || "");
+            sessionStorage.setItem("last_booking_pax", String(bookingData.passengers || 7));
+            sessionStorage.setItem("last_booking_bags", String(bookingData.luggage || 5));
+            sessionStorage.setItem("last_booking_customer", bookingData.name || "");
           } catch {}
-        }
-        setBookingData((prev) => ({ ...prev, bookingId: response.booking_id }));
-      }
-
-      if (response && "stripe_checkout_url" in response && response.stripe_checkout_url) {
-        if (typeof window !== "undefined") {
           // Navigate to Stripe checkout URL
           window.location.href = response.stripe_checkout_url;
         }
