@@ -7,6 +7,8 @@ export interface BookingServiceContext {
   pickup?: string;
   dropoff?: string;
   durationHours?: number;
+  tourDays?: number;
+  hoursPerDay?: number;
   wheelchairAccessible?: boolean;
   wheelchairCount?: number;
 }
@@ -42,6 +44,7 @@ export function resolveServiceForBooking(
     serviceTypeLower.includes("hourly") ||
     serviceTypeLower.includes("charter") ||
     serviceTypeLower.includes("disposal") ||
+    serviceTypeLower.includes("tour") ||
     serviceCodeLower === "hourly"
   ) {
     code = "hourly";
@@ -49,7 +52,6 @@ export function resolveServiceForBooking(
     serviceTypeLower.includes("city") ||
     serviceTypeLower.includes("point") ||
     serviceTypeLower.includes("port") ||
-    serviceTypeLower.includes("tour") ||
     (!serviceTypeLower.includes("airport") && !isAirportPickup)
   ) {
     // City transfers, point-to-point, port transfers map to departure_transfer in backend catalog
@@ -87,9 +89,22 @@ export function getVehicleFareForBooking(
   const pax = vehicle.passengerCapacity ?? 7;
   const slug = (vehicle.slug || vehicle.name || "").toLowerCase();
 
-  // Hourly Charter Service
+  // Hourly Charter & City Tour Service
   if (code === "hourly") {
-    const hours = booking.durationHours || 3;
+    const isCityTour = (booking.serviceType || "").toLowerCase().includes("tour");
+    const hours =
+      isCityTour && booking.tourDays && booking.hoursPerDay
+        ? booking.tourDays * booking.hoursPerDay
+        : booking.durationHours || 3;
+
+    // City Tour always calculates totalHours * 1-hour rate
+    if (isCityTour) {
+      const perHour =
+        vehicle.prices?.hourly?.amount ??
+        (pax >= 23 ? 110 : pax >= 13 ? 75 : 60);
+      return perHour * hours;
+    }
+
     if (hours === 8 && vehicle.prices?.hourly?.eightHourAmount) {
       return vehicle.prices.hourly.eightHourAmount;
     }

@@ -124,10 +124,14 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
   }, []);
 
   const isHourly = bookingData.serviceType.toLowerCase().includes("hourly");
-  const duration = bookingData.durationHours || 3;
+  const isCityTour = bookingData.serviceType.toLowerCase().includes("tour");
+  const tourDays = bookingData.tourDays || 1;
+  const hoursPerDay = bookingData.hoursPerDay || 3;
+  const duration = isCityTour
+    ? (bookingData.durationHours || tourDays * hoursPerDay)
+    : (bookingData.durationHours || 3);
 
   const quoteRoute = quote && "quote" in quote ? quote.quote?.route : null;
-  const isCityTour = bookingData.serviceType.toLowerCase().includes("tour");
   const isAirport = !isCityTour && !isHourly && (bookingData.serviceType.toLowerCase().includes("airport") || bookingData.serviceType.toLowerCase().includes("arrival"));
 
   const fallbackPickup = isAirport
@@ -167,7 +171,7 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
   const baseVehicleFare = resolvedListingFare;
   const hourlyRate =
     selectedVehicleObj?.prices?.hourly?.amount ||
-    (isHourly && duration > 0 ? Math.round(baseVehicleFare / duration) : 60);
+    ((isHourly || isCityTour) && duration > 0 ? Math.round(baseVehicleFare / duration) : 60);
 
   const isContactSupport = quote?.quote_status === "CONTACT_SUPPORT";
 
@@ -347,7 +351,11 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
         `*New Singapore Maxi Cab Booking Request*%0A` +
         `--------------------------------%0A` +
         `*Service:* ${bookingData.serviceType}%0A` +
-        (isHourly ? `*Duration:* ${duration} Hours%0A` : "") +
+        (isCityTour
+          ? `*Tour Schedule:* ${tourDays} ${tourDays === 1 ? "Day" : "Days"} × ${hoursPerDay} hrs/day = ${duration} Total Hrs (@ $${hourlyRate}/hr)%0A`
+          : isHourly
+          ? `*Duration:* ${duration} Hours%0A`
+          : "") +
         `*Vehicle:* ${bookingData.selectedFleet || "Selected Vehicle"}%0A` +
         `*Pickup:* ${displayPickup}%0A` +
         (!isHourly
@@ -378,7 +386,11 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
         `*Singapore Maxi Cab Booking — PayNow Transfer Requested*%0A` +
         `--------------------------------%0A` +
         `*Service:* ${bookingData.serviceType}%0A` +
-        (isHourly ? `*Duration:* ${duration} Hours%0A` : "") +
+        (isCityTour
+          ? `*Tour Schedule:* ${tourDays} ${tourDays === 1 ? "Day" : "Days"} × ${hoursPerDay} hrs/day = ${duration} Total Hrs (@ $${hourlyRate}/hr)%0A`
+          : isHourly
+          ? `*Duration:* ${duration} Hours%0A`
+          : "") +
         `*Vehicle:* ${bookingData.selectedFleet || "Selected Vehicle"}%0A` +
         `*Pickup Location:* ${displayPickup}%0A` +
         (!isHourly
@@ -823,10 +835,17 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
             <div className="self-stretch py-2 flex justify-between items-start gap-3 border-b border-slate-100">
               <div className="flex flex-col justify-start items-start min-w-0 flex-1">
                 <span className="text-slate-900 text-sm font-medium font-inter leading-5">
-                  {bookingData.selectedFleet || "Selected Vehicle"} {isHourly ? `(${duration} Hours Charter)` : "Transfer"}
+                  {bookingData.selectedFleet || "Selected Vehicle"}{" "}
+                  {isCityTour
+                    ? `(${tourDays} ${tourDays === 1 ? "Day" : "Days"} × ${hoursPerDay}h/day = ${duration} Hrs Tour)`
+                    : isHourly
+                    ? `(${duration} Hours Charter)`
+                    : "Transfer"}
                 </span>
                 <span className="text-zinc-600 text-xs font-normal font-manrope leading-4 mt-0.5">
-                  {isHourly
+                  {isCityTour
+                    ? `${duration} total hours (${tourDays} ${tourDays === 1 ? "day" : "days"} × ${hoursPerDay} hrs/day) @ $${hourlyRate}/hr`
+                    : isHourly
                     ? `${duration} hours dedicated chauffeur @ $${hourlyRate}/hr`
                     : "Includes arrival driveway pickup, toll systems, and driver dispatch"}
                 </span>

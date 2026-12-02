@@ -37,6 +37,8 @@ export interface BookingData {
   meetAndGreet: boolean;
   meetGreetPax?: number;
   durationHours: number;
+  tourDays?: number;
+  hoursPerDay?: number;
   selectedFleet: string;
   selectedFleetSlug: string;
   baseFare: number;
@@ -427,9 +429,16 @@ export function BookingModalProvider({ children }: { children: ReactNode }) {
     setQuoteError(null);
 
     const isHourly = bookingData.serviceType.toLowerCase().includes("hourly");
+    const isCityTour = bookingData.serviceType.toLowerCase().includes("tour");
+    const tourDays = bookingData.tourDays || 1;
+    const hoursPerDay = bookingData.hoursPerDay || 3;
+    const totalTourHours = bookingData.durationHours || tourDays * hoursPerDay;
 
     // Dynamic resolution of service ID matching itinerary
     const { id: resolvedServiceId } = resolveServiceForBooking(bookingData, services);
+
+    const matchedVehicle = vehicles.find((v) => v.id === resolveVehicleId());
+    const hourlyRate = matchedVehicle?.prices?.hourly?.amount ?? 65;
 
     const payload: QuoteRequest = {
       vehicle_id: resolveVehicleId(),
@@ -437,7 +446,20 @@ export function BookingModalProvider({ children }: { children: ReactNode }) {
       pickup: { address: bookingData.pickup || "Singapore Changi Airport" },
       drop: { address: bookingData.dropoff || "Marina Bay Sands" },
       add_ons: buildAddOnSelections(),
-      ...(isHourly ? { hours: Math.min(24, Math.max(1, bookingData.durationHours || 3)) } : {}),
+      ...(isCityTour
+        ? {
+            hours: Math.max(1, totalTourHours),
+            city_tour: {
+              days: tourDays,
+              hours_per_day: hoursPerDay,
+              total_hours: totalTourHours,
+              hourly_rate: hourlyRate,
+              total_amount: totalTourHours * hourlyRate,
+            },
+          }
+        : isHourly
+        ? { hours: Math.min(24, Math.max(1, bookingData.durationHours || 3)) }
+        : {}),
     };
 
     try {
@@ -462,9 +484,16 @@ export function BookingModalProvider({ children }: { children: ReactNode }) {
     setCheckoutError(null);
 
     const isHourly = bookingData.serviceType.toLowerCase().includes("hourly");
+    const isCityTour = bookingData.serviceType.toLowerCase().includes("tour");
+    const tourDays = bookingData.tourDays || 1;
+    const hoursPerDay = bookingData.hoursPerDay || 3;
+    const totalTourHours = bookingData.durationHours || tourDays * hoursPerDay;
 
     // Dynamic resolution of service ID matching itinerary
     const { id: resolvedServiceId } = resolveServiceForBooking(bookingData, services);
+
+    const matchedVehicle = vehicles.find((v) => v.id === resolveVehicleId());
+    const hourlyRate = matchedVehicle?.prices?.hourly?.amount ?? 65;
 
     // Format phone to E.164 (+ followed by 7-15 digits)
     const cleanCountry = (bookingData.countryCode || "+65").replace(/[^\d+]/g, "");
@@ -486,7 +515,20 @@ export function BookingModalProvider({ children }: { children: ReactNode }) {
       add_ons: buildAddOnSelections(),
       payment_method: "STRIPE",
       paymentType,
-      ...(isHourly ? { hours: Math.min(24, Math.max(1, bookingData.durationHours || 3)) } : {}),
+      ...(isCityTour
+        ? {
+            hours: Math.max(1, totalTourHours),
+            city_tour: {
+              days: tourDays,
+              hours_per_day: hoursPerDay,
+              total_hours: totalTourHours,
+              hourly_rate: hourlyRate,
+              total_amount: totalTourHours * hourlyRate,
+            },
+          }
+        : isHourly
+        ? { hours: Math.min(24, Math.max(1, bookingData.durationHours || 3)) }
+        : {}),
     };
 
     const idempotencyKey = generateIdempotencyKey();

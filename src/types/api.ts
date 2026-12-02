@@ -146,13 +146,22 @@ export interface AddOnSelectionPayload {
   quantity: number;
 }
 
+export interface CityTourPayloadDetails {
+  days: number;
+  hours_per_day: number;
+  total_hours: number;
+  hourly_rate: number;
+  total_amount: number;
+}
+
 export interface QuoteRequest {
   vehicle_id: number;
   service_id: number;
   pickup: AddressPayload;
   drop: AddressPayload;
   add_ons: AddOnSelectionPayload[];
-  hours?: number; // Required only for hourly services (1-24)
+  hours?: number; // Required for hourly / city tour services
+  city_tour?: CityTourPayloadDetails;
 }
 
 export interface QuoteBreakdownAddOn {
@@ -240,6 +249,7 @@ export interface CheckoutRequest {
   drop: AddressPayload;
   add_ons: AddOnSelectionPayload[];
   hours?: number;
+  city_tour?: CityTourPayloadDetails;
   payment_method: "STRIPE";
   paymentType?: "stripe" | "paynow" | string;
 }

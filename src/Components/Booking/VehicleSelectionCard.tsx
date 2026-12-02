@@ -51,6 +51,10 @@ export default function VehicleSelectionCard({ isModal = true }: VehicleSelectio
   const [infoVehicleId, setInfoVehicleId] = useState<string | null>(null);
 
   const isHourly = (bookingData.serviceType || "").toLowerCase().includes("hour");
+  const isCityTour = (bookingData.serviceType || "").toLowerCase().includes("tour");
+  const tourDays = bookingData.tourDays || 1;
+  const hoursPerDay = bookingData.hoursPerDay || 3;
+  const totalTourHours = isCityTour ? (bookingData.durationHours || tourDays * hoursPerDay) : 0;
 
   // Find the algorithmic recommendation for this group size
   const recommendedInfo = useMemo(() => {
@@ -401,7 +405,7 @@ export default function VehicleSelectionCard({ isModal = true }: VehicleSelectio
                         </span>
                       </div>
                       <span className={`text-[9px] sm:text-[10px] font-bold tracking-wider uppercase font-manrope mt-1.5 ${isSelected ? "text-[#8A5A00]" : "text-slate-400"}`}>
-                        {isHourly ? "HOURLY FARE" : "TRANSFER FARE"}
+                        {isCityTour ? `TOUR FARE (${totalTourHours} HRS)` : isHourly ? "HOURLY FARE" : "TRANSFER FARE"}
                       </span>
                     </div>
                   </div>

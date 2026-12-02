@@ -1,112 +1,101 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useBookingModal } from "@/context/BookingContext";
 import LocationAutocompleteInput from "./LocationAutocompleteInput";
 import { ArrowRight, X } from "lucide-react";
 import { getRecommendedFleet } from "@/utils/recommendation";
-import { getVehicleFareForBooking } from "@/utils/serviceResolver";
-import { resolveSlugFromApiVehicle } from "@/lib/fleetResolver";
 
 interface CityTourCardProps {
   isModal?: boolean;
 }
 
 export default function CityTourCard({ isModal = true }: CityTourCardProps) {
-  const { bookingData, updateBookingData, setStep, closeModal, vehicles, services } = useBookingModal();
+  const { bookingData, updateBookingData, setStep, closeModal, vehicles } = useBookingModal();
 
-  const [tourDays, setTourDays] = useState(2);
-  const dayPills = [2, 3, 5, 7, 10];
+  const [tourDays, setTourDays] = useState<number>(() => bookingData.tourDays || 1);
+  const [hoursPerDay, setHoursPerDay] = useState<number>(() => bookingData.hoursPerDay || 3);
+  const dayPills = [1, 2, 3, 5, 7];
+  const hoursPerDayOptions = [3, 4, 6, 8, 10, 12];
+  const totalHours = tourDays * hoursPerDay;
 
-  // Derive fleet options strictly from live API
-  const fleetOptions =
-    vehicles && vehicles.length > 0
-      ? vehicles.map((v) => {
-          const slug = resolveSlugFromApiVehicle(v);
-          const fare = getVehicleFareForBooking(v, bookingData, services);
-          return {
-            id: String(v.id),
-            numericId: v.id,
-            slug,
-            name: v.name,
-            model: v.description || v.vehicleType || "Executive Maxi Cab",
-            fare,
-          };
-        })
-      : [];
-
-  // Automatic recommendation based on pax and bags
-  const calculateRecommendation = (p: number, l: number) => {
-    const rec = getRecommendedFleet(p, l, bookingData, vehicles);
-    return {
-      slug: rec.selectedFleetSlug,
-      name: rec.selectedFleet,
-      fare: rec.baseFare,
-      vId: rec.vehicleId,
+  const syncTourAndRecommendation = (
+    nextDays: number,
+    nextHoursPerDay: number,
+    nextPax = bookingData.passengers ?? 1,
+    nextLug = bookingData.luggage ?? 0
+  ) => {
+    const nextTotalHours = nextDays * nextHoursPerDay;
+    const tourCtx = {
+      ...bookingData,
+      serviceType: "City Tour",
+      tourDays: nextDays,
+      hoursPerDay: nextHoursPerDay,
+      durationHours: nextTotalHours,
     };
+    const rec = getRecommendedFleet(nextPax, nextLug, tourCtx, vehicles);
+    updateBookingData({
+      serviceType: "City Tour",
+      passengers: nextPax,
+      luggage: nextLug,
+      tourDays: nextDays,
+      hoursPerDay: nextHoursPerDay,
+      durationHours: nextTotalHours,
+      selectedFleet: rec.selectedFleet,
+      selectedFleetSlug: rec.selectedFleetSlug,
+      vehicleId: rec.vehicleId,
+      baseFare: rec.baseFare,
+    });
   };
+
+  // Sync City Tour fare when vehicles catalog loads or component mounts
+  useEffect(() => {
+    if (vehicles && vehicles.length > 0) {
+      syncTourAndRecommendation(tourDays, hoursPerDay);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [vehicles]);
 
   const handlePaxChange = (delta: number) => {
     const currentPax = bookingData.passengers ?? 1;
     const newPax = Math.max(1, Math.min(13, currentPax + delta));
-    const currentLug = bookingData.luggage ?? 0;
-    const rec = calculateRecommendation(newPax, currentLug);
-
-    updateBookingData({
-      passengers: newPax,
-      selectedFleet: rec.name,
-      selectedFleetSlug: rec.slug,
-      vehicleId: rec.vId,
-      baseFare: rec.fare,
-    });
+    syncTourAndRecommendation(tourDays, hoursPerDay, newPax, bookingData.luggage ?? 0);
   };
 
   const handleLuggageChange = (delta: number) => {
     const currentLug = bookingData.luggage ?? 0;
     const newLug = Math.max(0, Math.min(15, currentLug + delta));
-    const currentPax = bookingData.passengers ?? 1;
-    const rec = calculateRecommendation(currentPax, newLug);
-
-    updateBookingData({
-      luggage: newLug,
-      selectedFleet: rec.name,
-      selectedFleetSlug: rec.slug,
-      vehicleId: rec.vId,
-      baseFare: rec.fare,
-    });
-  };
-
-  const handleFleetChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const selected = fleetOptions.find(
-      (v) => v.id === e.target.value || v.slug === e.target.value
-    );
-    if (selected) {
-      updateBookingData({
-        vehicleId: selected.numericId,
-        selectedFleet: selected.name,
-        selectedFleetSlug: selected.slug,
-        baseFare: selected.fare,
-      });
-    }
+    syncTourAndRecommendation(tourDays, hoursPerDay, bookingData.passengers ?? 1, newLug);
   };
 
   const handleDaysChange = (newDays: number) => {
     const validDays = Math.max(1, Math.min(30, newDays));
     setTourDays(validDays);
-    updateBookingData({
-      durationHours: validDays * 10,
-    });
+    syncTourAndRecommendation(validDays, hoursPerDay);
+  };
+
+  const handleHoursPerDayChange = (newHours: number) => {
+    const validHours = Math.max(1, Math.min(24, newHours));
+    setHoursPerDay(validHours);
+    syncTourAndRecommendation(tourDays, validHours);
   };
 
   const handleContinue = (e: React.FormEvent) => {
     e.preventDefault();
+    syncTourAndRecommendation(tourDays, hoursPerDay);
     updateBookingData({
-      serviceType: "City Tour",
-      durationHours: tourDays * 10,
       dropoff: "Singapore Island Tour (Free & Easy)",
     });
     setStep(2);
   };
+
+  // Progress slider percentage for hours per day (3h to 12h)
+  const minHour = 3;
+  const maxHour = 12;
+  const progressPercent = Math.min(
+    100,
+    Math.max(0, ((hoursPerDay - minHour) / (maxHour - minHour)) * 100)
+  );
 
   return (
     <div className="w-full max-w-[620px] mx-auto p-5 sm:p-9 bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-2xl flex flex-col justify-start items-start gap-4 sm:gap-5 relative max-h-[92vh] overflow-y-auto">
@@ -151,13 +140,13 @@ export default function CityTourCard({ isModal = true }: CityTourCardProps) {
 
         {/* Number of days */}
         <div className="self-stretch flex flex-col justify-start items-start gap-2">
-          <div className="self-stretch flex items-center justify-between">
+          <div className="self-stretch flex items-center justify-between gap-2">
             <span className="text-[#071E3B] text-xs sm:text-sm font-medium font-inter leading-5">
               Number of days
             </span>
-            <div className="px-3 py-1 bg-[#FBF7EC] rounded-md border border-[#C6A45A] flex items-center">
-              <span className="text-[#B58E45] text-xs font-bold font-manrope leading-4">
-                10% OFF — EVERY TOUR
+            <div className="px-2.5 py-1 bg-[#FBF7EC] rounded-md border border-[#C6A45A] flex items-center">
+              <span className="text-[#B58E45] text-[11px] font-bold font-manrope leading-4">
+                {tourDays} {tourDays === 1 ? "Day" : "Days"} × {hoursPerDay}h = {totalHours} Total Hrs
               </span>
             </div>
           </div>
@@ -208,8 +197,58 @@ export default function CityTourCard({ isModal = true }: CityTourCardProps) {
             </div>
           </div>
 
+          {/* Hours Per Day Section (matching Hourly Charter design) */}
+          <div className="self-stretch flex flex-col justify-start items-start gap-2 bg-[#F8F7F4] p-3.5 sm:p-4 rounded-xl border border-slate-200/90 mt-1">
+            <div className="self-stretch flex justify-between items-center">
+              <label className="text-[#071E3B] text-xs sm:text-sm font-medium font-inter leading-5">
+                Hours per day
+              </label>
+              <div className="flex items-baseline gap-1 text-[#C6A45A]">
+                <span className="text-xl sm:text-2xl font-bold font-manrope leading-7">
+                  {hoursPerDay}
+                </span>
+                <span className="text-xs font-semibold font-manrope">hrs/day</span>
+              </div>
+            </div>
+
+            {/* Interactive Progress Bar */}
+            <div className="self-stretch py-2 flex items-center relative">
+              <div className="w-full h-1.5 bg-slate-200 rounded-full relative">
+                <div
+                  className="h-full bg-[#C6A45A] rounded-full transition-all duration-200"
+                  style={{ width: `${progressPercent}%` }}
+                />
+                <div
+                  className="absolute top-1/2 -translate-y-1/2 w-5 h-5 bg-[#C6A45A] rounded-full shadow-[0px_1px_4px_0px_rgba(180,83,9,0.35)] ring-4 ring-white transition-all duration-200"
+                  style={{ left: `calc(${progressPercent}% - 10px)` }}
+                />
+              </div>
+            </div>
+
+            {/* Hours Per Day Clickable Stops */}
+            <div className="self-stretch px-0.5 pt-1 flex justify-between items-center">
+              {hoursPerDayOptions.map((hour) => {
+                const isSelected = hoursPerDay === hour;
+                return (
+                  <button
+                    key={hour}
+                    type="button"
+                    onClick={() => handleHoursPerDayChange(hour)}
+                    className={`px-2 py-1 rounded-md text-xs sm:text-sm font-manrope transition-all cursor-pointer ${
+                      isSelected
+                        ? "text-[#C6A45A] font-bold bg-[#FEF3C7] shadow-xs"
+                        : "text-[#667085] hover:text-[#071E3B] font-medium"
+                    }`}
+                  >
+                    {hour}h
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           <p className="text-[#98A2B3] text-xs font-normal font-manrope leading-5">
-            Free &amp; easy — no fixed itinerary or tour guide. Your driver is on call for 10 hours each day; where you go and when is entirely up to you. Schedule and stops can be discussed with your driver directly.
+            Free &amp; easy — no fixed itinerary or tour guide. Your driver is on call for {hoursPerDay} hours each day ({totalHours} hours total across {tourDays} {tourDays === 1 ? "day" : "days"}). Schedule and stops can be discussed with your driver directly.
           </p>
         </div>
 
