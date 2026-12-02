@@ -64,6 +64,21 @@ export interface ServiceDocumentDataHighlightsItem {
 }
 
 /**
+ * Item in *Service → Fleets (Plate Numbers)*
+ */
+export interface ServiceDocumentDataFleetsItem {
+	/**
+	 * Fleet Plate Number field in *Service → Fleets (Plate Numbers)*
+	 *
+	 * - **Field Type**: Text
+	 * - **Placeholder**: e.g. SBA1234A
+	 * - **API ID Path**: service.fleets[].plate_number
+	 * - **Documentation**: https://prismic.io/docs/fields/text
+	 */
+	plate_number: prismic.KeyTextField;
+}
+
+/**
  * Content for Service documents
  */
 interface ServiceDocumentData {
@@ -186,7 +201,17 @@ interface ServiceDocumentData {
 	 * - **Tab**: Main
 	 * - **Documentation**: https://prismic.io/docs/fields/repeatable-group
 	 */
-	highlights: prismic.GroupField<Simplify<ServiceDocumentDataHighlightsItem>>;/**
+	highlights: prismic.GroupField<Simplify<ServiceDocumentDataHighlightsItem>>;
+	/**
+	 * Fleets (Plate Numbers) field in *Service*
+	 *
+	 * - **Field Type**: Group
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: service.fleets[]
+	 * - **Tab**: Main
+	 * - **Documentation**: https://prismic.io/docs/fields/repeatable-group
+	 */
+	fleets: prismic.GroupField<Simplify<ServiceDocumentDataFleetsItem>>;/**
 	 * Meta Title field in *Service*
 	 *
 	 * - **Field Type**: Text

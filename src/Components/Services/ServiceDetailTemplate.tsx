@@ -27,6 +27,7 @@ export interface ServiceDetail {
   inclusions: string[];
   pricing: { vehicle: string; rate: string }[];
   faqs: { question: string; answer: string }[];
+  fleetPlateNumbers?: string[];
 }
 
 export default function ServiceDetailTemplate({ service }: { service: ServiceDetail }) {
@@ -43,25 +44,61 @@ export default function ServiceDetailTemplate({ service }: { service: ServiceDet
     const isHourly = titleLower.includes("hourly") || titleLower.includes("charter") || titleLower.includes("mice");
     const isAirport = titleLower.includes("airport");
 
-    return liveVehicles
-      .filter((v) => v.status !== "inactive" && v.isActive !== false)
-      .slice(0, 5)
-      .map((v) => {
-        const slug = resolveSlugFromApiVehicle(v);
-        const rateNum = isHourly
-          ? v.prices?.hourly?.threeHourAmount ?? (v.prices?.hourly?.amount ? v.prices.hourly.amount * 3 : 180)
-          : isAirport
-          ? v.prices?.arrival?.amount ?? v.prices?.departure_transfer?.amount ?? 80
-          : v.prices?.departure_transfer?.amount ?? v.prices?.arrival?.amount ?? 70;
+    const activeVehicles = liveVehicles.filter(
+      (v) => v.status !== "inactive" && v.isActive !== false
+    );
 
-        return {
-          id: String(v.id),
-          slug,
-          name: v.name,
-          rate: isHourly ? `$${rateNum} SGD (3h)` : `$${rateNum} SGD`,
-        };
-      });
-  }, [liveVehicles, service.title]);
+    // Match by Prismic fleetPlateNumbers when backend provides plateNumber / fleetNumber
+    let targetVehicles = activeVehicles.slice(0, 5);
+    const configuredPlates = (service.fleetPlateNumbers || [])
+      .map((p) => p.trim().toLowerCase())
+      .filter(Boolean);
+
+    if (configuredPlates.length > 0) {
+      const hasBackendFleetNumbers = activeVehicles.some(
+        (v) =>
+          (v.fleetNumber != null && String(v.fleetNumber).trim().length > 0) ||
+          (v.plateNumber != null && String(v.plateNumber).trim().length > 0)
+      );
+
+      const matched = configuredPlates
+        .map((num) =>
+          activeVehicles.find((v) => {
+            if (v.fleetNumber != null && String(v.fleetNumber).trim().toLowerCase() === num) {
+              return true;
+            }
+            if (v.plateNumber != null && String(v.plateNumber).trim().toLowerCase() === num) {
+              return true;
+            }
+            if (!hasBackendFleetNumbers && String(v.id).toLowerCase() === num) {
+              return true;
+            }
+            return false;
+          })
+        )
+        .filter((v): v is NonNullable<typeof v> => Boolean(v));
+
+      if (matched.length > 0) {
+        targetVehicles = matched;
+      }
+    }
+
+    return targetVehicles.map((v) => {
+      const slug = resolveSlugFromApiVehicle(v);
+      const rateNum = isHourly
+        ? v.prices?.hourly?.threeHourAmount ?? (v.prices?.hourly?.amount ? v.prices.hourly.amount * 3 : 180)
+        : isAirport
+        ? v.prices?.arrival?.amount ?? v.prices?.departure_transfer?.amount ?? 80
+        : v.prices?.departure_transfer?.amount ?? v.prices?.arrival?.amount ?? 70;
+
+      return {
+        id: String(v.id),
+        slug,
+        name: v.name,
+        rate: isHourly ? `$${rateNum} SGD (3h)` : `$${rateNum} SGD`,
+      };
+    });
+  }, [liveVehicles, service.title, service.fleetPlateNumbers]);
 
   const showSkeleton = !mounted || (isLoadingVehicles && firstFiveFleets.length === 0);
 

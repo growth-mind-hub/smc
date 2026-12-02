@@ -3,10 +3,10 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft, ArrowRight, Check } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { useBookingModal } from "@/context/BookingContext";
 import WhatsAppIcon from "@/Components/Shared/WhatsAppIcon";
-import { findMatchingApiVehicle, getVehicleImage } from "@/lib/fleetResolver";
+import { findMatchingApiVehicle, getVehicleImages } from "@/lib/fleetResolver";
 
 export interface VehicleDetail {
   id: string;
@@ -28,6 +28,7 @@ export interface VehicleDetail {
   vehicleType: string;
   inclusions: string[];
   image?: string;
+  images?: string[];
   isApiConnected?: boolean;
 }
 
@@ -41,14 +42,32 @@ export default function FleetDetailTemplate({ vehicle }: { vehicle: VehicleDetai
         lv.name.toLowerCase() === vehicle.name.toLowerCase()
     ) || findMatchingApiVehicle(vehicle.slug || vehicle.id, liveVehicles);
 
-  const [imgSrc, setImgSrc] = useState(
-    getVehicleImage(matchedLiveVehicle, vehicle.image || "/images/Cab.png")
-  );
+  const galleryImages = React.useMemo(() => {
+    if (matchedLiveVehicle) {
+      return getVehicleImages(matchedLiveVehicle, vehicle.images?.[0] || vehicle.image || "/images/Cab.png");
+    }
+    if (vehicle.images && vehicle.images.length > 0) {
+      return vehicle.images;
+    }
+    return [vehicle.image || "/images/Cab.png"];
+  }, [matchedLiveVehicle, vehicle.images, vehicle.image]);
+
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [failedUrls, setFailedUrls] = useState<Record<number, boolean>>({});
 
   useEffect(() => {
-    const liveImg = getVehicleImage(matchedLiveVehicle, vehicle.image || "/images/Cab.png");
-    setImgSrc(liveImg);
-  }, [vehicle.image, matchedLiveVehicle]);
+    setActiveSlide(0);
+    setFailedUrls({});
+  }, [galleryImages.length, vehicle.id]);
+
+  // Auto-advance carousel only when multiple images are present
+  useEffect(() => {
+    if (galleryImages.length <= 1) return;
+    const timer = setInterval(() => {
+      setActiveSlide((prev) => (prev + 1) % galleryImages.length);
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [galleryImages.length]);
 
   const displayPrice = matchedLiveVehicle?.prices?.departure_transfer?.amount
     ? `$${matchedLiveVehicle.prices.departure_transfer.amount}`
@@ -164,19 +183,74 @@ export default function FleetDetailTemplate({ vehicle }: { vehicle: VehicleDetai
       {/* 2. Specs & Image Row matching singleFleetPage.html */}
       <section className="py-12 sm:py-16 px-4 sm:px-8 lg:px-12 max-w-[1440px] mx-auto w-full flex flex-col gap-12 sm:gap-16">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-start">
-          {/* Vehicle Showcase Card */}
+          {/* Vehicle Showcase Carousel Card */}
           <div className="w-full h-72 sm:h-96 lg:h-[404px] rounded-2xl overflow-hidden bg-[#071E3B] border border-slate-800 shadow-xl relative group">
             {/* Gold Accent Line */}
             <div className="absolute top-0 left-0 w-full h-1.5 bg-[#C6A45A] z-30 shadow-sm" />
-            <Image
-              src={imgSrc}
-              alt={vehicle.name}
-              fill
-              sizes="(max-width: 1024px) 100vw, 50vw"
-              className="object-cover object-center group-hover:scale-105 transition-transform duration-500"
-              priority
-              onError={() => setImgSrc("/images/Cab.png")}
-            />
+
+            {/* Slides */}
+            <div
+              className="w-full h-full flex transition-transform duration-500 ease-out"
+              style={{ transform: `translateX(-${activeSlide * 100}%)` }}
+            >
+              {galleryImages.map((src, idx) => (
+                <div key={`${src}-${idx}`} className="w-full h-full shrink-0 relative">
+                  <Image
+                    src={failedUrls[idx] ? "/images/Cab.png" : src}
+                    alt={`${vehicle.name} ${idx + 1}`}
+                    fill
+                    unoptimized
+                    sizes="(max-width: 1024px) 100vw, 50vw"
+                    className="object-cover object-center group-hover:scale-105 transition-transform duration-500"
+                    priority={idx === 0}
+                    onError={() =>
+                      setFailedUrls((prev) => ({ ...prev, [idx]: true }))
+                    }
+                  />
+                </div>
+              ))}
+            </div>
+
+            {/* Carousel Controls (Only shown when more than 1 image) */}
+            {galleryImages.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setActiveSlide((prev) => (prev - 1 + galleryImages.length) % galleryImages.length)
+                  }
+                  className="absolute left-3 top-1/2 -translate-y-1/2 z-30 w-9 h-9 rounded-full bg-black/50 hover:bg-black/75 text-white flex items-center justify-center backdrop-blur-xs transition-all cursor-pointer"
+                  aria-label="Previous vehicle image"
+                >
+                  <ChevronLeft className="w-5 h-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setActiveSlide((prev) => (prev + 1) % galleryImages.length)
+                  }
+                  className="absolute right-3 top-1/2 -translate-y-1/2 z-30 w-9 h-9 rounded-full bg-black/50 hover:bg-black/75 text-white flex items-center justify-center backdrop-blur-xs transition-all cursor-pointer"
+                  aria-label="Next vehicle image"
+                >
+                  <ChevronRight className="w-5 h-5" />
+                </button>
+                <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/40 backdrop-blur-xs">
+                  {galleryImages.map((_, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => setActiveSlide(idx)}
+                      aria-label={`View image ${idx + 1}`}
+                      className={`h-2 rounded-full transition-all cursor-pointer ${
+                        activeSlide === idx
+                          ? "w-5 bg-[#C6A45A]"
+                          : "w-2 bg-white/60 hover:bg-white"
+                      }`}
+                    />
+                  ))}
+                </div>
+              </>
+            )}
           </div>
 
           {/* Pricing & Specs Table */}

@@ -103,7 +103,7 @@ export default function Footer() {
           {/* Link Columns: Single FLEET section (1 col if <= 7, 2 cols if > 7) + SERVICES + COMPANY */}
           <div className={`lg:col-span-4 grid grid-cols-2 ${isTwoColFleet ? "sm:grid-cols-4" : "sm:grid-cols-3"} gap-6 sm:gap-8`}>
             {/* FLEET Column */}
-            <div className={`flex flex-col gap-3 ${isTwoColFleet ? "col-span-2" : "col-span-1"}`}>
+            <div className={`flex flex-col gap-3 ${isTwoColFleet ? "col-span-2" : "col-span-2 sm:col-span-1"} border-b sm:border-b-0 sm:border-r border-slate-200/80 pb-6 sm:pb-0 sm:pr-6`}>
               <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#071E3B] font-inter">
                 FLEET
               </h4>
@@ -130,7 +130,7 @@ export default function Footer() {
             </div>
 
             {/* SERVICES Column */}
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-3 sm:border-r border-slate-200/80 sm:pr-6">
               <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#071E3B] font-inter">
                 SERVICES
               </h4>

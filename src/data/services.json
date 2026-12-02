@@ -11,7 +11,11 @@
       "shortDescription": "Meet & Greet at all Changi terminals, Seletar, and Jewel. Flight tracking included — your driver waits even if your flight is delayed.",
       "heroDescription": "Professional airport pickup and drop-off with real-time flight tracking. Your driver will be waiting at arrivals with a name board — even if your flight is delayed.",
       "icon": "Plane",
-      "tags": ["All Terminals", "Flight Tracking", "Meet & Greet"],
+      "tags": [
+        "All Terminals",
+        "Flight Tracking",
+        "Meet & Greet"
+      ],
       "inclusions": [
         "Real-time flight tracking — driver adjusts to delays automatically",
         "Meet & Greet with name board at arrivals hall",
@@ -23,12 +27,30 @@
         "WhatsApp your driver directly"
       ],
       "pricing": [
-        { "vehicle": "6-Seater Maxi Cab", "rate": "$65 SGD" },
-        { "vehicle": "7-Seater Maxi Cab", "rate": "$70 SGD" },
-        { "vehicle": "9-Seater Maxi Cab", "rate": "$75 SGD" },
-        { "vehicle": "13-Seater Minibus", "rate": "$80 SGD" },
-        { "vehicle": "Meet & Greet Add-on", "rate": "+$10 SGD" },
-        { "vehicle": "VIP Lounge 7-Seater", "rate": "$90 SGD" }
+        {
+          "vehicle": "6-Seater Maxi Cab",
+          "rate": "$65 SGD"
+        },
+        {
+          "vehicle": "7-Seater Maxi Cab",
+          "rate": "$70 SGD"
+        },
+        {
+          "vehicle": "9-Seater Maxi Cab",
+          "rate": "$75 SGD"
+        },
+        {
+          "vehicle": "13-Seater Minibus",
+          "rate": "$80 SGD"
+        },
+        {
+          "vehicle": "Meet & Greet Add-on",
+          "rate": "+$10 SGD"
+        },
+        {
+          "vehicle": "VIP Lounge 7-Seater",
+          "rate": "$90 SGD"
+        }
       ],
       "faqs": [
         {
@@ -43,6 +65,12 @@
           "question": "How far in advance should I book?",
           "answer": "We recommend booking at least 2 hours before your pickup, though same-day bookings are often available. WhatsApp us to check availability."
         }
+      ],
+      "fleetNumbers": [
+        "3",
+        "4",
+        "5",
+        "6"
       ]
     },
     {
@@ -53,7 +81,11 @@
       "shortDescription": "Executive cars with monthly billing, dedicated dispatchers, and priority booking for corporate accounts.",
       "heroDescription": "Reliable, punctual corporate ground transportation tailored for business meetings, client hospitality, executive delegations, and roadshows across Singapore's central business district.",
       "icon": "Briefcase",
-      "tags": ["Monthly Billing", "Priority Booking", "Multi-car"],
+      "tags": [
+        "Monthly Billing",
+        "Priority Booking",
+        "Multi-car"
+      ],
       "inclusions": [
         "Consolidated monthly invoicing & GST tax receipts",
         "Dedicated corporate account dispatcher",
@@ -65,12 +97,30 @@
         "Direct billing portal and expense reporting"
       ],
       "pricing": [
-        { "vehicle": "6-Seater Maxi Cab", "rate": "$65 SGD" },
-        { "vehicle": "7-Seater Maxi Cab", "rate": "$70 SGD" },
-        { "vehicle": "9-Seater Maxi Cab", "rate": "$75 SGD" },
-        { "vehicle": "13-Seater Minibus", "rate": "$80 SGD" },
-        { "vehicle": "VIP Lounge 7-Seater", "rate": "$90 SGD" },
-        { "vehicle": "Hourly Standby (3h min)", "rate": "$60/hr SGD" }
+        {
+          "vehicle": "6-Seater Maxi Cab",
+          "rate": "$65 SGD"
+        },
+        {
+          "vehicle": "7-Seater Maxi Cab",
+          "rate": "$70 SGD"
+        },
+        {
+          "vehicle": "9-Seater Maxi Cab",
+          "rate": "$75 SGD"
+        },
+        {
+          "vehicle": "13-Seater Minibus",
+          "rate": "$80 SGD"
+        },
+        {
+          "vehicle": "VIP Lounge 7-Seater",
+          "rate": "$90 SGD"
+        },
+        {
+          "vehicle": "Hourly Standby (3h min)",
+          "rate": "$60/hr SGD"
+        }
       ],
       "faqs": [
         {
@@ -85,6 +135,12 @@
           "question": "Do drivers speak fluent English and follow corporate etiquette?",
           "answer": "Yes, all our corporate chauffeurs are fluent in English, discreet, professional, and knowledgeable about Singapore's business venues."
         }
+      ],
+      "fleetNumbers": [
+        "1",
+        "2",
+        "3",
+        "5"
       ]
     },
     {
@@ -95,7 +151,11 @@
       "shortDescription": "Mercedes S-Class with optional bridal decorations for your wedding day, galas, prom nights, and other milestone events.",
       "heroDescription": "Make your special day effortless and memorable. From luxury bridal cars decorated with custom floral ribbons to fleet shuttles for wedding guests and family members.",
       "icon": "Sparkles",
-      "tags": ["Bridal Décor", "Luxury Cars", "Special Events."],
+      "tags": [
+        "Bridal Décor",
+        "Luxury Cars",
+        "Special Events."
+      ],
       "inclusions": [
         "Pristine bridal vehicle decoration available on request",
         "Multiple pickup points for bridesmaids & groomsmen",
@@ -107,12 +167,30 @@
         "Dedicated wedding logistics coordinator"
       ],
       "pricing": [
-        { "vehicle": "6-Seater Maxi Cab", "rate": "$65 SGD" },
-        { "vehicle": "7-Seater Maxi Cab", "rate": "$70 SGD" },
-        { "vehicle": "13-Seater Minibus (Guest Convoy)", "rate": "$80 SGD" },
-        { "vehicle": "VIP Lounge 7-Seater (Bridal)", "rate": "$90 SGD" },
-        { "vehicle": "4-Hour Wedding Package", "rate": "$280 SGD" },
-        { "vehicle": "8-Hour Full Day Wedding", "rate": "$520 SGD" }
+        {
+          "vehicle": "6-Seater Maxi Cab",
+          "rate": "$65 SGD"
+        },
+        {
+          "vehicle": "7-Seater Maxi Cab",
+          "rate": "$70 SGD"
+        },
+        {
+          "vehicle": "13-Seater Minibus (Guest Convoy)",
+          "rate": "$80 SGD"
+        },
+        {
+          "vehicle": "VIP Lounge 7-Seater (Bridal)",
+          "rate": "$90 SGD"
+        },
+        {
+          "vehicle": "4-Hour Wedding Package",
+          "rate": "$280 SGD"
+        },
+        {
+          "vehicle": "8-Hour Full Day Wedding",
+          "rate": "$520 SGD"
+        }
       ],
       "faqs": [
         {
@@ -127,6 +205,12 @@
           "question": "How do we coordinate guest shuttle buses after the banquet?",
           "answer": "We provide dedicated dispatch coordination to run multiple return trips ensuring all your guests reach home comfortably."
         }
+      ],
+      "fleetNumbers": [
+        "2",
+        "3",
+        "5",
+        "7"
       ]
     },
     {
@@ -137,7 +221,11 @@
       "shortDescription": "Conference transport, corporate away-days, sports events, and large group transfers with coordinated scheduling.",
       "heroDescription": "High-volume passenger logistics for conventions at Marina Bay Sands, Singapore Expo, concerts at the National Stadium, and company social gatherings.",
       "icon": "Users",
-      "tags": ["Group Transport", "Events", "Conferences"],
+      "tags": [
+        "Group Transport",
+        "Events",
+        "Conferences"
+      ],
       "inclusions": [
         "Continuous circular shuttle routing for events",
         "Fleet of 13-seater minibuses & 9-seater maxi cabs",
@@ -149,12 +237,30 @@
         "Full day & multi-day event logistics packages"
       ],
       "pricing": [
-        { "vehicle": "9-Seater Maxi Cab", "rate": "$75 SGD" },
-        { "vehicle": "13-Seater Minibus", "rate": "$80 SGD" },
-        { "vehicle": "Dual 13-Seater Minibus Convoy", "rate": "$160 SGD" },
-        { "vehicle": "Half-Day Event Shuttle (4h)", "rate": "$300 SGD" },
-        { "vehicle": "Full-Day Event Shuttle (8h)", "rate": "$580 SGD" },
-        { "vehicle": "Continuous Loop Transfer", "rate": "Custom Quote" }
+        {
+          "vehicle": "9-Seater Maxi Cab",
+          "rate": "$75 SGD"
+        },
+        {
+          "vehicle": "13-Seater Minibus",
+          "rate": "$80 SGD"
+        },
+        {
+          "vehicle": "Dual 13-Seater Minibus Convoy",
+          "rate": "$160 SGD"
+        },
+        {
+          "vehicle": "Half-Day Event Shuttle (4h)",
+          "rate": "$300 SGD"
+        },
+        {
+          "vehicle": "Full-Day Event Shuttle (8h)",
+          "rate": "$580 SGD"
+        },
+        {
+          "vehicle": "Continuous Loop Transfer",
+          "rate": "Custom Quote"
+        }
       ],
       "faqs": [
         {
@@ -169,6 +275,12 @@
           "question": "What if our concert or convention finishes later than planned?",
           "answer": "Our event dispatch team monitors schedule changes and keeps vehicles on standby to absorb event overtime smoothly."
         }
+      ],
+      "fleetNumbers": [
+        "6",
+        "7",
+        "9",
+        "12"
       ]
     },
     {
@@ -179,7 +291,11 @@
       "shortDescription": "Book a dedicated driver for 3 to 12 hours for meetings, city tours, shopping, or business standby.",
       "heroDescription": "Experience complete freedom and flexibility with an on-demand personal chauffeur waiting at every destination. Perfect for VIP shopping, medical appointments, and bespoke city tours.",
       "icon": "Clock",
-      "tags": ["3–12 Hours", "Multiple Stops", "Dedicated Driver"],
+      "tags": [
+        "3–12 Hours",
+        "Multiple Stops",
+        "Dedicated Driver"
+      ],
       "inclusions": [
         "Dedicated chauffeur on standby right at your doorstep",
         "Unlimited point-to-point stops and itinerary changes",
@@ -191,12 +307,30 @@
         "WhatsApp driver direct communication"
       ],
       "pricing": [
-        { "vehicle": "6-Seater Maxi Cab (3h min)", "rate": "$180 SGD ($60/h)" },
-        { "vehicle": "7-Seater Maxi Cab (3h min)", "rate": "$180 SGD ($60/h)" },
-        { "vehicle": "9-Seater Maxi Cab (3h min)", "rate": "$200 SGD ($67/h)" },
-        { "vehicle": "13-Seater Minibus (3h min)", "rate": "$220 SGD ($73/h)" },
-        { "vehicle": "VIP Lounge 7-Seater (3h min)", "rate": "$255 SGD ($85/h)" },
-        { "vehicle": "8-Hour Full Day Charter", "rate": "From $480 SGD" }
+        {
+          "vehicle": "6-Seater Maxi Cab (3h min)",
+          "rate": "$180 SGD ($60/h)"
+        },
+        {
+          "vehicle": "7-Seater Maxi Cab (3h min)",
+          "rate": "$180 SGD ($60/h)"
+        },
+        {
+          "vehicle": "9-Seater Maxi Cab (3h min)",
+          "rate": "$200 SGD ($67/h)"
+        },
+        {
+          "vehicle": "13-Seater Minibus (3h min)",
+          "rate": "$220 SGD ($73/h)"
+        },
+        {
+          "vehicle": "VIP Lounge 7-Seater (3h min)",
+          "rate": "$255 SGD ($85/h)"
+        },
+        {
+          "vehicle": "8-Hour Full Day Charter",
+          "rate": "From $480 SGD"
+        }
       ],
       "faqs": [
         {
@@ -211,6 +345,12 @@
           "question": "Can we extend the booking during the trip?",
           "answer": "Yes, you can simply notify your driver or WhatsApp dispatch to extend your hours as you go."
         }
+      ],
+      "fleetNumbers": [
+        "1",
+        "3",
+        "5",
+        "6"
       ]
     },
     {
@@ -221,7 +361,11 @@
       "shortDescription": "Purpose-built accessible vehicles with hydraulic ramps and safety harnesses for comfortable and safe mobility transfers.",
       "heroDescription": "Dignified, comfortable, and LTA-certified wheelchair accessible transport for hospital visits, dialysis appointments, family outings, and airport transfers.",
       "icon": "HeartHandshake",
-      "tags": ["Wheelchair Ramp", "Safety Harness", "Hospital Transfers"],
+      "tags": [
+        "Wheelchair Ramp",
+        "Safety Harness",
+        "Hospital Transfers"
+      ],
       "inclusions": [
         "Certified heavy-duty hydraulic ramp & low-incline entry",
         "4-point Q'Straint floor locking safety harness",
@@ -233,11 +377,26 @@
         "Direct WhatsApp line for medical dispatch"
       ],
       "pricing": [
-        { "vehicle": "One-Way Wheelchair Transfer", "rate": "$75+ SGD" },
-        { "vehicle": "Two-Way Hospital Return Trip", "rate": "$140+ SGD" },
-        { "vehicle": "Changi Airport Wheelchair Transfer", "rate": "$85 SGD" },
-        { "vehicle": "3-Hour Medical / Outing Standby", "rate": "$220+ SGD" },
-        { "vehicle": "8-Hour Full Day Accessible Tour", "rate": "Quote" }
+        {
+          "vehicle": "One-Way Wheelchair Transfer",
+          "rate": "$75+ SGD"
+        },
+        {
+          "vehicle": "Two-Way Hospital Return Trip",
+          "rate": "$140+ SGD"
+        },
+        {
+          "vehicle": "Changi Airport Wheelchair Transfer",
+          "rate": "$85 SGD"
+        },
+        {
+          "vehicle": "3-Hour Medical / Outing Standby",
+          "rate": "$220+ SGD"
+        },
+        {
+          "vehicle": "8-Hour Full Day Accessible Tour",
+          "rate": "Quote"
+        }
       ],
       "faqs": [
         {
@@ -252,6 +411,11 @@
           "question": "How do hospital discharge return pickups work?",
           "answer": "You can book a 2-way trip with flexible return timing. Just message us 30 minutes before discharge, and your driver will be waiting."
         }
+      ],
+      "fleetNumbers": [
+        "8",
+        "11",
+        "6"
       ]
     },
     {
@@ -262,7 +426,11 @@
       "shortDescription": "First-class Mercedes-Benz S-Class, E-Class, and VIP Lounge MPVs for foreign dignitaries, state delegates, and high-net-worth VIPs.",
       "heroDescription": "White-glove executive limousine service tailored for state visits, corporate VIP delegations, high-profile keynote speakers, and private luxury travel across Singapore.",
       "icon": "Crown",
-      "tags": ["Diplomatic Protocol", "Mercedes S-Class", "VIP Meet & Greet"],
+      "tags": [
+        "Diplomatic Protocol",
+        "Mercedes S-Class",
+        "VIP Meet & Greet"
+      ],
       "inclusions": [
         "Discreet, security-conscious chauffeurs trained in diplomatic protocol",
         "Flagship Mercedes-Benz S-Class, E-Class, and VIP Lounge 7-Seater fleet",
@@ -274,12 +442,30 @@
         "Dedicated executive operations manager on standby"
       ],
       "pricing": [
-        { "vehicle": "Mercedes-Benz E-Class Sedan", "rate": "$85 SGD" },
-        { "vehicle": "VIP Lounge 7-Seater MPV", "rate": "$90 SGD" },
-        { "vehicle": "Mercedes-Benz S-Class Flagship", "rate": "$160 SGD" },
-        { "vehicle": "3-Hour VIP Standby Charter", "rate": "$255 SGD" },
-        { "vehicle": "8-Hour Full-Day Diplomatic Standby", "rate": "$680 SGD" },
-        { "vehicle": "JetQuay CIP Meet & Greet Add-on", "rate": "+$40 SGD" }
+        {
+          "vehicle": "Mercedes-Benz E-Class Sedan",
+          "rate": "$85 SGD"
+        },
+        {
+          "vehicle": "VIP Lounge 7-Seater MPV",
+          "rate": "$90 SGD"
+        },
+        {
+          "vehicle": "Mercedes-Benz S-Class Flagship",
+          "rate": "$160 SGD"
+        },
+        {
+          "vehicle": "3-Hour VIP Standby Charter",
+          "rate": "$255 SGD"
+        },
+        {
+          "vehicle": "8-Hour Full-Day Diplomatic Standby",
+          "rate": "$680 SGD"
+        },
+        {
+          "vehicle": "JetQuay CIP Meet & Greet Add-on",
+          "rate": "+$40 SGD"
+        }
       ],
       "faqs": [
         {
@@ -294,6 +480,12 @@
           "question": "Can you coordinate multi-vehicle motorcades for delegations?",
           "answer": "Absolutely. Our operations dispatch team coordinates synchronized arrivals, lead security cars, luggage support vans, and hotel convoy departures."
         }
+      ],
+      "fleetNumbers": [
+        "1",
+        "2",
+        "5",
+        "7"
       ]
     },
     {
@@ -304,7 +496,11 @@
       "shortDescription": "Round-the-clock transfers to Jurong Port, PSA Terminals, Marina South Pier, and shipyards for crew sign-on/sign-off and maritime agents.",
       "heroDescription": "Specialized port transit and crew change logistics across all Singapore seaports, anchorages, and shipyards. Seamless dispatch for shipping lines, vessel agents, and maritime technicians.",
       "icon": "Anchor",
-      "tags": ["Port Access", "Crew Change", "PSA & Jurong Port"],
+      "tags": [
+        "Port Access",
+        "Crew Change",
+        "PSA & Jurong Port"
+      ],
       "inclusions": [
         "PSA Port Pass & Jurong Port terminal security clearance access",
         "Direct transfers to Marina South Pier, Keppel, Tuas, and Jurong Shipyards",
@@ -316,12 +512,30 @@
         "Round-the-clock dispatch with flight-to-vessel real-time tracking"
       ],
       "pricing": [
-        { "vehicle": "One-Way Marina South Pier Transfer", "rate": "$70 SGD" },
-        { "vehicle": "PSA / Jurong Port Gate Transfer", "rate": "$75 SGD" },
-        { "vehicle": "13-Seater Minibus Crew Change (Bulk Luggage)", "rate": "$85 SGD" },
-        { "vehicle": "3-Hour Port Standby / Medical Escort", "rate": "$210 SGD" },
-        { "vehicle": "8-Hour Full Day Maritime Agent Charter", "rate": "$520 SGD" },
-        { "vehicle": "Late Night / Round-The-Clock Dispatch", "rate": "Fixed Rate + $10" }
+        {
+          "vehicle": "One-Way Marina South Pier Transfer",
+          "rate": "$70 SGD"
+        },
+        {
+          "vehicle": "PSA / Jurong Port Gate Transfer",
+          "rate": "$75 SGD"
+        },
+        {
+          "vehicle": "13-Seater Minibus Crew Change (Bulk Luggage)",
+          "rate": "$85 SGD"
+        },
+        {
+          "vehicle": "3-Hour Port Standby / Medical Escort",
+          "rate": "$210 SGD"
+        },
+        {
+          "vehicle": "8-Hour Full Day Maritime Agent Charter",
+          "rate": "$520 SGD"
+        },
+        {
+          "vehicle": "Late Night / Round-The-Clock Dispatch",
+          "rate": "Fixed Rate + $10"
+        }
       ],
       "faqs": [
         {
@@ -336,6 +550,12 @@
           "question": "Can you coordinate sign-on medical clinic visits on the way to the pier?",
           "answer": "Yes, we regularly provide multi-stop transfers including clinic visits for fit-to-sail medical endorsements before proceeding to the pier or shipyard."
         }
+      ],
+      "fleetNumbers": [
+        "4",
+        "6",
+        "9",
+        "12"
       ]
     },
     {
@@ -346,7 +566,11 @@
       "shortDescription": "Accredited chauffeur service with circuit access passes for F1 racing teams, paddock club guests, sponsors, and restricted airbase/military zones.",
       "heroDescription": "Precision-timed ground transport during the Singapore Grand Prix and restricted high-security zones. Dedicated logistics for F1 race teams, broadcast engineers, VIP paddock hospitality, and security-accredited venues.",
       "icon": "Flag",
-      "tags": ["F1 Circuit Access", "Paddock Shuttles", "Security Clearance"],
+      "tags": [
+        "F1 Circuit Access",
+        "Paddock Shuttles",
+        "Security Clearance"
+      ],
       "inclusions": [
         "Marina Bay Street Circuit accredited route knowledge & access gate clearance",
         "F1 team crew, race engineers & VIP paddock club transport",
@@ -358,12 +582,30 @@
         "Spacious 7, 9 & 13-seater fleets for broadcast gear and team telemetry cases"
       ],
       "pricing": [
-        { "vehicle": "Circuit Perimeter Single Transfer", "rate": "From $90 SGD" },
-        { "vehicle": "4-Hour Race Week Standby", "rate": "$360 SGD" },
-        { "vehicle": "8-Hour Full-Day F1 Team Standby", "rate": "$680 SGD" },
-        { "vehicle": "3-Day Grand Prix All-Inclusive Charter", "rate": "Custom Package" },
-        { "vehicle": "VIP Lounge Mercedes MPV Circuit Transfer", "rate": "$120 SGD" },
-        { "vehicle": "Broadcast Equipment Cargo Van Support", "rate": "On Request" }
+        {
+          "vehicle": "Circuit Perimeter Single Transfer",
+          "rate": "From $90 SGD"
+        },
+        {
+          "vehicle": "4-Hour Race Week Standby",
+          "rate": "$360 SGD"
+        },
+        {
+          "vehicle": "8-Hour Full-Day F1 Team Standby",
+          "rate": "$680 SGD"
+        },
+        {
+          "vehicle": "3-Day Grand Prix All-Inclusive Charter",
+          "rate": "Custom Package"
+        },
+        {
+          "vehicle": "VIP Lounge Mercedes MPV Circuit Transfer",
+          "rate": "$120 SGD"
+        },
+        {
+          "vehicle": "Broadcast Equipment Cargo Van Support",
+          "rate": "On Request"
+        }
       ],
       "faqs": [
         {
@@ -378,6 +620,12 @@
           "question": "Are vehicles allowed to drop off inside or near Paddock Club gates?",
           "answer": "Vehicles with valid race access labels can proceed directly to designated access points, while other guests are dropped at the closest approved VIP transit gates."
         }
+      ],
+      "fleetNumbers": [
+        "1",
+        "2",
+        "5",
+        "7"
       ]
     },
     {
@@ -388,7 +636,11 @@
       "shortDescription": "Synchronized hourly fleet charters for conferences, trade summits, gala dinners, and convention delegates with on-site dispatchers.",
       "heroDescription": "Premier ground logistics for Singapore's world-class MICE industry (Meetings, Incentives, Conferences, and Exhibitions). Turnkey fleet charters, VIP speaker transfers, and continuous delegate shuttles.",
       "icon": "Building2",
-      "tags": ["MICE Conventions", "Hourly Standby", "MBS Expo & Suntec"],
+      "tags": [
+        "MICE Conventions",
+        "Hourly Standby",
+        "MBS Expo & Suntec"
+      ],
       "inclusions": [
         "Dedicated event marshalling & on-site dispatcher coordination",
         "Custom circular shuttle routing between partner hotels & convention venues",
@@ -400,12 +652,30 @@
         "Combined fleet of Mercedes limousines, 9-seater cabs & 13-seater minibuses"
       ],
       "pricing": [
-        { "vehicle": "Half-Day Event Charter (4 Hours)", "rate": "$280 SGD" },
-        { "vehicle": "Full-Day Convention Standby (8 Hours)", "rate": "$520 SGD" },
-        { "vehicle": "Dual 13-Seater Delegate Shuttle Loop", "rate": "From $150/hr SGD" },
-        { "vehicle": "VIP Keynote Speaker Limousine Transfer", "rate": "$85 SGD" },
-        { "vehicle": "3-Day Trade Show Multi-Fleet Logistics", "rate": "Custom Quote" },
-        { "vehicle": "On-Site Traffic Marshall Add-on", "rate": "Available on Request" }
+        {
+          "vehicle": "Half-Day Event Charter (4 Hours)",
+          "rate": "$280 SGD"
+        },
+        {
+          "vehicle": "Full-Day Convention Standby (8 Hours)",
+          "rate": "$520 SGD"
+        },
+        {
+          "vehicle": "Dual 13-Seater Delegate Shuttle Loop",
+          "rate": "From $150/hr SGD"
+        },
+        {
+          "vehicle": "VIP Keynote Speaker Limousine Transfer",
+          "rate": "$85 SGD"
+        },
+        {
+          "vehicle": "3-Day Trade Show Multi-Fleet Logistics",
+          "rate": "Custom Quote"
+        },
+        {
+          "vehicle": "On-Site Traffic Marshall Add-on",
+          "rate": "Available on Request"
+        }
       ],
       "faqs": [
         {
@@ -420,6 +690,12 @@
           "question": "Can we place event logos or convention name boards on the vehicles?",
           "answer": "Yes, we facilitate customized branded vehicle placards and airport arrival welcome signage for your delegates and international attendees."
         }
+      ],
+      "fleetNumbers": [
+        "6",
+        "7",
+        "9",
+        "10"
       ]
     },
     {
@@ -430,7 +706,11 @@
       "shortDescription": "Punctual, guaranteed daily pick-up and drop-off for commercial airline pilots, flight attendants, and cargo flight crews at Changi and Seletar.",
       "heroDescription": "Contracted, time-critical transportation for airline flight deck and cabin crew. Strict zero-delay punctuality, round-the-clock flight ops tracking, and seamless hotel-to-crew-centre transfers.",
       "icon": "Compass",
-      "tags": ["Airline Flight Crew", "Zero Delay Guarantee", "Changi & Seletar"],
+      "tags": [
+        "Airline Flight Crew",
+        "Zero Delay Guarantee",
+        "Changi & Seletar"
+      ],
       "inclusions": [
         "Strict 100% on-time guarantee with mandatory 15-minute advance arrival",
         "Direct transfers to Changi Flight Operations Centre (FOC) & Seletar Airport",
@@ -442,12 +722,30 @@
         "Corporate billing with flight number reference and crew roster matching"
       ],
       "pricing": [
-        { "vehicle": "One-Way Crew Transfer (Hotel to Changi FOC)", "rate": "$70 SGD" },
-        { "vehicle": "Seletar Airport Aircrew Transfer", "rate": "$75 SGD" },
-        { "vehicle": "13-Seater Full Cabin Crew Shuttle", "rate": "$85 SGD" },
-        { "vehicle": "Split Shift / Standby Reserve Transport", "rate": "$65/hr SGD" },
-        { "vehicle": "Monthly Scheduled Airline Roster Contract", "rate": "Corporate Rates" },
-        { "vehicle": "Midnight / Early Dawn Transfers (22:00–06:00)", "rate": "Fixed Rate + $10" }
+        {
+          "vehicle": "One-Way Crew Transfer (Hotel to Changi FOC)",
+          "rate": "$70 SGD"
+        },
+        {
+          "vehicle": "Seletar Airport Aircrew Transfer",
+          "rate": "$75 SGD"
+        },
+        {
+          "vehicle": "13-Seater Full Cabin Crew Shuttle",
+          "rate": "$85 SGD"
+        },
+        {
+          "vehicle": "Split Shift / Standby Reserve Transport",
+          "rate": "$65/hr SGD"
+        },
+        {
+          "vehicle": "Monthly Scheduled Airline Roster Contract",
+          "rate": "Corporate Rates"
+        },
+        {
+          "vehicle": "Midnight / Early Dawn Transfers (22:00–06:00)",
+          "rate": "Fixed Rate + $10"
+        }
       ],
       "faqs": [
         {
@@ -462,6 +760,12 @@
           "question": "Do you provide scheduled corporate contracts for international airlines?",
           "answer": "Yes, we manage contracted daily roster transfers for commercial airlines, corporate aviation operators, and cargo freight carriers layovering in Singapore."
         }
+      ],
+      "fleetNumbers": [
+        "3",
+        "4",
+        "6",
+        "12"
       ]
     },
     {
@@ -472,7 +776,11 @@
       "shortDescription": "Private, customizable sightseeing tours of Marina Bay, Sentosa, Merlion Park, Chinatown, and hidden gems with an experienced local chauffeur.",
       "heroDescription": "Discover the best of Singapore in air-conditioned comfort. Create your own bespoke itinerary or let our knowledgeable chauffeurs guide you through the city's iconic landmarks, food havens, and cultural districts.",
       "icon": "MapPin",
-      "tags": ["Custom Route", "Free & Easy", "Luggage Storage Included"],
+      "tags": [
+        "Custom Route",
+        "Free & Easy",
+        "Luggage Storage Included"
+      ],
       "inclusions": [
         "Customizable itinerary: Marina Bay Sands, Gardens by the Bay, Sentosa & more",
         "Door-to-door hotel pickup and return anywhere on the island",
@@ -484,12 +792,30 @@
         "Complimentary cold bottled water and onboard mobile phone charging"
       ],
       "pricing": [
-        { "vehicle": "3-Hour Highlights City Tour (6-Seater)", "rate": "$180 SGD ($60/hr)" },
-        { "vehicle": "4-Hour Half-Day Island Sightseeing", "rate": "$240 SGD ($60/hr)" },
-        { "vehicle": "6-Hour Extended Tour (Heritage + Sentosa)", "rate": "$360 SGD" },
-        { "vehicle": "8-Hour Full-Day Singapore Grand Tour", "rate": "$480 SGD ($60/hr)" },
-        { "vehicle": "13-Seater Minibus Sightseeing Tour", "rate": "$220 SGD (3h min)" },
-        { "vehicle": "Additional Extra Hours", "rate": "$60/hr SGD" }
+        {
+          "vehicle": "3-Hour Highlights City Tour (6-Seater)",
+          "rate": "$180 SGD ($60/hr)"
+        },
+        {
+          "vehicle": "4-Hour Half-Day Island Sightseeing",
+          "rate": "$240 SGD ($60/hr)"
+        },
+        {
+          "vehicle": "6-Hour Extended Tour (Heritage + Sentosa)",
+          "rate": "$360 SGD"
+        },
+        {
+          "vehicle": "8-Hour Full-Day Singapore Grand Tour",
+          "rate": "$480 SGD ($60/hr)"
+        },
+        {
+          "vehicle": "13-Seater Minibus Sightseeing Tour",
+          "rate": "$220 SGD (3h min)"
+        },
+        {
+          "vehicle": "Additional Extra Hours",
+          "rate": "$60/hr SGD"
+        }
       ],
       "faqs": [
         {
@@ -504,6 +830,12 @@
           "question": "Does the driver wait for us at each attraction?",
           "answer": "Yes, your chauffeur will drop you at the entrance and wait at the designated pick-up point, ready to proceed whenever you message or call."
         }
+      ],
+      "fleetNumbers": [
+        "3",
+        "4",
+        "5",
+        "6"
       ]
     }
   ]

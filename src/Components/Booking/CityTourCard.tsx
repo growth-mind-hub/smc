@@ -272,13 +272,15 @@ export default function CityTourCard({ isModal = true }: CityTourCardProps) {
           </div>
         </div>
 
-        {/* Next Step Preview */}
+        {/* Recommended Vehicle Preview */}
         <div className="self-stretch px-3.5 py-2.5 bg-[#F8F7F4] rounded-lg border border-slate-200/90 flex justify-between items-center text-xs font-manrope">
           <div className="flex items-center gap-2">
-            <span className="text-[#C6A45A] font-bold">Next Step:</span>
-            <span className="text-[#071E3B] font-medium">Choose vehicle to suit your group</span>
+            <span className="text-[#C6A45A] font-bold">Recommended:</span>
+            <span className="text-[#071E3B] font-semibold">{bookingData.selectedFleet || "Loading..."}</span>
           </div>
-          <span className="text-[#071E3B] font-bold text-sm">From ${bookingData.baseFare || 80}</span>
+          {bookingData.baseFare > 0 && (
+            <span className="text-[#071E3B] font-bold text-sm">From ${bookingData.baseFare}</span>
+          )}
         </div>
 
         {/* Booking Notice & CTA */}

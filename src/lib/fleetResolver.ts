@@ -32,11 +32,14 @@ export function resolveSlugFromApiVehicle(v: VehicleCard): string {
   if (v.fleetNumber != null && String(v.fleetNumber).trim().length > 0) {
     return String(v.fleetNumber).trim();
   }
+  if (v.plateNumber && String(v.plateNumber).trim().length > 0) {
+    return String(v.plateNumber).trim();
+  }
   return String(v.id);
 }
 
 /**
- * Match a raw route param strictly against an API vehicle's slug, fleetNumber, or id.
+ * Match a raw route param strictly against an API vehicle's slug, fleetNumber, plateNumber, or id.
  */
 export function findMatchingApiVehicle(
   rawSlug: string,
@@ -48,6 +51,9 @@ export function findMatchingApiVehicle(
       return true;
     }
     if (v.fleetNumber != null && String(v.fleetNumber).toLowerCase().trim() === param) {
+      return true;
+    }
+    if (v.plateNumber && String(v.plateNumber).toLowerCase().trim() === param) {
       return true;
     }
     if (String(v.id) === param) {
@@ -74,57 +80,76 @@ const DEFAULT_FLEET_IMAGES: Record<string, string> = {
   "40-seater-coach": "https://api.singaporemaxicabs.com.sg/uploads/vehicles/e118cc3e-de71-476d-a618-044439d18158.webp",
 };
 
-/**
- * Resolve the image source for a vehicle: supports imageUrl, image_url, image, full URLs,
- * relative upload paths, or smart showcase fallbacks.
- */
-export function getVehicleImage(
-  apiVehicle?: VehicleCard | { imageUrl?: string | null; image?: string | null; image_url?: string | null; name?: string; id?: number | string } | string | null,
-  fallbackImage?: string
-): string {
+function normalizeVehicleImageUrl(rawUrl: string): string {
   const apiBase = (process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.singaporemaxicabs.com.sg").replace(/\/$/, "");
+  const clean = rawUrl.trim();
+  if (clean.startsWith("http://") || clean.startsWith("https://") || clean.startsWith("data:")) {
+    return clean;
+  }
+  if (clean.startsWith("/uploads/")) {
+    return `${apiBase}${clean}`;
+  }
+  if (clean.startsWith("/")) {
+    return clean;
+  }
+  return `${apiBase}/${clean}`;
+}
 
-  // If passed a raw string URL directly
+/**
+ * Resolve all image URLs for a vehicle (handles string[] or string imageUrl).
+ */
+export function getVehicleImages(
+  apiVehicle?: VehicleCard | { imageUrl?: string | string[] | null; image?: string | string[] | null; image_url?: string | string[] | null; name?: string; id?: number | string } | string | string[] | null,
+  fallbackImage?: string
+): string[] {
+  if (Array.isArray(apiVehicle)) {
+    const urls = apiVehicle
+      .filter((u): u is string => typeof u === "string" && u.trim().length > 0)
+      .map(normalizeVehicleImageUrl);
+    if (urls.length > 0) return Array.from(new Set(urls));
+  }
+
   if (typeof apiVehicle === "string" && apiVehicle.trim()) {
-    const raw = apiVehicle.trim();
-    if (raw.startsWith("http://") || raw.startsWith("https://") || raw.startsWith("data:")) return raw;
-    if (raw.startsWith("/uploads/")) return `${apiBase}${raw}`;
-    return raw;
+    return [normalizeVehicleImageUrl(apiVehicle)];
   }
 
-  // Check object properties: imageUrl, image_url, or image
-  const rawUrl =
-    (apiVehicle as any)?.imageUrl ||
-    (apiVehicle as any)?.image_url ||
-    (apiVehicle as any)?.image;
+  if (apiVehicle && typeof apiVehicle === "object" && !Array.isArray(apiVehicle)) {
+    const rawVal =
+      (apiVehicle as any)?.imageUrl ??
+      (apiVehicle as any)?.image_url ??
+      (apiVehicle as any)?.image;
 
-  if (typeof rawUrl === "string" && rawUrl.trim()) {
-    const clean = rawUrl.trim();
-    if (clean.startsWith("http://") || clean.startsWith("https://") || clean.startsWith("data:")) {
-      return clean;
+    if (Array.isArray(rawVal)) {
+      const urls = rawVal
+        .filter((u): u is string => typeof u === "string" && u.trim().length > 0)
+        .map(normalizeVehicleImageUrl);
+      if (urls.length > 0) return Array.from(new Set(urls));
+    } else if (typeof rawVal === "string" && rawVal.trim()) {
+      return [normalizeVehicleImageUrl(rawVal)];
     }
-    if (clean.startsWith("/uploads/")) {
-      return `${apiBase}${clean}`;
-    }
-    if (clean.startsWith("/")) {
-      return clean;
-    }
-    return `${apiBase}/${clean}`;
-  }
 
-  // Check if we can map by slug or name
-  if (apiVehicle && typeof apiVehicle === "object") {
     try {
       const slug = resolveSlugFromApiVehicle(apiVehicle as any);
       if (DEFAULT_FLEET_IMAGES[slug]) {
-        return DEFAULT_FLEET_IMAGES[slug];
+        return [DEFAULT_FLEET_IMAGES[slug]];
       }
     } catch {
       // fallback
     }
   }
 
-  return fallbackImage || "/images/Cab.png";
+  return [fallbackImage || "/images/Cab.png"];
+}
+
+/**
+ * Resolve the primary image source for a vehicle: supports imageUrl (array or string),
+ * image_url, image, full URLs, relative upload paths, or smart showcase fallbacks.
+ */
+export function getVehicleImage(
+  apiVehicle?: VehicleCard | { imageUrl?: string | string[] | null; image?: string | string[] | null; image_url?: string | string[] | null; name?: string; id?: number | string } | string | string[] | null,
+  fallbackImage?: string
+): string {
+  return getVehicleImages(apiVehicle, fallbackImage)[0];
 }
 
 /**
@@ -266,7 +291,8 @@ export function apiVehicleToDetail(apiMatch: VehicleCard, rawSlug?: string): Veh
   const bagsStr =
     apiMatch.luggageCapacity != null ? `${apiMatch.luggageCapacity} Bags` : "4–5 Bags";
 
-  const imageSrc = getVehicleImage(apiMatch);
+  const imageList = getVehicleImages(apiMatch);
+  const imageSrc = imageList[0];
   const modelStr = apiMatch.vehicleType || apiMatch.name || "Executive Maxi Cab";
   const vehicleTypeStr = apiMatch.vehicleType || apiMatch.name || "Singapore Maxi Cab";
   const displayName = apiMatch.name || "Singapore Maxi Cab";
@@ -302,6 +328,7 @@ export function apiVehicleToDetail(apiMatch: VehicleCard, rawSlug?: string): Veh
       "WhatsApp driver contact",
     ],
     image: imageSrc,
+    images: imageList,
     isApiConnected: true,
   };
 }

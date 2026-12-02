@@ -25,6 +25,7 @@ export interface NormalizedService {
   inclusions: string[];
   pricing: ServicePricing[];
   faqs: ServiceFAQ[];
+  fleetPlateNumbers?: string[];
   startingPrice?: string;
   displayOrder: number;
   isFeatured: boolean;
@@ -125,6 +126,7 @@ export function getLocalServices(): NormalizedService[] {
     inclusions: Array.isArray(s.inclusions) && s.inclusions.length > 0 ? s.inclusions : DEFAULT_SERVICE_INCLUSIONS,
     pricing: Array.isArray(s.pricing) && s.pricing.length > 0 ? s.pricing : DEFAULT_SERVICE_PRICING,
     faqs: Array.isArray(s.faqs) && s.faqs.length > 0 ? s.faqs : DEFAULT_SERVICE_FAQS,
+    fleetPlateNumbers: Array.isArray((s as any).fleetNumbers) ? (s as any).fleetNumbers : [],
     startingPrice: s.pricing?.[0]?.rate ? `From ${s.pricing[0].rate}` : "From $65 SGD",
     displayOrder: idx + 1,
     isFeatured: idx < 4,
@@ -171,12 +173,27 @@ function mapPrismicService(doc: any): NormalizedService {
         .filter((t: string) => t.length > 0)
     : [];
 
+  // Fleet plate/fleet numbers from Prismic (filter out blanks)
+  const rawFleets = doc.data?.fleets;
+  const prismicFleetPlates = Array.isArray(rawFleets)
+    ? rawFleets
+        .map((f: any) => (typeof f?.plate_number === "string" ? f.plate_number.trim() : ""))
+        .filter((p: string) => p.length > 0)
+    : [];
+
   // Match local service for pricing & FAQ fallbacks if available
   const localMatch = servicesData.services.find(
     (s) =>
       (s.slug || s.id).toLowerCase() === slug ||
       s.title.toLowerCase() === title.toLowerCase()
   );
+
+  const fleetPlateNumbers =
+    prismicFleetPlates.length > 0
+      ? prismicFleetPlates
+      : Array.isArray((localMatch as any)?.fleetNumbers)
+      ? ((localMatch as any).fleetNumbers as string[])
+      : [];
 
   const inclusions =
     prismicInclusions.length > 0
@@ -222,6 +239,7 @@ function mapPrismicService(doc: any): NormalizedService {
     inclusions,
     pricing,
     faqs,
+    fleetPlateNumbers,
     startingPrice,
     displayOrder,
     isFeatured,

@@ -92,6 +92,21 @@
           "label": "Key Highlights / Features"
         },
         "type": "Group"
+      },
+      "fleets": {
+        "config": {
+          "fields": {
+            "plate_number": {
+              "config": {
+                "label": "Fleet Plate Number",
+                "placeholder": "e.g. SBA1234A"
+              },
+              "type": "Text"
+            }
+          },
+          "label": "Fleets (Plate Numbers)"
+        },
+        "type": "Group"
       }
     },
     "SEO & Metadata": {

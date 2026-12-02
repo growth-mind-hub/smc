@@ -37,13 +37,14 @@ export interface VehicleCard {
   id: number;
   slug?: string | null;
   fleetNumber?: string | number | null;
+  plateNumber?: string | null;
   name: string;
   description: string | null;
   passengerCapacity: number | null;
   currency: string;
   vehicleTypeId: number | null;
   vehicleType: string | null;
-  imageUrl: string | null;
+  imageUrl: string | string[] | null;
   status: Status;
   updatedAt: string;
   luggageCapacity: number | null;

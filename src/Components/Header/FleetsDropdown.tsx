@@ -57,6 +57,7 @@ export default function FleetsDropdown({ onItemClick }: FleetsDropdownProps) {
                   src={fleet.image}
                   alt={fleet.name}
                   fill
+                  unoptimized
                   sizes="56px"
                   className="object-contain group-hover:scale-105 transition-transform"
                 />

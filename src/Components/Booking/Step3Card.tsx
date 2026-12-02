@@ -193,7 +193,7 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
       } else if (item.code === "MEET_GREET") {
         details = "Arrival Meet & Greet with personalized signboard (60m grace period)";
       } else if (item.code === "NIGHT_TRAVEL" || item.code.includes("NIGHT")) {
-        details = "Mid-Night Transfer Surcharge (10:00 PM – 6:00 AM)";
+        details = "Late-Night Transfer Surcharge (10:00 PM – 6:00 AM)";
       } else if (item.code.includes("STOP")) {
         details = `${item.quantity} stop${item.quantity > 1 ? "s" : ""}${bookingData.additionalStopAddress ? ` (${bookingData.additionalStopAddress})` : ""}`;
       } else {
@@ -215,8 +215,8 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
     if ((bookingData.nightTravel || isNightPickup) && !hasNightInQuote) {
       selectedAddOnsList.push({
         id: "night-surcharge",
-        title: "Mid-Night Transfer Surcharge",
-        subtitle: "Mid-night chauffeur dispatch & flight radar buffer (10:00 PM – 6:00 AM)",
+        title: "Late-Night Transfer Surcharge",
+        subtitle: "Late-night chauffeur dispatch & flight radar buffer (10:00 PM – 6:00 AM)",
         amount: nightSurchargePrice,
         amountText: `+$${nightSurchargePrice}.00`,
       });
@@ -306,8 +306,8 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
     if (bookingData.nightTravel || isNightPickup) {
       selectedAddOnsList.push({
         id: "night-surcharge",
-        title: "Mid-Night Transfer Surcharge",
-        subtitle: "Mid-night chauffeur dispatch & flight radar buffer (10:00 PM – 6:00 AM)",
+        title: "Late-Night Transfer Surcharge",
+        subtitle: "Late-night chauffeur dispatch & flight radar buffer (10:00 PM – 6:00 AM)",
         amount: nightSurchargePrice,
         amountText: `+$${nightSurchargePrice}.00`,
       });
@@ -360,7 +360,7 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
         `*Email:* ${bookingData.email || "booking@singaporemaxicabs.com.sg"}%0A` +
         (bookingData.flightNumber ? `*Flight Number:* ${bookingData.flightNumber}%0A` : "") +
         (bookingData.signboardName ? `*Signboard Name:* ${bookingData.signboardName}%0A` : "") +
-        (isNightPickup ? `*Mid-Night Surcharge (10 PM–6 AM):* +$${nightSurchargePrice}.00 SGD Included%0A` : "") +
+        (isNightPickup ? `*Late-Night Surcharge (10 PM–6 AM):* +$${nightSurchargePrice}.00 SGD Included%0A` : "") +
         `*Final Tariff:* $${totalFare}.00 SGD NETT%0A` +
         `--------------------------------%0A` +
         `Please confirm driver dispatch availability. Thank you!`;
@@ -391,7 +391,7 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
         `*Email:* ${bookingData.email || "booking@singaporemaxicabs.com.sg"}%0A` +
         (bookingData.flightNumber ? `*Flight Number:* ${bookingData.flightNumber}%0A` : "") +
         (bookingData.signboardName ? `*Signboard Name:* ${bookingData.signboardName}%0A` : "") +
-        (isNightPickup ? `*Mid-Night Surcharge (10 PM–6 AM):* +$${nightSurchargePrice}.00 SGD Included%0A` : "") +
+        (isNightPickup ? `*Late-Night Surcharge (10 PM–6 AM):* +$${nightSurchargePrice}.00 SGD Included%0A` : "") +
         `--------------------------------%0A` +
         `*PAYMENT DETAILS*%0A` +
         `*Payment Method:* PayNow (0% Surcharge)%0A` +
@@ -910,7 +910,7 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
                 </div>
                 <div className="flex-1 min-w-[130px] sm:min-w-0 p-2 sm:p-2.5 bg-[#FAF7F0] rounded-xl border border-[#EADBBD]/70 flex flex-col justify-between items-start gap-1 h-full min-h-[64px] sm:min-h-[70px]">
                   <span className="text-[#5F6B7A] text-xs font-medium font-manrope">
-                    {isNightPickup ? "Mid-Night Dispatch" : "Peak & Surge Multiplier"}
+                    {isNightPickup ? "Late-Night Dispatch" : "Peak & Surge Multiplier"}
                   </span>
                   <span className="text-[#8A5A00] text-xs font-bold font-manrope">
                     {isNightPickup ? `+$${nightSurchargePrice}.00 SGD` : "WAIVED ($0)"}
@@ -943,17 +943,17 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
           </div>
         </div>
 
-        {/* Payment Method Selection & Mid-Night Notice */}
+        {/* Payment Method Selection & Late-Night Notice */}
         <div className="self-stretch flex flex-col gap-2.5 pt-1">
-          {/* If fleet is needed at night, inform user about the mid-night surcharge */}
+          {/* If fleet is needed at night, inform user about the late-night surcharge */}
           {isNightPickup && (
             <div className="p-3.5 bg-[#FAF7F0] border border-[#EADBBD] rounded-xl flex items-start gap-2.5 text-xs text-[#071E3B] font-manrope animate-in fade-in">
               <Moon className="w-4 h-4 text-[#8A5A00] shrink-0 mt-0.5" />
               <div className="flex-1 leading-snug">
                 <span className="font-bold text-[#8A5A00]">
-                  Mid-Night Transfer Schedule (10:00 PM – 6:00 AM SGT):
+                  Late-Night Transfer Schedule (10:00 PM – 6:00 AM SGT):
                 </span>{" "}
-                Pickup scheduled for <strong>{formatTimeDisplay(bookingData.pickupTime)} SGT</strong>. A +${nightSurchargePrice}.00 SGD mid-night surcharge is included in your tariff.
+                Pickup scheduled for <strong>{formatTimeDisplay(bookingData.pickupTime)} SGT</strong>. A +${nightSurchargePrice}.00 SGD late-night surcharge is included in your tariff.
               </div>
             </div>
           )}
