@@ -99,7 +99,7 @@ function normalizeVehicleImageUrl(rawUrl: string): string {
  * Resolve all image URLs for a vehicle (handles string[] or string imageUrl).
  */
 export function getVehicleImages(
-  apiVehicle?: VehicleCard | { imageUrl?: string | string[] | null; image?: string | string[] | null; image_url?: string | string[] | null; name?: string; id?: number | string } | string | string[] | null,
+  apiVehicle?: VehicleCard | { imageUrls?: string[] | null; imageUrl?: string | string[] | null; image?: string | string[] | null; image_url?: string | string[] | null; images?: string[] | null; name?: string; id?: number | string } | string | string[] | null,
   fallbackImage?: string
 ): string[] {
   if (Array.isArray(apiVehicle)) {
@@ -114,6 +114,21 @@ export function getVehicleImages(
   }
 
   if (apiVehicle && typeof apiVehicle === "object" && !Array.isArray(apiVehicle)) {
+    const rawArray =
+      (Array.isArray((apiVehicle as any)?.imageUrls) && (apiVehicle as any).imageUrls.length > 0
+        ? (apiVehicle as any).imageUrls
+        : null) ??
+      (Array.isArray((apiVehicle as any)?.images) && (apiVehicle as any).images.length > 0
+        ? (apiVehicle as any).images
+        : null);
+
+    if (rawArray) {
+      const urls = rawArray
+        .filter((u: unknown): u is string => typeof u === "string" && u.trim().length > 0)
+        .map(normalizeVehicleImageUrl);
+      if (urls.length > 0) return Array.from(new Set(urls));
+    }
+
     const rawVal =
       (apiVehicle as any)?.imageUrl ??
       (apiVehicle as any)?.image_url ??
@@ -142,11 +157,11 @@ export function getVehicleImages(
 }
 
 /**
- * Resolve the primary image source for a vehicle: supports imageUrl (array or string),
+ * Resolve the primary image source for a vehicle: supports imageUrls, imageUrl (array or string),
  * image_url, image, full URLs, relative upload paths, or smart showcase fallbacks.
  */
 export function getVehicleImage(
-  apiVehicle?: VehicleCard | { imageUrl?: string | string[] | null; image?: string | string[] | null; image_url?: string | string[] | null; name?: string; id?: number | string } | string | string[] | null,
+  apiVehicle?: VehicleCard | { imageUrls?: string[] | null; imageUrl?: string | string[] | null; image?: string | string[] | null; image_url?: string | string[] | null; images?: string[] | null; name?: string; id?: number | string } | string | string[] | null,
   fallbackImage?: string
 ): string {
   return getVehicleImages(apiVehicle, fallbackImage)[0];

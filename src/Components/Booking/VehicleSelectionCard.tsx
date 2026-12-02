@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useBookingModal } from "@/context/BookingContext";
 import { ArrowLeft, ArrowRight, Check, Users, Luggage, X, Info } from "lucide-react";
 import { getRecommendedFleet, checkVehicleCapacityFit } from "@/utils/recommendation";
-import { resolveSlugFromApiVehicle, getVehicleImage } from "@/lib/fleetResolver";
+import { resolveSlugFromApiVehicle, getVehicleImage, getVehicleImages } from "@/lib/fleetResolver";
 import { getVehicleFareForBooking } from "@/utils/serviceResolver";
 
 interface VehicleSelectionCardProps {
@@ -94,7 +94,8 @@ export default function VehicleSelectionCard({ isModal = true }: VehicleSelectio
 
         const shortModel = v.vehicleType || v.name;
 
-        const resolvedImage = getVehicleImage(v as any, "/images/Cab.png");
+        const resolvedImages = getVehicleImages(v as any, "/images/Cab.png");
+        const resolvedImage = resolvedImages[0] || getVehicleImage(v as any, "/images/Cab.png");
 
         return {
           id: String(v.id),
@@ -106,7 +107,7 @@ export default function VehicleSelectionCard({ isModal = true }: VehicleSelectio
           luggageCount: fitInfo.maxLuggage,
           fare,
           image: resolvedImage,
-          imageUrl: resolvedImage,
+          imageUrls: resolvedImages,
           isRecommended,
           fitsGroup,
           fitsPassengers,
@@ -247,16 +248,16 @@ export default function VehicleSelectionCard({ isModal = true }: VehicleSelectio
               <div
                 key={v.id}
                 onClick={() => handleSelectVehicle(v)}
-                className={`group relative rounded-2xl sm:rounded-[22px] transition-all overflow-hidden cursor-pointer flex flex-col bg-white ${
+                className={`group relative rounded-2xl sm:rounded-[22px] transition-all overflow-hidden cursor-pointer flex flex-col shrink-0 bg-white ${
                   isSelected
                     ? "border-2 border-[#C6A45A] shadow-md ring-1 ring-[#C6A45A]/20"
                     : "border border-slate-200/90 shadow-xs hover:border-[#C6A45A]/60"
                 }`}
               >
                 {/* 1. Top Showcase Image Area */}
-                <div className="relative w-full h-44 sm:h-52 bg-slate-900/10 overflow-hidden">
+                <div className="relative w-full h-44 sm:h-52 shrink-0 bg-slate-900/10 overflow-hidden">
                   <VehicleShowcaseImage
-                    src={v.imageUrl || v.image || "/images/Cab.png"}
+                    src={v.imageUrls?.[0] || v.image || "/images/Cab.png"}
                     alt={v.name}
                     priority={idx < 2}
                   />

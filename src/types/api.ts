@@ -45,6 +45,7 @@ export interface VehicleCard {
   vehicleTypeId: number | null;
   vehicleType: string | null;
   imageUrl: string | string[] | null;
+  imageUrls?: string[] | null;
   status: Status;
   updatedAt: string;
   luggageCapacity: number | null;
@@ -343,7 +344,8 @@ export interface AdminCreateVehicleRequest {
   luggageCapacity?: number | null;
   currency: string;
   vehicleTypeId?: number | null;
-  imageUrl?: string | null;
+  imageUrl?: string | string[] | null;
+  imageUrls?: string[] | null;
   status?: Status;
   prices: {
     [serviceCode: string]: AdminCreateVehiclePriceInput;
@@ -358,7 +360,8 @@ export interface AdminUpdateVehicleRequest {
   status?: Status;
   isActive?: boolean;
   vehicleTypeId?: number | null;
-  imageUrl?: string | null;
+  imageUrl?: string | string[] | null;
+  imageUrls?: string[] | null;
 }
 
 export interface AdminSetVehiclePriceRequest {
