@@ -229,7 +229,7 @@ export default function ContactPage() {
                       <input
                         type="tel"
                         required
-                        placeholder="9876543210"
+                        placeholder="9123 4567"
                         value={formData.phone}
                         onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                         className="flex-1 p-4 bg-white rounded-lg border border-[#E9ECEF] focus:border-[#C6A45A] focus:ring-1 focus:ring-[#C6A45A] text-sm text-[#071E3B] placeholder:text-[#667085] placeholder:text-xs font-manrope outline-none transition-all"

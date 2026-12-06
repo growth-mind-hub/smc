@@ -78,9 +78,6 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
-  alternates: {
-    canonical: "https://www.singaporemaxicabs.com.sg",
-  },
 };
 
 export const viewport: Viewport = {

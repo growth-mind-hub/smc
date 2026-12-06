@@ -102,6 +102,98 @@ export function isNightOrEarlyMorningTime(timeStr?: string): boolean {
 export const isLateNightPickupTime = isNightOrEarlyMorningTime;
 
 /**
+ * Returns today's date in YYYY-MM-DD format in Singapore Time (Asia/Singapore).
+ */
+export function getSingaporeTodayISO(date: Date = new Date()): string {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Singapore",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(date);
+  const y = parts.find((p) => p.type === "year")?.value || "2026";
+  const m = parts.find((p) => p.type === "month")?.value || "01";
+  const d = parts.find((p) => p.type === "day")?.value || "01";
+  return `${y}-${m}-${d}`;
+}
+
+function parseTime24h(timeStr?: string): { hours: number; minutes: number } | null {
+  if (!timeStr) return null;
+  const clean = timeStr.trim().toLowerCase();
+  const isPM = clean.includes("pm");
+  const isAM = clean.includes("am");
+  const match = clean.match(/(\d{1,2})[:.](\d{2})/);
+  if (!match) return null;
+  let hours = parseInt(match[1], 10);
+  const minutes = parseInt(match[2], 10) || 0;
+  if (isNaN(hours)) return null;
+  if (isPM && hours < 12) hours += 12;
+  if (isAM && hours === 12) hours = 0;
+  return { hours, minutes };
+}
+
+/**
+ * Checks whether a pickupDate (YYYY-MM-DD) + pickupTime is in the past in SGT.
+ */
+export function isPickupInPastSGT(
+  pickupDate?: string,
+  pickupTime?: string,
+  now: Date = new Date()
+): boolean {
+  if (!pickupDate || !pickupTime) return false;
+  const cleanDate = pickupDate.split("T")[0].trim();
+  const parsed = parseTime24h(pickupTime);
+  if (!parsed) return false;
+  const hh = String(parsed.hours).padStart(2, "0");
+  const mm = String(parsed.minutes).padStart(2, "0");
+  const targetMs = Date.parse(`${cleanDate}T${hh}:${mm}:00+08:00`);
+  if (isNaN(targetMs)) return false;
+  return targetMs < now.getTime() - 60_000;
+}
+
+/**
+ * Returns true ONLY when:
+ * 1. It is currently late night in Singapore (11:30 PM – 6:30 AM SGT), AND
+ * 2. The customer's requested pickup is for THIS SAME NIGHT (not a future date/night).
+ * Future-date bookings made during late night are allowed to pay via PayNow/Stripe.
+ */
+export function isSameNightImmediateBooking(
+  pickupDate?: string,
+  pickupTime?: string,
+  now: Date = new Date()
+): boolean {
+  const sgt = getSingaporeTime(now);
+  if (!sgt.isLateNight) return false;
+  if (!pickupDate) return false;
+
+  const cleanDate = pickupDate.split("T")[0].trim();
+  const todayISO = getSingaporeTodayISO(now);
+  const tomorrowDate = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+  const tomorrowISO = getSingaporeTodayISO(tomorrowDate);
+
+  const parsedTime = parseTime24h(pickupTime);
+
+  // Late night before midnight (e.g. 23:30 - 23:59)
+  if (sgt.hours >= 22) {
+    if (cleanDate === todayISO) {
+      return !parsedTime || parsedTime.hours >= 22;
+    }
+    if (cleanDate === tomorrowISO && parsedTime) {
+      return parsedTime.hours < 6 || (parsedTime.hours === 6 && parsedTime.minutes <= 30);
+    }
+    return false;
+  }
+
+  // Late night after midnight (00:00 - 06:30)
+  if (cleanDate === todayISO) {
+    if (!parsedTime) return true;
+    return parsedTime.hours < 6 || (parsedTime.hours === 6 && parsedTime.minutes <= 30);
+  }
+
+  return false;
+}
+
+/**
  * Validates passenger contact and journey details
  */
 export interface ValidationResult {
@@ -143,6 +235,8 @@ export function validateBookingDetails(data: {
   // Time validation
   if (!data.pickupTime) {
     errors.pickupTime = "Please select a pickup time";
+  } else if (data.pickupDate && isPickupInPastSGT(data.pickupDate, data.pickupTime)) {
+    errors.pickupTime = "Selected pickup time has already passed (SGT). Please choose a future time.";
   }
 
   return {

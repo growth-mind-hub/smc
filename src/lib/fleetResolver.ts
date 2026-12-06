@@ -14,7 +14,13 @@ export async function fetchLiveVehicles(): Promise<VehicleCard[]> {
     });
     if (!res.ok) return [];
     const json = await res.json();
-    return Array.isArray(json.data) ? json.data : [];
+    const list = Array.isArray(json.data) ? json.data : [];
+    return list.filter(
+      (v: VehicleCard) =>
+        v.status !== "inactive" &&
+        v.isActive !== false &&
+        !(v.name || "").toLowerCase().includes("test")
+    );
   } catch (err) {
     console.warn("Could not fetch live vehicles from API, using static fallbacks:", err);
     return [];

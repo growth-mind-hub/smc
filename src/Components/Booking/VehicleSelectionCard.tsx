@@ -134,9 +134,15 @@ export default function VehicleSelectionCard({ isModal = true }: VehicleSelectio
   // Ensure bookingData.baseFare stays strictly synchronized with the selected vehicle fare
   useEffect(() => {
     if (vehicleList.length > 0) {
-      const current =
+      const matchedCurrent =
         vehicleList.find((v) => v.numericId === bookingData.vehicleId) ||
-        vehicleList.find((v) => v.slug === bookingData.selectedFleetSlug) ||
+        vehicleList.find((v) => v.slug === bookingData.selectedFleetSlug);
+
+      const current =
+        (matchedCurrent && matchedCurrent.fitsGroup ? matchedCurrent : null) ||
+        vehicleList.find((v) => v.isRecommended && v.fitsGroup) ||
+        vehicleList.find((v) => v.fitsGroup) ||
+        matchedCurrent ||
         vehicleList.find((v) => v.isRecommended) ||
         vehicleList[0];
 

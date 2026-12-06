@@ -19,6 +19,7 @@ import {
   formatDateDisplay,
   formatTimeDisplay,
   isNightOrEarlyMorningTime,
+  isPickupInPastSGT,
 } from "@/utils/timeValidation";
 
 interface CustomDateTimePickerProps {
@@ -555,15 +556,19 @@ export default function CustomDateTimePicker({
         <div className="grid grid-cols-5 gap-1.5 sm:gap-2 w-full">
           {quickTimeSlots.map((slot) => {
             const isSelected = slot.time === timeValue;
+            const isElapsed = Boolean(slot.time && isPickupInPastSGT(dateValue, slot.time));
             return (
               <button
                 key={slot.label}
                 type="button"
+                disabled={isElapsed}
                 onClick={() => handleApplySlot(slot)}
-                className={`py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold font-manrope text-center transition-all cursor-pointer border truncate ${
-                  isSelected
-                    ? "bg-[#071E3B] text-white border-[#C6A45A] shadow-xs ring-1 ring-[#C6A45A]"
-                    : "bg-white hover:bg-[#FAF7F0] text-[#071E3B] hover:text-[#C6A45A] border-slate-200/80 shadow-2xs"
+                className={`py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold font-manrope text-center transition-all border truncate ${
+                  isElapsed
+                    ? "bg-slate-100 text-slate-300 border-slate-100 cursor-not-allowed line-through"
+                    : isSelected
+                    ? "bg-[#071E3B] text-white border-[#C6A45A] shadow-xs ring-1 ring-[#C6A45A] cursor-pointer"
+                    : "bg-white hover:bg-[#FAF7F0] text-[#071E3B] hover:text-[#C6A45A] border-slate-200/80 shadow-2xs cursor-pointer"
                 }`}
               >
                 {slot.label}

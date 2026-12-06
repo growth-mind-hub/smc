@@ -38,11 +38,11 @@ export default function Navbar() {
     <header className="sticky top-0 z-40 w-full h-16 sm:h-20 bg-white/95 backdrop-blur-md border-b border-slate-200/80 transition-all">
       <div className="max-w-[1440px] mx-auto h-full px-4 sm:px-8 lg:px-12 flex items-center justify-between">
         {/* Brand Logo */}
-        <Link href="/" className="flex items-center group">
+        <Link href="/" className="flex items-center group py-1">
           <Image
-            src="/logo.jpeg"
+            src="/logo.png"
             alt={navData.brand.name || "Singapore Maxicabs"}
-            width={180}
+            width={160}
             height={48}
             className="h-10 sm:h-12 w-auto object-contain shrink-0 group-hover:scale-[1.02] transition-transform"
             priority

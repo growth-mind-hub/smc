@@ -11,14 +11,20 @@ import ChildSeatField from "./AddOns/ChildSeatField";
 import AdditionalStopField from "./AddOns/AdditionalStopField";
 import WheelchairField from "./AddOns/WheelchairField";
 import CustomDateTimePicker from "./CustomDateTimePicker";
-import { isNightOrEarlyMorningTime, validateBookingDetails, getUAETime } from "@/utils/timeValidation";
+import {
+  isNightOrEarlyMorningTime,
+  validateBookingDetails,
+  getSingaporeTime,
+  isSameNightImmediateBooking,
+} from "@/utils/timeValidation";
+import { getRecommendedFleet } from "@/utils/recommendation";
 
 interface Step2CardProps {
   isModal?: boolean;
 }
 
 export default function Step2Card({ isModal = true }: Step2CardProps) {
-  const { bookingData, updateBookingData, setStep, closeModal } = useBookingModal();
+  const { bookingData, updateBookingData, setStep, closeModal, vehicles } = useBookingModal();
   const [isAddOnDropdownOpen, setIsAddOnDropdownOpen] = useState(false);
   const addOnContainerRef = React.useRef<HTMLDivElement>(null);
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
@@ -43,8 +49,11 @@ export default function Step2Card({ isModal = true }: Step2CardProps) {
   }, [isAddOnDropdownOpen]);
 
   const isNightPickup = isNightOrEarlyMorningTime(bookingData.pickupTime);
-  const uaeTime = getUAETime();
-  const isBookingCreationNight = uaeTime.isLateNight;
+  const sgtTime = getSingaporeTime();
+  const isSameNightDispatch = isSameNightImmediateBooking(
+    bookingData.pickupDate,
+    bookingData.pickupTime
+  );
   const [selectedAddOnIds, setSelectedAddOnIds] = useState<string[]>(() => {
     if (bookingData.selectedAddOnIds && bookingData.selectedAddOnIds.length > 0) {
       return bookingData.selectedAddOnIds;
@@ -92,8 +101,22 @@ export default function Step2Card({ isModal = true }: Step2CardProps) {
         updates.additionalStopsCount = bookingData.additionalStopsCount || 1;
         updates.extraStopsWithin2km = bookingData.extraStopsWithin2km || 1;
       } else if (id === "wheelchair") {
+        const wcCount = bookingData.wheelchairCount || 1;
         updates.wheelchairAccessible = true;
-        updates.wheelchairCount = bookingData.wheelchairCount || 1;
+        updates.wheelchairCount = wcCount;
+        const wcRec = getRecommendedFleet(
+          bookingData.passengers,
+          bookingData.luggage,
+          { ...bookingData, wheelchairAccessible: true, wheelchairCount: wcCount },
+          vehicles,
+          { isWheelchair: true }
+        );
+        if (wcRec.vehicleId != null) {
+          updates.vehicleId = wcRec.vehicleId;
+          updates.selectedFleet = wcRec.selectedFleet;
+          updates.selectedFleetSlug = wcRec.selectedFleetSlug;
+          updates.baseFare = wcRec.baseFare;
+        }
       }
       updateBookingData(updates);
       setIsAddOnDropdownOpen(false);
@@ -213,16 +236,16 @@ export default function Step2Card({ isModal = true }: Step2CardProps) {
           timeError={hasAttemptedSubmit ? formErrors.pickupTime : undefined}
         />
 
-        {/* Singapore Late-Night Operations Notice if user booking during Singapore night */}
-        {isBookingCreationNight && (
+        {/* Singapore Late-Night Operations Notice ONLY when booking during late night for THIS SAME NIGHT */}
+        {isSameNightDispatch && (
           <div className="self-stretch p-3 bg-[#FAF7F0] rounded-xl border border-[#C6A45A]/40 flex items-start gap-2.5 text-xs text-[#8A5A00] font-manrope animate-in fade-in">
             <Moon className="w-4 h-4 shrink-0 text-[#8A5A00] mt-0.5" />
             <div className="flex flex-col gap-0.5 leading-relaxed">
               <span className="font-bold text-[#071E3B]">
-                Late-Night Booking Operations (11:30 PM – 6:30 AM Singapore Time)
+                Same-Night Late-Night Dispatch (11:30 PM – 6:30 AM SGT)
               </span>
               <span>
-                Current Singapore Time: <strong>{uaeTime.timeString}</strong>. Bookings submitted during late-night Singapore hours are confirmed directly with our Operations Desk via WhatsApp.{isNightPickup ? " A +$10 SGD late-night transfer surcharge applies for night pickups." : ""}
+                Current Singapore Time: <strong>{sgtTime.timeString}</strong>. Same-night pickups requested during late-night hours are confirmed directly with our Operations Desk via WhatsApp.{isNightPickup ? " A +$10 SGD late-night transfer surcharge applies for night pickups." : ""}
               </span>
             </div>
           </div>
@@ -419,7 +442,7 @@ export default function Step2Card({ isModal = true }: Step2CardProps) {
         {/* Email ID */}
         <div className="self-stretch flex flex-col justify-start items-start gap-1">
           <label className="text-[#071E3B] text-xs sm:text-sm font-medium font-inter leading-5">
-            Email ID (For Confirmation Invoice) <span className="text-rose-500">*</span>
+            Email address for booking confirmation and invoice <span className="text-rose-500">*</span>
           </label>
           <div
             className={`self-stretch p-3 sm:p-3.5 bg-white rounded-xl border ${

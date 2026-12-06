@@ -211,7 +211,9 @@ export function BookingModalProvider({ children }: { children: ReactNode }) {
         if (!isMounted) return;
 
         if (vehiclesRes.status === "fulfilled" && vehiclesRes.value.data) {
-          const liveList = vehiclesRes.value.data;
+          const liveList = vehiclesRes.value.data.filter(
+            (v) => !(v.name || "").toLowerCase().includes("test")
+          );
           setVehicles(liveList);
           const activeList = liveList.filter((v) => v.status !== "inactive" && v.isActive !== false);
           if (activeList.length > 0) {
