@@ -168,29 +168,20 @@ export function isSameNightImmediateBooking(
 
   const cleanDate = pickupDate.split("T")[0].trim();
   const todayISO = getSingaporeTodayISO(now);
-  const tomorrowDate = new Date(now.getTime() + 24 * 60 * 60 * 1000);
-  const tomorrowISO = getSingaporeTodayISO(tomorrowDate);
+
+  // Any future date (even tomorrow morning) must be allowed to proceed to PayNow / Stripe
+  if (cleanDate !== todayISO) return false;
 
   const parsedTime = parseTime24h(pickupTime);
+  if (!parsedTime) return true;
 
-  // Late night before midnight (e.g. 23:30 - 23:59)
-  if (sgt.hours >= 22) {
-    if (cleanDate === todayISO) {
-      return !parsedTime || parsedTime.hours >= 22;
-    }
-    if (cleanDate === tomorrowISO && parsedTime) {
-      return parsedTime.hours < 6 || (parsedTime.hours === 6 && parsedTime.minutes <= 30);
-    }
-    return false;
+  // Before midnight today (23:30 - 23:59 SGT): only pickups late tonight are instant
+  if (sgt.hours >= 23) {
+    return parsedTime.hours >= 23;
   }
 
-  // Late night after midnight (00:00 - 06:30)
-  if (cleanDate === todayISO) {
-    if (!parsedTime) return true;
-    return parsedTime.hours < 6 || (parsedTime.hours === 6 && parsedTime.minutes <= 30);
-  }
-
-  return false;
+  // After midnight early morning today (00:00 - 06:30 SGT): only early-morning pickups today are instant
+  return parsedTime.hours < 6 || (parsedTime.hours === 6 && parsedTime.minutes <= 30);
 }
 
 /**

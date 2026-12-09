@@ -20,6 +20,7 @@ export interface NormalizedService {
   shortDescription: string;
   heroDescription: string;
   heroDescriptionRichText?: any;
+  paragraphsRichText?: any;
   icon: string;
   tags: string[];
   inclusions: string[];
@@ -121,6 +122,7 @@ export function getLocalServices(): NormalizedService[] {
     shortDescription: s.shortDescription || s.heroDescription || "",
     heroDescription: s.heroDescription || s.shortDescription || "",
     heroDescriptionRichText: null,
+    paragraphsRichText: null,
     icon: normalizeServiceIcon(s.icon),
     tags: Array.isArray(s.tags) ? s.tags : [],
     inclusions: Array.isArray(s.inclusions) && s.inclusions.length > 0 ? s.inclusions : DEFAULT_SERVICE_INCLUSIONS,
@@ -234,6 +236,7 @@ function mapPrismicService(doc: any): NormalizedService {
     shortDescription,
     heroDescription,
     heroDescriptionRichText: doc.data?.hero_description || null,
+    paragraphsRichText: doc.data?.paragraphs || null,
     icon,
     tags,
     inclusions,

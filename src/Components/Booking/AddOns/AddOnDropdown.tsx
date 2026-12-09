@@ -33,11 +33,20 @@ export default function AddOnDropdown({ onSelect, activeIds }: AddOnDropdownProp
   );
   const stopPrice = stopAddOn?.price ?? 10;
 
+  const wheelchairAddOn = addOns?.find(
+    (a) => a.code === "WHEELCHAIR" || a.name.toLowerCase().includes("wheelchair")
+  );
+  const wheelchairPrice = Number(wheelchairAddOn?.price ?? 0);
+
   const dynamicOptions: AddOnOption[] = [
     { id: "meet-greet", name: "Meet & Greet service", priceNote: `+$${meetGreetPrice}` },
     { id: "baby-seat", name: "Baby Seat", priceNote: `+$${babySeatPrice}` },
-    { id: "additional-stops", name: "Additional Stops", priceNote: `From +$10 (<2km: $10, 2-5km: $15)` },
-    { id: "wheelchair", name: "Wheelchair Accessible", priceNote: "Available" },
+    { id: "additional-stops", name: "Additional Stops", priceNote: `From +$${stopPrice} (<2km: $${stopPrice}, 2-5km: $15)` },
+    {
+      id: "wheelchair",
+      name: "Wheelchair Accessible",
+      priceNote: wheelchairPrice > 0 ? `+$${wheelchairPrice}` : "Included",
+    },
   ];
 
   return (

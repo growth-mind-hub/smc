@@ -6,9 +6,36 @@ import Footer from "@/Components/Footer/Footer";
 import { getPrismicServices } from "@/lib/prismic/services";
 
 export const metadata: Metadata = {
-  title: "Services | Singapore Maxicabs - Airport, Corporate, Weddings & Tours",
+  title: "Services | Airport, Corporate, Weddings & Tours",
   description:
     "Explore Singapore Maxicabs' chauffeured services. Changi Airport Meet & Greet, Corporate Accounts, Hourly Standby, Wedding Convoys, and Wheelchair Transport.",
+  alternates: {
+    canonical: "https://www.singaporemaxicabs.com.sg/services",
+  },
+  openGraph: {
+    title: "Services | Singapore Maxicabs Chauffeur & Charter",
+    description:
+      "Airport pickups, hourly charter, corporate transport, weddings, and wheelchair-accessible rides in Singapore with fixed flat pricing.",
+    url: "https://www.singaporemaxicabs.com.sg/services",
+    siteName: "Singapore Maxicabs",
+    images: [
+      {
+        url: "/images/Home/hero-image.png",
+        width: 1200,
+        height: 630,
+        alt: "Singapore Maxicabs Services",
+      },
+    ],
+    locale: "en_SG",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Services | Singapore Maxicabs Chauffeur & Charter",
+    description:
+      "Airport pickups, hourly charter, corporate transport, and events with fixed flat pricing.",
+    images: ["/images/Home/hero-image.png"],
+  },
 };
 
 export const revalidate = 60; // Auto-revalidate every 60 seconds (ISR)

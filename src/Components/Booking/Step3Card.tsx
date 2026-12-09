@@ -85,6 +85,7 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
   } = useBookingModal();
 
   const [isSuccess, setIsSuccess] = useState(false);
+  const [confirmedBookingId, setConfirmedBookingId] = useState<string | null>(null);
   const [isRedirecting, setIsRedirecting] = useState(false);
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<"paynow" | "stripe">("paynow");
   const [validationError, setValidationError] = useState<string | null>(null);
@@ -146,24 +147,11 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
   const quoteRoute = quote && "quote" in quote ? quote.quote?.route : null;
   const isAirport = !isCityTour && !isHourly && (bookingData.serviceType.toLowerCase().includes("airport") || bookingData.serviceType.toLowerCase().includes("arrival"));
 
-  const fallbackPickup = isAirport
-    ? "Singapore Changi Airport (T1-T4)"
-    : isHourly
-    ? "Hotel Grand Pacific Singapore"
-    : isCityTour
-    ? "Marina Bay Sands Foyer"
-    : "Marina Bay Financial Centre";
-
-  const fallbackDropoff = isHourly
-    ? "As-Directed City Tour"
-    : isAirport
-    ? "Marina Bay Sands Hotel"
-    : isCityTour
-    ? "Sentosa / Gardens by the Bay"
-    : "Orchard Road Shopping District";
-
-  const displayPickup = bookingData.pickup || quoteRoute?.pickup || fallbackPickup;
-  const displayDropoff = bookingData.dropoff || quoteRoute?.drop || fallbackDropoff;
+  const displayPickup = bookingData.pickup?.trim() || quoteRoute?.pickup || "—";
+  const displayDropoff =
+    bookingData.dropoff?.trim() ||
+    quoteRoute?.drop ||
+    (isHourly ? "As-Directed Charter" : isCityTour ? "Singapore Island Tour" : "—");
 
   // Selected vehicle object from API catalog to guarantee exact fare consistency with Step 2 listing
   const selectedVehicleObj = vehicles?.find(
@@ -209,7 +197,11 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
       } else if (item.code === "MEET_GREET") {
         details = "Arrival Meet & Greet with personalized signboard (60m grace period)";
       } else if (item.code === "NIGHT_TRAVEL" || item.code.includes("NIGHT")) {
-        details = "Late-Night Transfer Surcharge (10:00 PM – 6:00 AM)";
+        details = "Late-Night Transfer Surcharge (11:30 PM – 6:30 AM SGT)";
+      } else if (item.code === "WHEELCHAIR" || item.code.includes("WHEELCHAIR")) {
+        details = bookingData.wheelchairRequirement
+          ? `${item.quantity} Wheelchair: ${bookingData.wheelchairRequirement}`
+          : `${item.quantity} Wheelchair-accessible vehicle & safety harness`;
       } else if (item.code.includes("STOP")) {
         details = `${item.quantity} stop${item.quantity > 1 ? "s" : ""}${bookingData.additionalStopAddress ? ` (${bookingData.additionalStopAddress})` : ""}`;
       } else {
@@ -232,7 +224,7 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
       selectedAddOnsList.push({
         id: "night-surcharge",
         title: "Late-Night Transfer Surcharge",
-        subtitle: "Late-night chauffeur dispatch & flight radar buffer (10:00 PM – 6:00 AM)",
+        subtitle: "Late-night chauffeur dispatch & flight radar buffer (11:30 PM – 6:30 AM SGT)",
         amount: nightSurchargePrice,
         amountText: `+$${nightSurchargePrice}.00`,
       });
@@ -308,14 +300,19 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
 
     if (bookingData.wheelchairAccessible || (bookingData.wheelchairCount && bookingData.wheelchairCount > 0)) {
       const count = bookingData.wheelchairCount || 1;
+      const wheelchairAddOnItem = addOns?.find(
+        (a) => a.code === "WHEELCHAIR" || a.name.toLowerCase().includes("wheelchair")
+      );
+      const wheelchairUnitPrice = wheelchairAddOnItem ? Number(wheelchairAddOnItem.price || 0) : 0;
+      const wheelchairAmt = wheelchairUnitPrice * count;
       selectedAddOnsList.push({
         id: "wheelchair",
         title: "Wheelchair-Accessible Maxi Cab",
         subtitle: bookingData.wheelchairRequirement
           ? `${count} Wheelchair: ${bookingData.wheelchairRequirement}`
-          : `${count} Wheelchair with hydraulic ramp & safety harness`,
-        amount: 0,
-        amountText: "Included ($0)",
+          : `${count} Wheelchair-compatible vehicle & 4-point safety harness`,
+        amount: wheelchairAmt,
+        amountText: wheelchairAmt > 0 ? `+$${wheelchairAmt}.00` : "Included ($0)",
       });
     }
 
@@ -323,7 +320,7 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
       selectedAddOnsList.push({
         id: "night-surcharge",
         title: "Late-Night Transfer Surcharge",
-        subtitle: "Late-night chauffeur dispatch & flight radar buffer (10:00 PM – 6:00 AM)",
+        subtitle: "Late-night chauffeur dispatch & flight radar buffer (11:30 PM – 6:30 AM SGT)",
         amount: nightSurchargePrice,
         amountText: `+$${nightSurchargePrice}.00`,
       });
@@ -384,7 +381,7 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
           ? `*Wheelchair Accessible:* ${bookingData.wheelchairCount || 1} Wheelchair${bookingData.wheelchairRequirement ? ` (${bookingData.wheelchairRequirement})` : ""}%0A`
           : "") +
         (bookingData.babySeat ? `*Child Seat:* ${bookingData.babySeatsCount || 1}x ${bookingData.babySeatType || "Toddler"}%0A` : "") +
-        (isNightPickup ? `*Late-Night Surcharge (10 PM–6 AM):* +$${nightSurchargePrice}.00 SGD Included%0A` : "") +
+        (isNightPickup ? `*Late-Night Surcharge (11:30 PM–6:30 AM SGT):* +$${nightSurchargePrice}.00 SGD Included%0A` : "") +
         `*Final Tariff:* $${totalFare}.00 SGD NETT%0A` +
         `--------------------------------%0A` +
         `Please confirm driver dispatch availability. Thank you!`;
@@ -397,10 +394,11 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
       setIsSuccess(true);
     };
 
-    const forwardToWhatsAppWithPayNow = () => {
+    const forwardToWhatsAppWithPayNow = (bookingId?: string) => {
       const text =
         `*Singapore Maxi Cab Booking — PayNow Transfer Requested*%0A` +
         `--------------------------------%0A` +
+        (bookingId ? `*Booking ID:* ${bookingId}%0A` : "") +
         `*Service:* ${bookingData.serviceType}%0A` +
         (isCityTour
           ? `*Tour Schedule:* ${tourDays} ${tourDays === 1 ? "Day" : "Days"} × ${hoursPerDay} hrs/day = ${duration} Total Hrs (@ $${hourlyRate}/hr)%0A`
@@ -423,7 +421,7 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
           ? `*Wheelchair Accessible:* ${bookingData.wheelchairCount || 1} Wheelchair${bookingData.wheelchairRequirement ? ` (${bookingData.wheelchairRequirement})` : ""}%0A`
           : "") +
         (bookingData.babySeat ? `*Child Seat:* ${bookingData.babySeatsCount || 1}x ${bookingData.babySeatType || "Toddler"}%0A` : "") +
-        (isNightPickup ? `*Late-Night Surcharge (10 PM–6 AM):* +$${nightSurchargePrice}.00 SGD Included%0A` : "") +
+        (isNightPickup ? `*Late-Night Surcharge (11:30 PM–6:30 AM SGT):* +$${nightSurchargePrice}.00 SGD Included%0A` : "") +
         `--------------------------------%0A` +
         `*PAYMENT DETAILS*%0A` +
         `*Payment Method:* PayNow (0% Surcharge)%0A` +
@@ -473,12 +471,19 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
     if (selectedPaymentMethod === "paynow") {
       try {
         const checkoutRes = await submitLiveCheckout("paynow");
+        const createdBookingId =
+          checkoutRes && "booking_id" in checkoutRes && checkoutRes.booking_id
+            ? String(checkoutRes.booking_id)
+            : null;
+        if (createdBookingId) {
+          setConfirmedBookingId(createdBookingId);
+        }
         if (checkoutRes && "stripe_checkout_url" in checkoutRes && checkoutRes.stripe_checkout_url) {
           setIsRedirecting(true);
           return;
         }
         setIsRedirecting(false);
-        forwardToWhatsAppWithPayNow();
+        forwardToWhatsAppWithPayNow(createdBookingId || undefined);
       } catch (e) {
         console.warn("PayNow checkout error, forwarding to WhatsApp:", e);
         setIsRedirecting(false);
@@ -487,21 +492,29 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
       return;
     }
 
-    // 4. Daytime Payment: Stripe Card / Digital Wallets Option
+    // 4. Stripe Card / Digital Wallets Option
     try {
       // Initiate live Stripe checkout and redirect to Stripe Checkout URL
       const checkoutRes = await submitLiveCheckout("stripe");
+      if (checkoutRes && "booking_id" in checkoutRes && checkoutRes.booking_id) {
+        setConfirmedBookingId(String(checkoutRes.booking_id));
+      }
       if (checkoutRes && "stripe_checkout_url" in checkoutRes && checkoutRes.stripe_checkout_url) {
         setIsRedirecting(true);
         return;
       }
-      // If Stripe checkout cannot be created, forward directly to WhatsApp
       setIsRedirecting(false);
-      forwardToWhatsApp();
+      if (checkoutRes && (!("stripe_checkout_url" in checkoutRes) || !checkoutRes.stripe_checkout_url)) {
+        setValidationError(
+          "Stripe Checkout link was not returned for this trip. Please retry or select PayNow."
+        );
+      }
     } catch (e) {
-      console.warn("Stripe checkout error, forwarding to WhatsApp:", e);
+      console.warn("Stripe checkout error:", e);
       setIsRedirecting(false);
-      forwardToWhatsApp();
+      setValidationError(
+        (e as Error).message || "Unable to connect to Stripe Checkout. Please retry or select PayNow."
+      );
     }
   };
 
@@ -519,23 +532,31 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
           </button>
         )}
 
-        {/* Success Icon Circle */}
-        <div className="w-20 h-20 bg-[#E8F8EE] rounded-full flex items-center justify-center text-[#16803C] shrink-0 border border-[#22C55E]/30">
-          <CheckCircle2 className="w-10 h-10 stroke-[2.5]" />
+        {/* Process Icon Circle */}
+        <div className="w-20 h-20 bg-[#FFF8E7] rounded-full flex items-center justify-center text-[#8A5A00] shrink-0 border border-[#C6A45A]/40">
+          <CheckCircle2 className="w-10 h-10 stroke-[2.5] text-[#C6A45A]" />
         </div>
 
         {/* Title & Description */}
         <div className="flex flex-col items-center gap-2 max-w-sm">
-          <h3 className="text-2xl sm:text-3xl font-semibold text-[#071E3B] font-manrope">
-            Booking Confirmed!
+          <h3 className="text-2xl sm:text-3xl font-bold text-[#071E3B] font-manrope">
+            Booking In Process
           </h3>
           <p className="text-sm sm:text-base text-[#5F6B7A] font-manrope leading-relaxed">
-            Thank you, <span className="font-semibold text-[#071E3B]">{bookingData.name || "Valued Customer"}</span>! Your booking request has been received. We&apos;ll confirm via WhatsApp within 15 minutes.
+            Thank you, <span className="font-semibold text-[#071E3B]">{bookingData.name || "Valued Customer"}</span>! Your booking request is currently in process. Our operations team will confirm driver assignment with you shortly via WhatsApp.
           </p>
         </div>
 
         {/* Itinerary Quick Summary Pill */}
         <div className="w-full max-w-sm p-4 rounded-xl bg-[#FBF7EC] border border-[#F4EAD1] text-left text-xs space-y-1.5 text-[#071E3B] font-manrope">
+          {(confirmedBookingId || bookingData.bookingId) && (
+            <div className="flex justify-between font-bold pb-1.5 mb-1 border-b border-[#C6A45A]/20">
+              <span className="text-[#5F6B7A]">Booking ID:</span>
+              <span className="text-[#8A5A00] font-mono tracking-wide">
+                {confirmedBookingId || bookingData.bookingId}
+              </span>
+            </div>
+          )}
           <div className="flex justify-between font-semibold">
             <span className="text-[#5F6B7A]">Passenger:</span>
             <span>{bookingData.name || "Customer"}</span>
@@ -567,7 +588,7 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
         {/* Action Buttons: WhatsApp Chat & Make Another Booking */}
         <div className="flex flex-col gap-3 w-full max-w-sm">
           <a
-            href={`https://wa.me/6588006006?text=${encodeURIComponent(`Hi, I just placed a booking for ${bookingData.name || "Customer"} (${bookingData.selectedFleet || "Selected Vehicle"}) on ${formatDateDisplay(bookingData.pickupDate)}${bookingData.pickupTime ? ` at ${formatTimeDisplay(bookingData.pickupTime)} (${bookingData.pickupTime} SGT)` : ""}. Total: $${totalFare}.00 SGD.`)}`}
+            href={`https://wa.me/6588006006?text=${encodeURIComponent(`Hi, my booking${confirmedBookingId || bookingData.bookingId ? ` (${confirmedBookingId || bookingData.bookingId})` : ""} is in process for ${bookingData.name || "Customer"} (${bookingData.selectedFleet || "Selected Vehicle"}) on ${formatDateDisplay(bookingData.pickupDate)}${bookingData.pickupTime ? ` at ${formatTimeDisplay(bookingData.pickupTime)} (${bookingData.pickupTime} SGT)` : ""}. Total: $${totalFare}.00 SGD.`)}`}
             target="_blank"
             rel="noopener noreferrer"
             className="w-full py-3.5 px-6 bg-[#E8F8EE] hover:bg-[#d5f4e0] border border-[#16803C] text-[#16803C] rounded-lg text-base font-semibold font-manrope transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs"
@@ -616,7 +637,7 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
             Review &amp; Payment
           </span>
         </div>
-        <div className="text-[#071E3B] text-xl font-semibold font-manrope leading-7 pt-0.5">
+        <div className="text-[#071E3B] text-xl font-bold font-manrope leading-7 pt-0.5">
           Review Your Journey
         </div>
       </div>
@@ -699,8 +720,8 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
           {/* Pick Up */}
           <div className="flex flex-col justify-start items-start gap-1 sm:gap-2 min-w-0">
             <div className="inline-flex items-center gap-1.5 flex-wrap">
-              <span className="text-[#8A5A00] text-sm font-medium font-inter leading-5">
-                Pick Up
+              <span className="text-[#C6A45A] text-xs font-bold font-manrope leading-4 uppercase">
+                PICK UP
               </span>
               {bookingData.terminal && (
                 <span className="px-2 py-0.5 bg-[#123F6B] rounded-sm text-white text-xs font-normal font-manrope leading-4">
@@ -720,8 +741,8 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
 
           {/* Destination */}
           <div className="flex flex-col justify-start items-start gap-1 sm:gap-2 min-w-0">
-            <span className="text-[#8A5A00] text-sm font-medium font-inter leading-5">
-              Destination
+            <span className="text-[#C6A45A] text-xs font-bold font-manrope leading-4 uppercase">
+              DESTINATION
             </span>
             <div className="text-[#071E3B] text-base font-bold font-manrope leading-snug sm:leading-7 break-words">
               {displayDropoff}
@@ -861,7 +882,7 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
             {/* Transfer / Charter Line Item */}
             <div className="self-stretch py-2 flex justify-between items-start gap-3 border-b border-slate-100">
               <div className="flex flex-col justify-start items-start min-w-0 flex-1">
-                <span className="text-slate-900 text-sm font-medium font-inter leading-5">
+                <span className="text-slate-900 text-sm font-semibold font-manrope leading-5">
                   {bookingData.selectedFleet || "Selected Vehicle"}{" "}
                   {isCityTour
                     ? `(${tourDays} ${tourDays === 1 ? "Day" : "Days"} × ${hoursPerDay}h/day = ${duration} Hrs Tour)`
@@ -894,7 +915,7 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
                 className="self-stretch py-2 flex justify-between items-start gap-3 border-b border-slate-100"
               >
                 <div className="flex flex-col justify-start items-start min-w-0 flex-1">
-                  <span className="text-slate-900 text-sm font-medium font-inter leading-5">
+                  <span className="text-slate-900 text-sm font-semibold font-manrope leading-5">
                     {addon.title}
                   </span>
                   {addon.subtitle && (
@@ -959,7 +980,7 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
                     {isNightPickup ? "Late-Night Dispatch" : "Peak & Surge Multiplier"}
                   </span>
                   <span className="text-[#8A5A00] text-xs font-bold font-manrope">
-                    {isNightPickup ? `+$${nightSurchargePrice}.00 SGD` : "WAIVED ($0)"}
+                    {isNightPickup ? `+$${nightSurchargePrice}.00 SGD` : "INCLUDED ($0)"}
                   </span>
                 </div>
               </div>
@@ -1018,7 +1039,7 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
               <Moon className="w-4 h-4 text-[#8A5A00] shrink-0 mt-0.5" />
               <div className="flex-1 leading-snug">
                 <span className="font-bold text-[#8A5A00]">
-                  Late-Night Transfer Schedule (10:00 PM – 6:00 AM SGT):
+                  Late-Night Transfer Schedule (11:30 PM – 6:30 AM SGT):
                 </span>{" "}
                 Pickup scheduled for <strong>{formatTimeDisplay(bookingData.pickupTime)} SGT</strong>. A +${nightSurchargePrice}.00 SGD late-night surcharge is included in your tariff.
               </div>

@@ -4,6 +4,7 @@ import "./globals.css";
 import { BookingModalProvider } from "@/context/BookingContext";
 import BookingModal from "@/Components/Booking/BookingModal";
 import MobileQuickBar from "@/Components/Mobile/MobileQuickBar";
+import FloatingWhatsAppButton from "@/Components/Shared/FloatingWhatsAppButton";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.singaporemaxicabs.com.sg"),
@@ -45,15 +46,15 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Singapore Maxicabs | Premium Maxi Cab & Luxury Chauffeur Service",
     description:
-      "Book Singapore's premium maxi cab service. Comfortable rides, fixed flat-rate fares, and reliable airport transfers.",
+      "Book Singapore's premium maxi cab service. Comfortable rides, fixed flat-rate fares, airport transfers, corporate transport, and wheelchair mobility.",
     url: "https://www.singaporemaxicabs.com.sg",
     siteName: "Singapore Maxicabs",
     images: [
       {
-        url: "/logo.jpeg",
+        url: "/images/Home/hero-image.png",
         width: 1200,
-        height: 1200,
-        alt: "Singapore Maxicabs Logo",
+        height: 630,
+        alt: "Singapore Maxicabs Luxury Maxi Cab & Chauffeur Service",
       },
     ],
     locale: "en_SG",
@@ -63,8 +64,8 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Singapore Maxicabs | Premium Maxi Cab & Luxury Chauffeur Service",
     description:
-      "Book Singapore's premium maxi cab service. Comfortable rides, fixed flat-rate fares, and reliable airport transfers.",
-    images: ["/logo.jpeg"],
+      "Book Singapore's premium maxi cab service. Comfortable rides, fixed flat-rate fares, airport transfers, corporate transport, and wheelchair mobility.",
+    images: ["/images/Home/hero-image.png"],
     creator: "@singaporemaxicabs",
   },
   robots: {
@@ -96,18 +97,18 @@ export default function RootLayout({
     "@context": "https://schema.org",
     "@type": "TaxiService",
     name: "Singapore Maxicabs",
-    image: "https://www.singaporemaxicabs.com.sg/logo.jpeg",
+    image: "https://www.singaporemaxicabs.com.sg/images/Home/hero-image.png",
     logo: "https://www.singaporemaxicabs.com.sg/app-icon.png",
     "@id": "https://www.singaporemaxicabs.com.sg",
     url: "https://www.singaporemaxicabs.com.sg",
-    telephone: "+6591234567",
+    telephone: "+6588006006",
     priceRange: "$$",
     address: {
       "@type": "PostalAddress",
-      streetAddress: "Singapore",
+      streetAddress: "45A Campbell Lane",
       addressLocality: "Singapore",
       addressRegion: "SG",
-      postalCode: "000000",
+      postalCode: "209917",
       addressCountry: "SG",
     },
     geo: {
@@ -149,6 +150,7 @@ export default function RootLayout({
         <BookingModalProvider>
           {children}
           <BookingModal />
+          <FloatingWhatsAppButton />
           <MobileQuickBar />
         </BookingModalProvider>
       </body>

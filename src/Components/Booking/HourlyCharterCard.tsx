@@ -13,11 +13,14 @@ interface HourlyCharterCardProps {
 export default function HourlyCharterCard({ isModal = true }: HourlyCharterCardProps) {
   const { bookingData, updateBookingData, setStep, closeModal, vehicles } = useBookingModal();
 
-  const durationOptions = [3, 4, 6, 8, 10, 12];
-  const currentDuration = bookingData.durationHours || 3;
+  const durationOptions = [3, 4, 5, 6, 7, 8];
+  const minHour = 3;
+  const maxHour = 8;
+  const currentDuration = Math.min(maxHour, Math.max(minHour, bookingData.durationHours || 3));
 
   const handleDurationSelect = (hours: number) => {
-    updateBookingData({ durationHours: hours });
+    const clampedHours = Math.min(maxHour, Math.max(minHour, Math.round(hours)));
+    updateBookingData({ durationHours: clampedHours });
   };
 
   // Derive fleet options strictly from live API vehicles
@@ -114,8 +117,6 @@ export default function HourlyCharterCard({ isModal = true }: HourlyCharterCardP
       : hourlyRate * currentDuration;
 
   // Percentage for progress slider
-  const minHour = 3;
-  const maxHour = 12;
   const progressPercent = Math.min(
     100,
     Math.max(0, ((currentDuration - minHour) / (maxHour - minHour)) * 100)
@@ -177,18 +178,28 @@ export default function HourlyCharterCard({ isModal = true }: HourlyCharterCardP
             </div>
           </div>
 
-          {/* Interactive Progress Bar */}
-          <div className="self-stretch py-2 flex items-center relative">
-            <div className="w-full h-1.5 bg-slate-200 rounded-full relative">
+          {/* Interactive Draggable Slider */}
+          <div className="self-stretch py-3 flex items-center relative">
+            <div className="w-full h-1.5 bg-slate-200 rounded-full relative pointer-events-none">
               <div
-                className="h-full bg-[#C6A45A] rounded-full transition-all duration-200"
+                className="h-full bg-[#C6A45A] rounded-full transition-all duration-100"
                 style={{ width: `${progressPercent}%` }}
               />
               <div
-                className="absolute top-1/2 -translate-y-1/2 w-5 h-5 bg-[#C6A45A] rounded-full shadow-[0px_1px_4px_0px_rgba(180,83,9,0.35)] ring-4 ring-white transition-all duration-200"
+                className="absolute top-1/2 -translate-y-1/2 w-5 h-5 bg-[#C6A45A] rounded-full shadow-[0px_1px_4px_0px_rgba(180,83,9,0.35)] ring-4 ring-white transition-all duration-100"
                 style={{ left: `calc(${progressPercent}% - 10px)` }}
               />
             </div>
+            <input
+              type="range"
+              min={minHour}
+              max={maxHour}
+              step={1}
+              value={currentDuration}
+              onChange={(e) => handleDurationSelect(Number(e.target.value))}
+              aria-label="Hourly charter duration in hours"
+              className="absolute inset-0 w-full h-full opacity-0 cursor-grab active:cursor-grabbing z-10 m-0"
+            />
           </div>
 
           {/* Duration Clickable Stops */}

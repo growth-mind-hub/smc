@@ -22,6 +22,7 @@ export interface ServiceDetail {
   shortDescription: string;
   heroDescription: string;
   heroDescriptionRichText?: any;
+  paragraphsRichText?: any;
   icon: string;
   tags: string[];
   inclusions: string[];
@@ -186,6 +187,17 @@ export default function ServiceDetailTemplate({ service }: { service: ServiceDet
                 {service?.heroDescription || service?.shortDescription || "Professional chauffeured transport across Singapore with guaranteed fixed fares."}
               </p>
             )}
+
+            {/* Prismic Service Paragraphs (temporarily commented out — uncomment when ready to display)
+            {Array.isArray(service?.paragraphsRichText) && service.paragraphsRichText.length > 0 && (
+              <div className="text-sm sm:text-base text-white/85 leading-relaxed max-w-2xl font-normal">
+                <PrismicRichTextRenderer
+                  document={service.paragraphsRichText}
+                  ParaclassName="!text-white/85 !text-sm sm:!text-base"
+                />
+              </div>
+            )}
+            */}
 
             {/* Action Buttons */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 pt-3 sm:pt-4 w-full sm:w-auto">

@@ -90,7 +90,7 @@ export default function PricingSection() {
           <h1 className="text-4xl sm:text-6xl font-bold text-white tracking-tight leading-[1.15] font-manrope">
             {pricingData.title}
           </h1>
-          <p className="text-base sm:text-lg text-white/90 leading-relaxed max-w-[600px] font-medium font-manrope pt-2">
+          <p className="text-base sm:text-lg text-white/90 leading-relaxed max-w-[500px] font-medium font-manrope pt-2">
             {pricingData.subtitle}
           </p>
         </div>
@@ -282,15 +282,15 @@ export default function PricingSection() {
                       idx % 2 === 0 ? "bg-white" : "bg-[#F7F5EF]"
                     } hover:bg-[#FBF7EC] transition-colors`}
                   >
-                    <td className="py-4 px-6">
+                    <td className="py-4 px-6 w-[280px] lg:w-[320px] max-w-[320px]">
                       <Link
                         href={`/fleets/${row.slug}`}
-                        className="group flex flex-col"
+                        className="group flex flex-col max-w-[280px]"
                       >
                         <span className="font-semibold text-xl text-[#071E3B] group-hover:text-[#C6A45A] transition-colors font-manrope leading-8">
                           {row.name}
                         </span>
-                        <span className="text-sm font-normal text-[#667085] font-manrope leading-5">
+                        <span className="text-xs font-normal text-[#667085] font-manrope leading-5 line-clamp-2 max-w-[270px]">
                           {row.model}
                         </span>
                       </Link>

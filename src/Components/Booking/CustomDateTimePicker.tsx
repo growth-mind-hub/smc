@@ -18,6 +18,7 @@ import {
 import {
   formatDateDisplay,
   formatTimeDisplay,
+  getSingaporeTodayISO,
   isNightOrEarlyMorningTime,
   isPickupInPastSGT,
 } from "@/utils/timeValidation";
@@ -44,10 +45,11 @@ export default function CustomDateTimePicker({
   const [isCalendarExpanded, setIsCalendarExpanded] = useState(false);
   const [isCustomTimeExpanded, setIsCustomTimeExpanded] = useState(false);
 
-  // Today reference at midnight
+  // Today reference at midnight in Singapore Time (SGT) to match backend & late-night validation
   const today = useMemo(() => {
-    const now = new Date();
-    return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const sgtTodayISO = getSingaporeTodayISO();
+    const [y, m, d] = sgtTodayISO.split("-").map(Number);
+    return new Date(y, (m || 1) - 1, d || 1);
   }, []);
 
   const formatISO = (d: Date): string => {

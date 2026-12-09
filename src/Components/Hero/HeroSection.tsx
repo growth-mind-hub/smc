@@ -14,7 +14,7 @@ export default function HeroSection() {
       {/* Background Image from Figma */}
       <div className="absolute inset-0 z-0">
         <Image
-          src="/images/Home/Hero_tab.png"
+          src="/images/Home/hero-image.png"
           alt="Singapore Maxi Cab Chauffeur Service"
           fill
           priority

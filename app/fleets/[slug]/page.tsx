@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: FleetPageProps): Promise<Meta
   }
 
   return {
-    title: `${vehicle.name} | Singapore Maxicabs Flat Rates & Specs`,
+    title: `${vehicle.name} | Flat Rates & Specs`,
     description: vehicle.heroDescription || vehicle.description,
     alternates: {
       canonical: `https://www.singaporemaxicabs.com.sg/fleets/${vehicle.slug}`,
@@ -48,7 +48,24 @@ export async function generateMetadata({ params }: FleetPageProps): Promise<Meta
     openGraph: {
       title: `${vehicle.name} | Fixed Flat Rates Singapore Maxicabs`,
       description: vehicle.heroDescription || vehicle.description,
-      images: [vehicle.image || "/images/Cab.png"],
+      url: `https://www.singaporemaxicabs.com.sg/fleets/${vehicle.slug}`,
+      siteName: "Singapore Maxicabs",
+      images: [
+        {
+          url: vehicle.image || "/images/Home/hero-image.png",
+          width: 1200,
+          height: 630,
+          alt: vehicle.name,
+        },
+      ],
+      locale: "en_SG",
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${vehicle.name} | Singapore Maxicabs`,
+      description: vehicle.heroDescription || vehicle.description,
+      images: [vehicle.image || "/images/Home/hero-image.png"],
     },
   };
 }

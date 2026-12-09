@@ -23,9 +23,42 @@ export default function FleetSection() {
 
   const showSkeleton = !mounted || (isLoadingVehicles && vehiclesToDisplay.length === 0);
 
+  // Enforce fixed display order for home showcase: Mercedes S Class, Mercedes V-Class, Toyota Alphard / Vellfire
+  const HOME_FEATURED_MATCHERS = [
+    (v: Vehicle) =>
+      v.name.toLowerCase().includes("s class") ||
+      v.name.toLowerCase().includes("s-class") ||
+      (v.slug || "").toLowerCase().includes("s-class"),
+    (v: Vehicle) =>
+      v.name.toLowerCase().includes("v-class") ||
+      v.name.toLowerCase().includes("v class") ||
+      (v.slug || "").toLowerCase().includes("v-class"),
+    (v: Vehicle) =>
+      v.name.toLowerCase().includes("alphard") ||
+      v.name.toLowerCase().includes("vellfire") ||
+      (v.slug || "").toLowerCase().includes("alphard") ||
+      (v.slug || "").toLowerCase().includes("vellfire"),
+  ];
+
+  const featuredVehicles: Vehicle[] = [];
+  for (const matcher of HOME_FEATURED_MATCHERS) {
+    const match = vehiclesToDisplay.find(
+      (v) => matcher(v) && !featuredVehicles.some((picked) => picked.id === v.id)
+    );
+    if (match) {
+      featuredVehicles.push(match);
+    }
+  }
+  for (const v of vehiclesToDisplay) {
+    if (featuredVehicles.length >= 3) break;
+    if (!featuredVehicles.some((picked) => picked.id === v.id)) {
+      featuredVehicles.push(v);
+    }
+  }
+
   // Show only 3 fleets (1 row of 3 cards on desktop), route to /fleets for the rest
-  const displayedVehicles = vehiclesToDisplay.slice(0, 3);
-  const remainingCount = Math.max(0, vehiclesToDisplay.length - 3);
+  const displayedVehicles = featuredVehicles.slice(0, 3);
+  const remainingCount = Math.max(0, vehiclesToDisplay.length - displayedVehicles.length);
   const bannerTitle = remainingCount > 0 ? `+${remainingCount} More Vehicles` : "Explore Our Full Fleet";
 
   return (

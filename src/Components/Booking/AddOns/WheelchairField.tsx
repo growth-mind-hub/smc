@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { Check } from "lucide-react";
+import { useBookingModal } from "@/context/BookingContext";
 
 interface WheelchairFieldProps {
   onRemove: () => void;
@@ -9,6 +10,12 @@ interface WheelchairFieldProps {
 }
 
 export default function WheelchairField({ onRemove, onChange }: WheelchairFieldProps) {
+  const { addOns } = useBookingModal();
+  const wheelchairAddOn = addOns?.find(
+    (a) => a.code === "WHEELCHAIR" || a.name.toLowerCase().includes("wheelchair")
+  );
+  const wheelchairPrice = Number(wheelchairAddOn?.price ?? 0);
+
   const [count, setCount] = useState(1);
   const [requirement, setRequirement] = useState("");
 
@@ -42,11 +49,11 @@ export default function WheelchairField({ onRemove, onChange }: WheelchairFieldP
               Wheelchair-Accessible Maxi Cab
             </h4>
             <span className="text-xs sm:text-sm font-semibold text-[#C6A45A] font-inter">
-              Included
+              {wheelchairPrice > 0 ? `+$${wheelchairPrice} per chair` : "Included"}
             </span>
           </div>
           <p className="text-xs sm:text-sm text-[#667085] font-manrope">
-            Accessible travel with a vehicle equipped with hydraulic ramp and 4-point harness.
+            Accessible travel with a wheelchair-compatible vehicle and 4-point safety harness.
           </p>
         </div>
       </div>

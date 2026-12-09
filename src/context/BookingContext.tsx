@@ -379,6 +379,9 @@ export function BookingModalProvider({ children }: { children: ReactNode }) {
     );
     const stopWithin2km = addOns.find((a) => a.code === "STOP_WITHIN_2KM");
     const stopOver2km = addOns.find((a) => a.code === "STOP_OVER_2KM");
+    const wheelchairAddOn = addOns.find(
+      (a) => a.code === "WHEELCHAIR" || a.name.toLowerCase().includes("wheelchair")
+    );
 
     if (bookingData.meetAndGreet) {
       list.push({ add_on_id: meetGreetAddOn?.id || 2, quantity: 1 });
@@ -399,6 +402,12 @@ export function BookingModalProvider({ children }: { children: ReactNode }) {
         list.push({ add_on_id: stopOver2km?.id || 5, quantity: stopsCount });
       }
       // >5km: requires special enquiry/quote, not billed as standard online add-on
+    }
+    if (
+      wheelchairAddOn &&
+      (bookingData.wheelchairAccessible || (bookingData.wheelchairCount && bookingData.wheelchairCount > 0))
+    ) {
+      list.push({ add_on_id: wheelchairAddOn.id, quantity: bookingData.wheelchairCount || 1 });
     }
 
     return list;
@@ -442,11 +451,24 @@ export function BookingModalProvider({ children }: { children: ReactNode }) {
     const matchedVehicle = vehicles.find((v) => v.id === resolveVehicleId());
     const hourlyRate = matchedVehicle?.prices?.hourly?.amount ?? 65;
 
+    const pickupAddress = bookingData.pickup.trim();
+    const rawDropoff = bookingData.dropoff.trim();
+    // Hourly Charter & City Tour use placeholder dropoff strings that cannot be geocoded by Google Routes
+    const isPlaceholderDropoff =
+      !rawDropoff ||
+      rawDropoff.toLowerCase().includes("as-directed") ||
+      rawDropoff.toLowerCase().includes("free & easy");
+    const apiPickupAddress = pickupAddress || "Singapore Changi Airport";
+    const apiDropAddress =
+      isHourly || isCityTour
+        ? (isPlaceholderDropoff ? apiPickupAddress : rawDropoff)
+        : rawDropoff || "Marina Bay Sands";
+
     const payload: QuoteRequest = {
       vehicle_id: resolveVehicleId(),
       service_id: resolvedServiceId,
-      pickup: { address: bookingData.pickup || "Singapore Changi Airport" },
-      drop: { address: bookingData.dropoff || "Marina Bay Sands" },
+      pickup: { address: apiPickupAddress },
+      drop: { address: apiDropAddress },
       add_ons: buildAddOnSelections(),
       ...(isCityTour
         ? {
@@ -504,6 +526,18 @@ export function BookingModalProvider({ children }: { children: ReactNode }) {
     const cleanDigits = rawDigits.startsWith("0") ? rawDigits.replace(/^0+/, "") : rawDigits;
     const formattedPhone = `${rawCountry}${cleanDigits}`;
 
+    const pickupAddress = bookingData.pickup.trim();
+    const rawDropoff = bookingData.dropoff.trim();
+    const isPlaceholderDropoff =
+      !rawDropoff ||
+      rawDropoff.toLowerCase().includes("as-directed") ||
+      rawDropoff.toLowerCase().includes("free & easy");
+    const apiPickupAddress = pickupAddress || "Singapore Changi Airport";
+    const apiDropAddress =
+      isHourly || isCityTour
+        ? (isPlaceholderDropoff ? apiPickupAddress : rawDropoff)
+        : rawDropoff || "Marina Bay Sands";
+
     const payload: CheckoutRequest = {
       customer: {
         name: bookingData.name.trim() || "Customer",
@@ -512,8 +546,8 @@ export function BookingModalProvider({ children }: { children: ReactNode }) {
       },
       vehicle_id: resolveVehicleId(),
       service_id: resolvedServiceId,
-      pickup: { address: bookingData.pickup || "Singapore Changi Airport" },
-      drop: { address: bookingData.dropoff || "Marina Bay Sands" },
+      pickup: { address: apiPickupAddress },
+      drop: { address: apiDropAddress },
       add_ons: buildAddOnSelections(),
       payment_method: "STRIPE",
       paymentType,
@@ -537,7 +571,8 @@ export function BookingModalProvider({ children }: { children: ReactNode }) {
 
     try {
       const response = await createBookingCheckout(payload, { idempotencyKey });
-      if (response && "stripe_checkout_url" in response && response.stripe_checkout_url) {
+      if (response && "booking_id" in response && response.booking_id) {
+        updateBookingData({ bookingId: response.booking_id });
         if (typeof window !== "undefined") {
           try {
             sessionStorage.setItem("last_booking_id", response.booking_id || "");
@@ -552,6 +587,10 @@ export function BookingModalProvider({ children }: { children: ReactNode }) {
             sessionStorage.setItem("last_booking_bags", String(bookingData.luggage || 5));
             sessionStorage.setItem("last_booking_customer", bookingData.name || "");
           } catch {}
+        }
+      }
+      if (response && "stripe_checkout_url" in response && response.stripe_checkout_url) {
+        if (typeof window !== "undefined") {
           // Navigate to Stripe checkout URL
           window.location.href = response.stripe_checkout_url;
         }
@@ -599,11 +638,19 @@ export function BookingModalProvider({ children }: { children: ReactNode }) {
     const stopOver2kmItem = addOns.find((a) => a.code === "STOP_OVER_2KM" || a.name.toLowerCase().includes("over 2km"));
     const stopOver2kmPrice = stopOver2kmItem ? stopOver2kmItem.price : 20;
 
+    const wheelchairItem = addOns.find(
+      (a) => a.code === "WHEELCHAIR" || a.name.toLowerCase().includes("wheelchair")
+    );
+    const wheelchairPrice = wheelchairItem ? Number(wheelchairItem.price || 0) : 0;
+
     if (bookingData.meetAndGreet) {
       addOnsAmt += meetGreetPrice;
     }
     if (bookingData.babySeat) {
       addOnsAmt += babySeatPrice * (bookingData.babySeatsCount || 1);
+    }
+    if (bookingData.wheelchairAccessible || (bookingData.wheelchairCount && bookingData.wheelchairCount > 0)) {
+      addOnsAmt += wheelchairPrice * (bookingData.wheelchairCount || 1);
     }
     const stops = bookingData.additionalStopsCount || bookingData.extraStopsWithin2km || 0;
     const stopTier = bookingData.additionalStopDistanceTier || "<2km";

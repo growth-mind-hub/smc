@@ -298,7 +298,11 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    const apiKey = process.env.GOOGLE_PLACES_API_KEY || "";
+    const apiKey =
+      process.env.GOOGLE_PLACES_API_KEY ||
+      process.env.NEXT_PUBLIC_GOOGLE_PLACES_API_KEY ||
+      process.env.GOOGLE_MAPS_API_KEY ||
+      "";
 
     // 2. If API key is provided, call Google Places Autocomplete API
     if (apiKey && apiKey.trim() !== "") {
@@ -316,6 +320,12 @@ export async function POST(request: NextRequest) {
               input,
               includedRegionCodes,
               languageCode: "en",
+              locationBias: {
+                circle: {
+                  center: { latitude: 1.3521, longitude: 103.8198 },
+                  radius: 50000.0,
+                },
+              },
             }),
             cache: "no-store",
           }
@@ -326,11 +336,17 @@ export async function POST(request: NextRequest) {
           if (Array.isArray(data.suggestions)) {
             data.suggestions = injectTbaSuggestionIfNeeded(data.suggestions, input);
           }
-          setCachedSuggestions(cacheKey, data);
+          if (Array.isArray(data.suggestions) && data.suggestions.length > 0) {
+            setCachedSuggestions(cacheKey, data);
+          }
           return NextResponse.json(data, {
             headers: {
-              "Cache-Control": "public, max-age=1800, stale-while-revalidate=86400",
+              "Cache-Control":
+                Array.isArray(data.suggestions) && data.suggestions.length > 0
+                  ? "public, max-age=1800, stale-while-revalidate=86400"
+                  : "no-store",
               "X-Cache": "MISS",
+              "X-Places-Source": "google",
             },
           });
         }
@@ -344,13 +360,13 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // 3. Graceful fallback to curated dataset
+    // 3. Graceful fallback to curated dataset (never cache fallback or empty results)
     const fallbackData = getFallbackSuggestions(input);
-    setCachedSuggestions(cacheKey, fallbackData);
     return NextResponse.json(fallbackData, {
       headers: {
-        "Cache-Control": "public, max-age=1800, stale-while-revalidate=86400",
+        "Cache-Control": "no-store",
         "X-Cache": "FALLBACK",
+        "X-Places-Source": apiKey && apiKey.trim() !== "" ? "fallback-after-error" : "fallback-no-key",
       },
     });
   } catch (err: unknown) {
@@ -383,7 +399,11 @@ export async function GET(request: NextRequest) {
     });
   }
 
-  const apiKey = process.env.GOOGLE_PLACES_API_KEY || "";
+  const apiKey =
+    process.env.GOOGLE_PLACES_API_KEY ||
+    process.env.NEXT_PUBLIC_GOOGLE_PLACES_API_KEY ||
+    process.env.GOOGLE_MAPS_API_KEY ||
+    "";
 
   if (apiKey && apiKey.trim() !== "" && input) {
     try {
@@ -400,6 +420,12 @@ export async function GET(request: NextRequest) {
             input,
             includedRegionCodes: [region],
             languageCode: "en",
+            locationBias: {
+              circle: {
+                center: { latitude: 1.3521, longitude: 103.8198 },
+                radius: 50000.0,
+              },
+            },
           }),
           cache: "no-store",
         }
@@ -410,11 +436,17 @@ export async function GET(request: NextRequest) {
         if (Array.isArray(data.suggestions)) {
           data.suggestions = injectTbaSuggestionIfNeeded(data.suggestions, input);
         }
-        setCachedSuggestions(cacheKey, data);
+        if (Array.isArray(data.suggestions) && data.suggestions.length > 0) {
+          setCachedSuggestions(cacheKey, data);
+        }
         return NextResponse.json(data, {
           headers: {
-            "Cache-Control": "public, max-age=1800, stale-while-revalidate=86400",
+            "Cache-Control":
+              Array.isArray(data.suggestions) && data.suggestions.length > 0
+                ? "public, max-age=1800, stale-while-revalidate=86400"
+                : "no-store",
             "X-Cache": "MISS",
+            "X-Places-Source": "google",
           },
         });
       }
@@ -424,11 +456,11 @@ export async function GET(request: NextRequest) {
   }
 
   const fallback = getFallbackSuggestions(input);
-  setCachedSuggestions(cacheKey, fallback);
   return NextResponse.json(fallback, {
     headers: {
-      "Cache-Control": "public, max-age=1800, stale-while-revalidate=86400",
+      "Cache-Control": "no-store",
       "X-Cache": "FALLBACK",
+      "X-Places-Source": apiKey && apiKey.trim() !== "" ? "fallback-after-error" : "fallback-no-key",
     },
   });
 }

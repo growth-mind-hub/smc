@@ -52,14 +52,14 @@ export default function FleetsDropdown({ onItemClick }: FleetsDropdownProps) {
               onClick={onItemClick}
               className="p-2.5 sm:p-3 rounded-xl flex items-center gap-3.5 hover:bg-[#FBF7EC] active:scale-[0.99] transition-all group"
             >
-              <div className="w-14 h-11 shrink-0 relative rounded-md overflow-hidden bg-slate-100 flex items-center justify-center p-1 border border-slate-200/70">
+              <div className="w-16 h-11 sm:w-[72px] sm:h-12 shrink-0 relative rounded-md overflow-hidden bg-slate-100 border border-slate-200/70">
                 <Image
                   src={fleet.image}
                   alt={fleet.name}
                   fill
                   unoptimized
-                  sizes="56px"
-                  className="object-contain group-hover:scale-105 transition-transform"
+                  sizes="72px"
+                  className="object-cover object-center group-hover:scale-105 transition-transform"
                 />
               </div>
               <div className="flex flex-col items-start gap-0.5">

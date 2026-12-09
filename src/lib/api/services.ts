@@ -323,7 +323,7 @@ export async function getPlacesAutocomplete(
     }
 
     const data: GooglePlacesAutocompleteResponse = await res.json();
-    if (data && Array.isArray(data.suggestions)) {
+    if (data && Array.isArray(data.suggestions) && data.suggestions.length > 0) {
       clientPlacesCache.set(cacheKey, data);
     }
     return data;

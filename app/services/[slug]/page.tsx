@@ -31,9 +31,40 @@ export async function generateMetadata({ params }: ServicePageProps): Promise<Me
     };
   }
 
+  const pageTitle = service.metaTitle || `${service.title} | Flat-Rate Booking`;
+  const pageDescription =
+    service.metaDescription || service.heroDescription || service.shortDescription;
+  const pageUrl = `https://www.singaporemaxicabs.com.sg/services/${service.slug}`;
+  const pageImage = service.featuredImageUrl || "/images/Home/hero-image.png";
+
   return {
-    title: service.metaTitle || `${service.title} | Singapore Maxicabs Flat-Rate Booking`,
-    description: service.metaDescription || service.heroDescription || service.shortDescription,
+    title: pageTitle,
+    description: pageDescription,
+    alternates: {
+      canonical: pageUrl,
+    },
+    openGraph: {
+      title: pageTitle,
+      description: pageDescription,
+      url: pageUrl,
+      siteName: "Singapore Maxicabs",
+      images: [
+        {
+          url: pageImage,
+          width: 1200,
+          height: 630,
+          alt: service.title,
+        },
+      ],
+      locale: "en_SG",
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: pageTitle,
+      description: pageDescription,
+      images: [pageImage],
+    },
   };
 }
 

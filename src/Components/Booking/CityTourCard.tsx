@@ -13,10 +13,14 @@ interface CityTourCardProps {
 export default function CityTourCard({ isModal = true }: CityTourCardProps) {
   const { bookingData, updateBookingData, setStep, closeModal, vehicles } = useBookingModal();
 
+  const minHour = 3;
+  const maxHour = 8;
   const [tourDays, setTourDays] = useState<number>(() => bookingData.tourDays || 1);
-  const [hoursPerDay, setHoursPerDay] = useState<number>(() => bookingData.hoursPerDay || 3);
+  const [hoursPerDay, setHoursPerDay] = useState<number>(() =>
+    Math.min(maxHour, Math.max(minHour, bookingData.hoursPerDay || 3))
+  );
   const dayPills = [1, 2, 3, 5, 7];
-  const hoursPerDayOptions = [3, 4, 6, 8, 10, 12];
+  const hoursPerDayOptions = [3, 4, 5, 6, 7, 8];
   const totalHours = tourDays * hoursPerDay;
 
   const syncTourAndRecommendation = (
@@ -75,7 +79,7 @@ export default function CityTourCard({ isModal = true }: CityTourCardProps) {
   };
 
   const handleHoursPerDayChange = (newHours: number) => {
-    const validHours = Math.max(1, Math.min(24, newHours));
+    const validHours = Math.max(minHour, Math.min(maxHour, Math.round(newHours)));
     setHoursPerDay(validHours);
     syncTourAndRecommendation(tourDays, validHours);
   };
@@ -89,9 +93,7 @@ export default function CityTourCard({ isModal = true }: CityTourCardProps) {
     setStep(2);
   };
 
-  // Progress slider percentage for hours per day (3h to 12h)
-  const minHour = 3;
-  const maxHour = 12;
+  // Progress slider percentage for hours per day (3h to 8h)
   const progressPercent = Math.min(
     100,
     Math.max(0, ((hoursPerDay - minHour) / (maxHour - minHour)) * 100)
@@ -211,18 +213,28 @@ export default function CityTourCard({ isModal = true }: CityTourCardProps) {
               </div>
             </div>
 
-            {/* Interactive Progress Bar */}
-            <div className="self-stretch py-2 flex items-center relative">
-              <div className="w-full h-1.5 bg-slate-200 rounded-full relative">
+            {/* Interactive Draggable Slider */}
+            <div className="self-stretch py-3 flex items-center relative">
+              <div className="w-full h-1.5 bg-slate-200 rounded-full relative pointer-events-none">
                 <div
-                  className="h-full bg-[#C6A45A] rounded-full transition-all duration-200"
+                  className="h-full bg-[#C6A45A] rounded-full transition-all duration-100"
                   style={{ width: `${progressPercent}%` }}
                 />
                 <div
-                  className="absolute top-1/2 -translate-y-1/2 w-5 h-5 bg-[#C6A45A] rounded-full shadow-[0px_1px_4px_0px_rgba(180,83,9,0.35)] ring-4 ring-white transition-all duration-200"
+                  className="absolute top-1/2 -translate-y-1/2 w-5 h-5 bg-[#C6A45A] rounded-full shadow-[0px_1px_4px_0px_rgba(180,83,9,0.35)] ring-4 ring-white transition-all duration-100"
                   style={{ left: `calc(${progressPercent}% - 10px)` }}
                 />
               </div>
+              <input
+                type="range"
+                min={minHour}
+                max={maxHour}
+                step={1}
+                value={hoursPerDay}
+                onChange={(e) => handleHoursPerDayChange(Number(e.target.value))}
+                aria-label="City tour hours per day"
+                className="absolute inset-0 w-full h-full opacity-0 cursor-grab active:cursor-grabbing z-10 m-0"
+              />
             </div>
 
             {/* Hours Per Day Clickable Stops */}

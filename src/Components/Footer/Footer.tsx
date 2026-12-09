@@ -4,7 +4,6 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Phone } from "lucide-react";
-import WhatsAppIcon from "@/Components/Shared/WhatsAppIcon";
 import { useBookingModal } from "@/context/BookingContext";
 import { resolveSlugFromApiVehicle } from "@/lib/fleetResolver";
 
@@ -43,45 +42,38 @@ export default function Footer() {
   const brandInfo = {
     name: "SINGAPORE MAXICABS",
     description:
-      "Airport transfers, corporate transport, and comfortable rides across Singapore with fixed flat rates.",
-    whatsappHref: "https://wa.me/6588006006",
+      "Airport transfers, corporate rides & island-wide maxi cabs at fixed flat rates.",
   };
 
   return (
-    <footer className="w-full bg-white text-[#5F6B7A] border-t border-[#E9ECEF] py-10 sm:py-12 px-4 sm:px-8 lg:px-12">
+    <footer className="relative w-full bg-white text-[#5F6B7A] py-10 sm:py-12 px-4 sm:px-8 lg:px-12">
+      {/* Center-strong fading top border */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#071E3B]/35 to-transparent"
+      />
+
       <div className="max-w-[1440px] mx-auto flex flex-col gap-8 sm:gap-10">
-        {/* Top Section: Brand Info + 4 Columns */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-8 sm:gap-10">
-          {/* Brand Info Column (Span 2) */}
-          <div className="lg:col-span-2 flex flex-col items-start gap-4">
+        {/* Top Section: Compact Brand Info (3 cols) + Wide Links (9 cols) */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 sm:gap-10">
+          {/* Brand Info Column (Span 3) */}
+          <div className="lg:col-span-3 flex flex-col items-start gap-3.5">
             <Link href="/" className="flex items-center group">
               <Image
                 src="/logo.png"
                 alt={brandInfo.name || "Singapore Maxicabs"}
-                width={160}
-                height={48}
-                className="h-10 sm:h-12 w-auto object-contain shrink-0 group-hover:scale-[1.02] transition-transform"
+                width={150}
+                height={44}
+                className="h-9 sm:h-11 w-auto object-contain shrink-0 group-hover:scale-[1.02] transition-transform"
               />
             </Link>
 
-            <p className="text-xs sm:text-sm font-normal text-[#667085] font-manrope leading-relaxed max-w-sm">
+            <p className="text-xs sm:text-sm font-normal text-[#667085] font-manrope leading-relaxed max-w-[260px]">
               {brandInfo.description}
             </p>
 
-            {/* WhatsApp Booking Pill */}
-            <div className="flex flex-wrap items-center gap-2 pt-1">
-              <a
-                href={brandInfo.whatsappHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-3.5 py-2 bg-[#ECFDF3] rounded-xl border border-[#16803C]/40 inline-flex items-center gap-2 text-[#16803C] text-xs sm:text-sm font-bold font-manrope hover:bg-emerald-100 transition-colors active:scale-95"
-              >
-                <div className="w-4 h-4 rounded-full bg-gradient-to-tr from-green-600 to-green-400 flex items-center justify-center text-white">
-                  <WhatsAppIcon className="w-2.5 h-2.5" />
-                </div>
-                <span>WhatsApp Booking</span>
-              </a>
-
+            {/* Phone Quick Link */}
+            <div className="flex flex-wrap items-center gap-2 pt-0.5">
               <a
                 href="tel:+6588006006"
                 className="px-3.5 py-2 bg-slate-100 rounded-xl border border-slate-200 inline-flex items-center gap-2 text-[#071E3B] text-xs sm:text-sm font-semibold font-manrope hover:bg-slate-200 transition-colors active:scale-95"
@@ -92,14 +84,22 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Link Columns: Single FLEET section (1 col if <= 7, 2 cols if > 7) + SERVICES + COMPANY */}
-          <div className={`lg:col-span-4 grid grid-cols-2 ${isTwoColFleet ? "sm:grid-cols-4" : "sm:grid-cols-3"} gap-6 sm:gap-8`}>
+          {/* Link Columns: Single FLEET section + Wider SERVICES + COMPANY */}
+          <div
+            className={`lg:col-span-9 grid grid-cols-2 ${
+              isTwoColFleet ? "sm:grid-cols-12" : "sm:grid-cols-10"
+            } gap-6 sm:gap-8`}
+          >
             {/* FLEET Column */}
-            <div className={`flex flex-col gap-3 ${isTwoColFleet ? "col-span-2" : "col-span-2 sm:col-span-1"} border-b sm:border-b-0 sm:border-r border-slate-200/80 pb-6 sm:pb-0 sm:pr-6`}>
+            <div
+              className={`relative flex flex-col gap-3 ${
+                isTwoColFleet ? "col-span-2 sm:col-span-5" : "col-span-2 sm:col-span-3"
+              } pb-6 sm:pb-0 sm:pr-6`}
+            >
               <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#071E3B] font-inter">
                 FLEET
               </h4>
-              <ul className={isTwoColFleet ? "grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2" : "flex flex-col gap-2"}>
+              <ul className={isTwoColFleet ? "grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-2" : "flex flex-col gap-2"}>
                 {isLoadingVehicles && fleetLinks.length === 0 ? (
                   Array.from({ length: 4 }).map((_, sIdx) => (
                     <li key={sIdx} className="h-4 w-28 bg-slate-100 rounded animate-pulse my-1" />
@@ -119,10 +119,23 @@ export default function Footer() {
                   ))
                 )}
               </ul>
+              {/* Center-strong fading separator */}
+              <div
+                aria-hidden="true"
+                className="sm:hidden h-px w-full bg-gradient-to-r from-transparent via-[#071E3B]/25 to-transparent mt-4"
+              />
+              <div
+                aria-hidden="true"
+                className="hidden sm:block pointer-events-none absolute top-0 bottom-0 right-0 w-px bg-gradient-to-b from-transparent via-[#071E3B]/30 to-transparent"
+              />
             </div>
 
-            {/* SERVICES Column */}
-            <div className="flex flex-col gap-3 sm:border-r border-slate-200/80 sm:pr-6">
+            {/* SERVICES Column (wider span so labels fit on a single line) */}
+            <div
+              className={`relative flex flex-col gap-3 ${
+                isTwoColFleet ? "col-span-1 sm:col-span-4" : "col-span-1 sm:col-span-4"
+              } sm:pr-6`}
+            >
               <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#071E3B] font-inter">
                 SERVICES
               </h4>
@@ -131,17 +144,21 @@ export default function Footer() {
                   <li key={lIdx}>
                     <Link
                       href={link.href}
-                      className="text-xs sm:text-sm font-normal text-[#667085] hover:text-[#071E3B] font-manrope leading-5 transition-colors block py-0.5"
+                      className="text-xs sm:text-sm font-normal text-[#667085] hover:text-[#071E3B] font-manrope leading-5 transition-colors block py-0.5 lg:whitespace-nowrap"
                     >
                       {link.label}
                     </Link>
                   </li>
                 ))}
               </ul>
+              <div
+                aria-hidden="true"
+                className="hidden sm:block pointer-events-none absolute top-0 bottom-0 right-0 w-px bg-gradient-to-b from-transparent via-[#071E3B]/30 to-transparent"
+              />
             </div>
 
             {/* COMPANY Column */}
-            <div className="flex flex-col gap-3">
+            <div className="col-span-1 sm:col-span-3 flex flex-col gap-3">
               <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#071E3B] font-inter">
                 COMPANY
               </h4>
@@ -161,8 +178,14 @@ export default function Footer() {
           </div>
         </div>
 
+        {/* Center-strong fading bottom separator */}
+        <div
+          aria-hidden="true"
+          className="h-[1.5px] w-full bg-gradient-to-r from-transparent via-[#071E3B]/30 to-transparent"
+        />
+
         {/* Bottom Section: Copyright + Secondary Navigation */}
-        <div className="pt-4 border-t border-[#E9ECEF] flex flex-col sm:flex-row items-center justify-between text-xs sm:text-sm text-[#667085] font-normal font-manrope gap-4 text-center sm:text-left">
+        <div className="flex flex-col sm:flex-row items-center justify-between text-xs sm:text-sm text-[#667085] font-normal font-manrope gap-4 text-center sm:text-left">
           <p>© 2026 Singapore Maxi Cabs • All rights reserved.</p>
           <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
             <Link href="/about" className="hover:text-[#071E3B] transition-colors py-1">

@@ -136,6 +136,17 @@ interface ServiceDocumentData {
 	 * - **Documentation**: https://prismic.io/docs/fields/rich-text
 	 */
 	hero_description: prismic.RichTextField;
+
+	/**
+	 * Service Paragraphs field in *Service*
+	 *
+	 * - **Field Type**: Rich Text
+	 * - **Placeholder**: Optional extra paragraphs for service details
+	 * - **API ID Path**: service.paragraphs
+	 * - **Tab**: Main
+	 * - **Documentation**: https://prismic.io/docs/fields/rich-text
+	 */
+	paragraphs: prismic.RichTextField;
 	
 	/**
 	 * Featured Image field in *Service*

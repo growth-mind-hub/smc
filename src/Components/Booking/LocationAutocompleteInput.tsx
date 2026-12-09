@@ -53,6 +53,7 @@ export default function LocationAutocompleteInput({
   const inputRef = useRef<HTMLInputElement>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
   const lastFetchedQueryRef = useRef<string | null>(null);
+  const suggestionsCountRef = useRef<number>(0);
   const isSelectingRef = useRef<boolean>(false);
 
   // Click outside listener
@@ -80,7 +81,7 @@ export default function LocationAutocompleteInput({
       return;
     }
 
-    if (lastFetchedQueryRef.current === trimmed && suggestions.length > 0) {
+    if (lastFetchedQueryRef.current === trimmed && suggestionsCountRef.current > 0) {
       setIsOpen(true);
       return;
     }
@@ -97,20 +98,23 @@ export default function LocationAutocompleteInput({
         signal: controller.signal,
       });
       if (res && res.suggestions) {
+        suggestionsCountRef.current = res.suggestions.length;
         setSuggestions(res.suggestions);
         lastFetchedQueryRef.current = trimmed;
         setIsOpen(true);
       } else {
+        suggestionsCountRef.current = 0;
         setSuggestions([]);
       }
     } catch (err) {
       if ((err as Error).name !== "AbortError") {
+        suggestionsCountRef.current = 0;
         setSuggestions([]);
       }
     } finally {
       setIsLoading(false);
     }
-  }, [suggestions.length]);
+  }, []);
 
   // 250ms Debounced input watcher for snappy Google Places autocomplete
   useEffect(() => {

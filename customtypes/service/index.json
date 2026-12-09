@@ -45,6 +45,14 @@
         },
         "type": "StructuredText"
       },
+      "paragraphs": {
+        "config": {
+          "label": "Service Paragraphs",
+          "multi": "paragraph,preformatted,heading2,heading3,heading4,strong,em,hyperlink,list-item,o-list-item",
+          "placeholder": "Optional extra paragraphs for service details"
+        },
+        "type": "StructuredText"
+      },
       "featured_image": {
         "config": {
           "label": "Featured Image"
