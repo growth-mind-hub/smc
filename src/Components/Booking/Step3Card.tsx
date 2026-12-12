@@ -467,7 +467,7 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
       return;
     }
 
-    // 3. PayNow Option -> Call checkout API with paymentType: 'paynow'
+    // 3. PayNow Option -> Call checkout API with paymentType: 'paynow' (no WhatsApp redirect)
     if (selectedPaymentMethod === "paynow") {
       try {
         const checkoutRes = await submitLiveCheckout("paynow");
@@ -483,17 +483,22 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
           return;
         }
         setIsRedirecting(false);
-        forwardToWhatsAppWithPayNow(createdBookingId || undefined);
         if (createdBookingId) {
           closeModal?.();
           router.push(
             `/booking-success?booking_id=${encodeURIComponent(createdBookingId)}&payment_type=paynow&amount=${totalFare}`
           );
+          return;
         }
+        setValidationError(
+          "Unable to complete PayNow booking. Please retry or choose Card Checkout."
+        );
       } catch (e) {
-        console.warn("PayNow checkout error, forwarding to WhatsApp:", e);
+        console.warn("PayNow checkout error:", e);
         setIsRedirecting(false);
-        forwardToWhatsAppWithPayNow();
+        setValidationError(
+          (e as Error).message || "Unable to complete PayNow booking. Please try again."
+        );
       }
       return;
     }
@@ -1101,7 +1106,7 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
                 </div>
               </div>
               <p className="text-[11px] text-[#5F6B7A] font-manrope leading-snug">
-                Official PayNow QR code dispatched to your WhatsApp. Instant booking confirmation with zero processing fees.
+                Instant PayNow SGQR &amp; booking confirmation with zero processing fees.
               </p>
               <div className="text-[10px] text-emerald-700 font-bold font-manrope flex items-center gap-1">
                 <ShieldCheck className="w-3 h-3 text-emerald-600" />
@@ -1220,7 +1225,7 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
               ) : selectedPaymentMethod === "paynow" ? (
                 <>
                   <span>Proceed via PayNow (${totalFare}.00 SGD)</span>
-                  <WhatsAppIcon className="w-4 h-4 shrink-0" />
+                  <QrCode className="w-4 h-4 text-[#C6A45A] shrink-0" />
                 </>
               ) : (
                 <>
