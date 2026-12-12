@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { useBookingModal } from "@/context/BookingContext";
 import LocationAutocompleteInput from "./LocationAutocompleteInput";
+import HourDurationSlider from "./HourDurationSlider";
 import { ArrowRight, X } from "lucide-react";
 import { getRecommendedFleet } from "@/utils/recommendation";
 
@@ -13,14 +14,13 @@ interface CityTourCardProps {
 export default function CityTourCard({ isModal = true }: CityTourCardProps) {
   const { bookingData, updateBookingData, setStep, closeModal, vehicles } = useBookingModal();
 
-  const minHour = 3;
+  const minHour = 2;
   const maxHour = 8;
   const [tourDays, setTourDays] = useState<number>(() => bookingData.tourDays || 1);
   const [hoursPerDay, setHoursPerDay] = useState<number>(() =>
     Math.min(maxHour, Math.max(minHour, bookingData.hoursPerDay || 3))
   );
   const dayPills = [1, 2, 3, 5, 7];
-  const hoursPerDayOptions = [3, 4, 5, 6, 7, 8];
   const totalHours = tourDays * hoursPerDay;
 
   const syncTourAndRecommendation = (
@@ -92,12 +92,6 @@ export default function CityTourCard({ isModal = true }: CityTourCardProps) {
     });
     setStep(2);
   };
-
-  // Progress slider percentage for hours per day (3h to 8h)
-  const progressPercent = Math.min(
-    100,
-    Math.max(0, ((hoursPerDay - minHour) / (maxHour - minHour)) * 100)
-  );
 
   return (
     <div className="w-full max-w-[620px] mx-auto p-5 sm:p-9 bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-2xl flex flex-col justify-start items-start gap-4 sm:gap-5 relative max-h-[92vh] overflow-y-auto">
@@ -213,50 +207,15 @@ export default function CityTourCard({ isModal = true }: CityTourCardProps) {
               </div>
             </div>
 
-            {/* Interactive Draggable Slider */}
-            <div className="self-stretch py-3 flex items-center relative">
-              <div className="w-full h-1.5 bg-slate-200 rounded-full relative pointer-events-none">
-                <div
-                  className="h-full bg-[#C6A45A] rounded-full transition-all duration-100"
-                  style={{ width: `${progressPercent}%` }}
-                />
-                <div
-                  className="absolute top-1/2 -translate-y-1/2 w-5 h-5 bg-[#C6A45A] rounded-full shadow-[0px_1px_4px_0px_rgba(180,83,9,0.35)] ring-4 ring-white transition-all duration-100"
-                  style={{ left: `calc(${progressPercent}% - 10px)` }}
-                />
-              </div>
-              <input
-                type="range"
-                min={minHour}
-                max={maxHour}
-                step={1}
-                value={hoursPerDay}
-                onChange={(e) => handleHoursPerDayChange(Number(e.target.value))}
-                aria-label="City tour hours per day"
-                className="absolute inset-0 w-full h-full opacity-0 cursor-grab active:cursor-grabbing z-10 m-0"
-              />
-            </div>
-
-            {/* Hours Per Day Clickable Stops */}
-            <div className="self-stretch px-0.5 pt-1 flex justify-between items-center">
-              {hoursPerDayOptions.map((hour) => {
-                const isSelected = hoursPerDay === hour;
-                return (
-                  <button
-                    key={hour}
-                    type="button"
-                    onClick={() => handleHoursPerDayChange(hour)}
-                    className={`px-2 py-1 rounded-md text-xs sm:text-sm font-manrope transition-all cursor-pointer ${
-                      isSelected
-                        ? "text-[#C6A45A] font-bold bg-[#FEF3C7] shadow-xs"
-                        : "text-[#667085] hover:text-[#071E3B] font-medium"
-                    }`}
-                  >
-                    {hour}h
-                  </button>
-                );
-              })}
-            </div>
+            {/* Interactive Draggable Slider & Clickable 2h/4h/6h/8h Stops */}
+            <HourDurationSlider
+              value={hoursPerDay}
+              onChange={handleHoursPerDayChange}
+              min={minHour}
+              max={maxHour}
+              stops={[2, 4, 6, 8]}
+              ariaLabel="City tour hours per day"
+            />
           </div>
 
           <p className="text-[#98A2B3] text-xs font-normal font-manrope leading-5">

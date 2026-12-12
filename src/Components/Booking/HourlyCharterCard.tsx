@@ -4,6 +4,7 @@ import React from "react";
 import { useBookingModal } from "@/context/BookingContext";
 import { ArrowRight, X } from "lucide-react";
 import LocationAutocompleteInput from "./LocationAutocompleteInput";
+import HourDurationSlider from "./HourDurationSlider";
 import { getRecommendedFleet } from "@/utils/recommendation";
 
 interface HourlyCharterCardProps {
@@ -13,8 +14,7 @@ interface HourlyCharterCardProps {
 export default function HourlyCharterCard({ isModal = true }: HourlyCharterCardProps) {
   const { bookingData, updateBookingData, setStep, closeModal, vehicles } = useBookingModal();
 
-  const durationOptions = [3, 4, 5, 6, 7, 8];
-  const minHour = 3;
+  const minHour = 2;
   const maxHour = 8;
   const currentDuration = Math.min(maxHour, Math.max(minHour, bookingData.durationHours || 3));
 
@@ -116,12 +116,6 @@ export default function HourlyCharterCard({ isModal = true }: HourlyCharterCardP
       ? selectedVehicleObj.prices.hourly.threeHourAmount
       : hourlyRate * currentDuration;
 
-  // Percentage for progress slider
-  const progressPercent = Math.min(
-    100,
-    Math.max(0, ((currentDuration - minHour) / (maxHour - minHour)) * 100)
-  );
-
   return (
     <div className="w-full max-w-[620px] mx-auto p-5 sm:p-9 bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-2xl flex flex-col justify-start items-start gap-4 sm:gap-5 relative max-h-[92vh] overflow-y-auto">
       {/* Close button if in modal */}
@@ -178,50 +172,15 @@ export default function HourlyCharterCard({ isModal = true }: HourlyCharterCardP
             </div>
           </div>
 
-          {/* Interactive Draggable Slider */}
-          <div className="self-stretch py-3 flex items-center relative">
-            <div className="w-full h-1.5 bg-slate-200 rounded-full relative pointer-events-none">
-              <div
-                className="h-full bg-[#C6A45A] rounded-full transition-all duration-100"
-                style={{ width: `${progressPercent}%` }}
-              />
-              <div
-                className="absolute top-1/2 -translate-y-1/2 w-5 h-5 bg-[#C6A45A] rounded-full shadow-[0px_1px_4px_0px_rgba(180,83,9,0.35)] ring-4 ring-white transition-all duration-100"
-                style={{ left: `calc(${progressPercent}% - 10px)` }}
-              />
-            </div>
-            <input
-              type="range"
-              min={minHour}
-              max={maxHour}
-              step={1}
-              value={currentDuration}
-              onChange={(e) => handleDurationSelect(Number(e.target.value))}
-              aria-label="Hourly charter duration in hours"
-              className="absolute inset-0 w-full h-full opacity-0 cursor-grab active:cursor-grabbing z-10 m-0"
-            />
-          </div>
-
-          {/* Duration Clickable Stops */}
-          <div className="self-stretch px-0.5 pt-1 flex justify-between items-center">
-            {durationOptions.map((hour) => {
-              const isSelected = currentDuration === hour;
-              return (
-                <button
-                  key={hour}
-                  type="button"
-                  onClick={() => handleDurationSelect(hour)}
-                  className={`px-2 py-1 rounded-md text-sm font-manrope transition-all cursor-pointer ${
-                    isSelected
-                      ? "text-[#C6A45A] font-bold bg-[#FEF3C7] shadow-xs"
-                      : "text-[#667085] hover:text-[#071E3B] font-medium"
-                  }`}
-                >
-                  {hour}h
-                </button>
-              );
-            })}
-          </div>
+          {/* Interactive Draggable Slider & Clickable 2h/4h/6h/8h Stops */}
+          <HourDurationSlider
+            value={currentDuration}
+            onChange={handleDurationSelect}
+            min={minHour}
+            max={maxHour}
+            stops={[2, 4, 6, 8]}
+            ariaLabel="Hourly charter duration in hours"
+          />
 
           {/* Subtext Row */}
           <div className="self-stretch pt-2 border-t border-slate-200/60 flex justify-between items-center text-xs">
