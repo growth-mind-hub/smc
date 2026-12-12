@@ -19,7 +19,7 @@ export default function HeroSection() {
           fill
           priority
           sizes="100vw"
-          className="object-cover object-center opacity-75"
+          className="object-cover object-center opacity-75 animate-hero-zoom"
         />
         {/* Gradients from design.html */}
         <div className="absolute inset-0 bg-gradient-to-t from-[rgba(16,24,39,0.88)] via-[rgba(16,24,39,0.65)] to-[rgba(16,24,39,0.40)] pointer-events-none" />
@@ -30,7 +30,7 @@ export default function HeroSection() {
         {/* Left Column Content */}
         <div className="flex-1 flex flex-col items-start gap-6 sm:gap-8 max-w-2xl w-full">
           {/* Eyebrow and Headline */}
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-2 hero-reveal">
             <span className="text-xs sm:text-base font-bold tracking-[0.5px] text-[#C6A45A] uppercase font-manrope">
               {heroData.badge}
             </span>
@@ -42,12 +42,12 @@ export default function HeroSection() {
           </div>
 
           {/* Subtitle */}
-          <p className="text-sm sm:text-lg font-medium text-white/95 max-w-[500px] leading-relaxed font-manrope">
+          <p className="text-sm sm:text-lg font-medium text-white/95 max-w-[500px] leading-relaxed font-manrope hero-reveal-delay-1">
             {heroData.subtitle}
           </p>
 
           {/* 4 Feature Badges */}
-          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 max-w-full">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 max-w-full hero-reveal-delay-2">
             {heroData.tags.map((tag) => (
               <span
                 key={tag}
@@ -59,14 +59,14 @@ export default function HeroSection() {
           </div>
 
           {/* CTA Buttons */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 pt-1 w-full sm:w-auto shrink-0">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 pt-1 w-full sm:w-auto shrink-0 hero-reveal-delay-3">
             {/* Primary Gold CTA */}
             <Link
               href="/fleets"
-              className="w-full sm:w-auto h-[48px] sm:h-[52px] px-6 sm:px-8 rounded-xl bg-[#C6A45A] hover:bg-[#B58E45] text-white text-sm sm:text-base font-bold inline-flex items-center justify-center gap-2.5 transition-all shadow-md hover:shadow-lg active:scale-98 shrink-0 whitespace-nowrap"
+              className="btn-gold-sheen w-full sm:w-auto h-[48px] sm:h-[52px] px-6 sm:px-8 rounded-xl bg-[#C6A45A] hover:bg-[#B58E45] text-white text-sm sm:text-base font-bold inline-flex items-center justify-center gap-2.5 transition-all shadow-md hover:shadow-lg active:scale-98 shrink-0 whitespace-nowrap group"
             >
               <span className="whitespace-nowrap font-bold">Explore our Fleet</span>
-              <ArrowRight className="w-4 h-4 stroke-[2.5] shrink-0" />
+              <ArrowRight className="w-4 h-4 stroke-[2.5] shrink-0 transition-transform duration-300 group-hover:translate-x-0.5" />
             </Link>
 
             {/* Secondary WhatsApp CTA */}
@@ -84,7 +84,7 @@ export default function HeroSection() {
         </div>
 
         {/* Right Column Booking Form */}
-        <div className="w-full lg:w-auto flex justify-center">
+        <div className="w-full lg:w-auto flex justify-center hero-reveal-delay-4">
           <BookingCard />
         </div>
       </div>

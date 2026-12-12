@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { useServices } from "@/hooks/useServices";
 import { NormalizedService, normalizeServiceIcon } from "@/lib/prismic/services";
+import MotionReveal from "@/Components/Shared/MotionReveal";
 
 interface ServicesSectionProps {
   isPage?: boolean;
@@ -84,7 +85,7 @@ export default function ServicesSection({ isPage = false, services: initialServi
     <section id="services" className="w-full px-4 sm:px-8 lg:px-12 py-12 sm:py-20 flex flex-col justify-start items-center gap-10 sm:gap-14 bg-white selection:bg-[#C6A45A] selection:text-[#071E3B]">
       {/* Header (shown when on homepage or not isPage) */}
       {!isPage && (
-        <div className="self-stretch flex flex-col justify-start items-center gap-3 sm:gap-4">
+        <MotionReveal className="self-stretch flex flex-col justify-start items-center gap-3 sm:gap-4">
           <div className="w-full max-w-[760px] flex flex-col justify-start items-center gap-2 sm:gap-3">
             <span className="self-stretch text-center justify-center text-[#C6A45A] text-xs sm:text-sm font-bold font-manrope uppercase leading-4 tracking-wide">
               Our Services
@@ -98,16 +99,16 @@ export default function ServicesSection({ isPage = false, services: initialServi
               Airport pickups, hourly bookings, corporate transfers, and event transport — all with clear, fixed pricing and no hidden fees.
             </p>
           </div>
-        </div>
+        </MotionReveal>
       )}
 
       {/* 2-Column Grid matching servicepagedesign.html */}
       <div className="w-full max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 xl:gap-10 items-stretch">
         {displayedServices.map((service, idx) => (
+          <MotionReveal key={`${service.slug || service.id}-${idx}`} delay={(idx % 4) * 80} className="h-full">
           <Link
-            key={`${service.slug || service.id}-${idx}`}
             href={`/services/${service.slug}`}
-            className="p-6 sm:p-8 bg-white rounded-2xl border border-[#E9ECEF] flex flex-col justify-between gap-5 hover:border-[#C6A45A] hover:shadow-lg transition-all duration-300 group cursor-pointer"
+            className="h-full p-6 sm:p-8 bg-white rounded-2xl border border-[#E9ECEF] flex flex-col justify-between gap-5 hover:border-[#C6A45A] hover:shadow-lg hover:-translate-y-1 transition-all duration-300 group cursor-pointer"
           >
             {/* Top: Icon & Text */}
             <div className="flex items-start gap-4 sm:gap-5">
@@ -149,6 +150,7 @@ export default function ServicesSection({ isPage = false, services: initialServi
               </div>
             </div>
           </Link>
+          </MotionReveal>
         ))}
       </div>
 

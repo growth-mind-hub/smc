@@ -7,6 +7,7 @@ import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 import { useBookingModal } from "@/context/BookingContext";
 import { transformApiVehicleToCard } from "@/lib/fleetResolver";
+import MotionReveal from "@/Components/Shared/MotionReveal";
 
 export default function FleetSection() {
   const { vehicles: liveVehicles, isLoadingVehicles } = useBookingModal();
@@ -65,7 +66,7 @@ export default function FleetSection() {
     <section id="fleet" className="py-10 sm:py-16 px-4 sm:px-8 lg:px-12 bg-white">
       <div className="max-w-[1440px] mx-auto flex flex-col items-center gap-8 sm:gap-10">
         {/* Section Header */}
-        <div className="text-center flex flex-col items-center gap-2.5 sm:gap-4 max-w-3xl">
+        <MotionReveal className="text-center flex flex-col items-center gap-2.5 sm:gap-4 max-w-3xl">
           <div className="flex flex-col items-center gap-1.5 sm:gap-2">
             <span className="text-xs font-bold text-[#C6A45A] uppercase tracking-wide font-manrope">
               OUR FLEET
@@ -77,7 +78,7 @@ export default function FleetSection() {
           <p className="text-sm sm:text-lg text-[#667085] font-normal leading-relaxed font-manrope">
             Spacious, clean, and well-maintained executive sedans, maxi cabs, and minibuses driven by experienced, licensed chauffeurs.
           </p>
-        </div>
+        </MotionReveal>
 
         {/* Fleet Grid */}
         <div className="w-full flex flex-col gap-6 sm:gap-8">
@@ -98,13 +99,16 @@ export default function FleetSection() {
                 </p>
               </div>
             ) : (
-              displayedVehicles.map((vehicle: Vehicle) => (
-                <FleetCard key={vehicle.id} vehicle={vehicle} />
+              displayedVehicles.map((vehicle: Vehicle, idx: number) => (
+                <MotionReveal key={vehicle.id} delay={idx * 90} className="h-full">
+                  <FleetCard vehicle={vehicle} />
+                </MotionReveal>
               ))
             )}
           </div>
 
           {/* Bottom Banner */}
+          <MotionReveal delay={120}>
           <div className="w-full bg-[#FBF7EC] border border-[#C6A45A] rounded-2xl p-5 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-5 sm:gap-6 shadow-xs">
             <div className="flex flex-col gap-1.5 text-center md:text-left">
               <h4 className="text-lg sm:text-xl font-bold text-[#071E3B] font-manrope">
@@ -128,12 +132,13 @@ export default function FleetSection() {
 
             <Link
               href="/fleets"
-              className="w-full md:w-auto px-6 sm:px-8 py-3.5 rounded-xl bg-[#071E3B] hover:bg-[#0B2A4A] text-white text-sm font-bold font-manrope flex items-center justify-center gap-3 transition-all shrink-0 cursor-pointer active:scale-98 shadow-sm"
+              className="w-full md:w-auto px-6 sm:px-8 py-3.5 rounded-xl bg-[#071E3B] hover:bg-[#0B2A4A] text-white text-sm font-bold font-manrope flex items-center justify-center gap-3 transition-all shrink-0 cursor-pointer active:scale-98 shadow-sm group"
             >
               <span>View All Vehicles</span>
-              <ArrowRight className="w-4 h-4 stroke-[2.5]" />
+              <ArrowRight className="w-4 h-4 stroke-[2.5] transition-transform duration-300 group-hover:translate-x-0.5" />
             </Link>
           </div>
+          </MotionReveal>
         </div>
       </div>
     </section>

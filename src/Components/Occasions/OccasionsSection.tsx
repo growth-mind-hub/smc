@@ -1,6 +1,7 @@
 import React from "react";
 import Image from "next/image";
 import occasionsData from "@/data/occasions.json";
+import MotionReveal from "@/Components/Shared/MotionReveal";
 
 export default function OccasionsSection() {
   return (
@@ -22,7 +23,7 @@ export default function OccasionsSection() {
 
       <div className="relative z-10 max-w-[1440px] mx-auto w-full flex flex-col gap-6 sm:gap-8">
         {/* Header */}
-        <div className="max-w-[660px] flex flex-col gap-3 sm:gap-5">
+        <MotionReveal className="max-w-[660px] flex flex-col gap-3 sm:gap-5">
           <span className="text-xs font-bold text-[#C6A45A] uppercase tracking-wider font-manrope">
             {occasionsData.badge}
           </span>
@@ -36,26 +37,25 @@ export default function OccasionsSection() {
               {occasionsData.subtitle}
             </p>
           </div>
-        </div>
+        </MotionReveal>
 
         {/* Outer Frosted Glass Box */}
-        <div className="w-full p-4 sm:p-7 bg-white/20 rounded-2xl border border-white/30 backdrop-blur-xl flex flex-col gap-4 sm:gap-5 shadow-2xl">
+        <MotionReveal delay={120} className="w-full p-4 sm:p-7 bg-white/20 rounded-2xl border border-white/30 backdrop-blur-xl flex flex-col gap-4 sm:gap-5 shadow-2xl">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-5">
-            {occasionsData.cards.map((card) => (
-              <div
-                key={card.id}
-                className="p-4 sm:p-6 bg-white rounded-xl border border-[#E9ECEF]/60 flex flex-col justify-start gap-2 shadow-xs hover:shadow-md transition-shadow min-h-[110px] sm:min-h-[124px]"
-              >
-                <h3 className="text-base sm:text-lg font-bold text-[#071E3B] uppercase font-manrope leading-snug line-clamp-1">
-                  {card.title}
-                </h3>
-                <p className="text-xs sm:text-sm font-normal text-[#5F6B7A] leading-relaxed font-manrope line-clamp-2 min-h-[44px] sm:min-h-[48px]">
-                  {card.description}
-                </p>
-              </div>
+            {occasionsData.cards.map((card, idx) => (
+              <MotionReveal key={card.id} delay={idx * 70} y={12}>
+                <div className="p-4 sm:p-6 bg-white rounded-xl border border-[#E9ECEF]/60 flex flex-col justify-start gap-2 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 min-h-[110px] sm:min-h-[124px]">
+                  <h3 className="text-base sm:text-lg font-bold text-[#071E3B] uppercase font-manrope leading-snug line-clamp-1">
+                    {card.title}
+                  </h3>
+                  <p className="text-xs sm:text-sm font-normal text-[#5F6B7A] leading-relaxed font-manrope line-clamp-2 min-h-[44px] sm:min-h-[48px]">
+                    {card.description}
+                  </p>
+                </div>
+              </MotionReveal>
             ))}
           </div>
-        </div>
+        </MotionReveal>
       </div>
     </section>
   );

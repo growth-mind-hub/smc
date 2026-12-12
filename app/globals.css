@@ -175,5 +175,102 @@ input[type="time"]::-webkit-clear-button {
   animation-play-state: paused;
 }
 
+/* Luxury Chauffeur Motion System */
+@keyframes heroFadeUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes heroSlowZoom {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.04);
+  }
+}
+
+.animate-hero-zoom {
+  animation: heroSlowZoom 20s ease-out forwards;
+}
+
+.hero-reveal {
+  animation: heroFadeUp 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-reveal-delay-1 {
+  animation: heroFadeUp 700ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
+}
+
+.hero-reveal-delay-2 {
+  animation: heroFadeUp 700ms cubic-bezier(0.22, 1, 0.36, 1) 160ms both;
+}
+
+.hero-reveal-delay-3 {
+  animation: heroFadeUp 700ms cubic-bezier(0.22, 1, 0.36, 1) 240ms both;
+}
+
+.hero-reveal-delay-4 {
+  animation: heroFadeUp 750ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
+}
+
+.fleet-card-hover {
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fleet-card-hover:hover {
+  transform: translateY(-4px);
+}
+
+.btn-gold-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-gold-sheen::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.24) 50%,
+    transparent 100%
+  );
+  transition: left 650ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.btn-gold-sheen:hover::after {
+  left: 140%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .animate-hero-zoom,
+  .hero-reveal,
+  .hero-reveal-delay-1,
+  .hero-reveal-delay-2,
+  .hero-reveal-delay-3,
+  .hero-reveal-delay-4 {
+    animation: none !important;
+  }
+
+  .fleet-card-hover,
+  .btn-gold-sheen::after {
+    transition: none !important;
+  }
+}
+
 
 

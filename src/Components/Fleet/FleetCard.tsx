@@ -60,7 +60,7 @@ export default function FleetCard({ vehicle }: { vehicle: Vehicle }) {
   const row3Value = vehicle.specsRow3Value || vehicle.charter3h || (vehicle.id === "wheelchair-cab" ? "Full Safety Harness" : "$180 SGD");
 
   return (
-    <div className="w-full bg-[#071E3B] rounded-2xl sm:rounded-[20px] shadow-[0px_12px_32px_0px_rgba(0,0,0,0.15)] overflow-hidden flex flex-col justify-between border border-[#0B2A4A] group hover:shadow-2xl transition-all duration-300">
+    <div className="w-full h-full bg-[#071E3B] rounded-2xl sm:rounded-[20px] shadow-[0px_12px_32px_0px_rgba(0,0,0,0.15)] overflow-hidden flex flex-col justify-between border border-[#0B2A4A] group hover:shadow-2xl fleet-card-hover">
       {/* Top Section: Image & Body */}
       <div className="flex flex-col">
         {/* Vehicle Image Banner */}
