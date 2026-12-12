@@ -245,17 +245,26 @@ export default function CustomDateTimePicker({
 
   const handleApplySlot = (slot: (typeof quickTimeSlots)[0]) => {
     if (slot.isAsap) {
-      const now = new Date();
-      const future = new Date(now.getTime() + 45 * 60 * 1000);
-      const remainder = future.getMinutes() % 5;
-      const roundedMinutes = remainder === 0 ? future.getMinutes() : future.getMinutes() + (5 - remainder);
-      if (roundedMinutes >= 60) {
-        future.setHours(future.getHours() + 1);
-        future.setMinutes(0);
-      } else {
-        future.setMinutes(roundedMinutes);
+      const future = new Date(Date.now() + 45 * 60 * 1000);
+      const sgtParts = new Intl.DateTimeFormat("en-US", {
+        timeZone: "Asia/Singapore",
+        hour: "numeric",
+        minute: "numeric",
+        hourCycle: "h23",
+      }).formatToParts(future);
+      let sgtH = parseInt(sgtParts.find((p) => p.type === "hour")?.value || "10", 10) % 24;
+      const sgtM = parseInt(sgtParts.find((p) => p.type === "minute")?.value || "0", 10);
+      const remainder = sgtM % 5;
+      let roundedM = remainder === 0 ? sgtM : sgtM + (5 - remainder);
+      if (roundedM >= 60) {
+        sgtH = (sgtH + 1) % 24;
+        roundedM = 0;
       }
-      const newTime = `${String(future.getHours()).padStart(2, "0")}:${String(future.getMinutes()).padStart(2, "0")}`;
+      const sgtDateISO = getSingaporeTodayISO(future);
+      if (dateValue === getSingaporeTodayISO() && sgtDateISO !== dateValue) {
+        onDateChange(sgtDateISO);
+      }
+      const newTime = `${String(sgtH).padStart(2, "0")}:${String(roundedM).padStart(2, "0")}`;
       onTimeChange(newTime);
     } else if (slot.time) {
       onTimeChange(slot.time);
@@ -644,6 +653,12 @@ export default function CustomDateTimePicker({
               <strong>Late-Night Transfer Window (11:30 PM – 6:30 AM Singapore Time SGT):</strong> A +$10 SGD dispatch surcharge is automatically applied to confirm dedicated night drivers.
             </span>
           </div>
+        )}
+
+        {!timeError && dateValue && timeValue && isPickupInPastSGT(dateValue, timeValue) && (
+          <span className="text-rose-600 text-[11px] font-medium font-manrope">
+            Selected time has already passed in Singapore Time (SGT). Please choose a future time.
+          </span>
         )}
 
         {timeError && (

@@ -26,17 +26,18 @@ export default function Footer() {
     { label: "Airport Transfers", href: "/services/airport-transfers" },
     { label: "VIP Limousine & Chauffeur", href: "/services/vip-delegate-limousine" },
     { label: "City Tours & Sightseeing", href: "/services/city-tours-sightseeing" },
-    { label: "Corporate Transport", href: "/services/corporate-business" },
-    { label: "Weddings & Special Occasions", href: "/services/weddings-special-occasions" },
+    { label: "Corporate Transport", href: "/services/corporate-business-transport" },
+    { label: "Weddings & Special Occasions", href: "/services/wedding-transport" },
     { label: "Shipping Crew & Port Services", href: "/services/shipping-crew-agent-services" },
   ];
 
   const companyLinks = [
-    { label: "About Us", href: "/about" },
-    { label: "Contact", href: "/contact" },
-    { label: "Pricing Matrix", href: "/pricing" },
-    { label: "Corporate Accounts", href: "/corporate" },
+    { label: "About Us", href: "/about-us" },
+    { label: "Contact", href: "/contact-us" },
+    { label: "Pricing Matrix", href: "/fleet-pricing" },
+    { label: "Corporate Accounts", href: "/corporate-and-vip-transport" },
     { label: "All Fleets", href: "/fleets" },
+    { label: "Privacy Policy", href: "/privacy-policy" },
   ];
 
   const brandInfo = {
@@ -84,17 +85,17 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Link Columns: Single FLEET section + Wider SERVICES + COMPANY */}
+          {/* Link Columns: Single FLEET section + SERVICES + COMPANY */}
           <div
             className={`lg:col-span-9 grid grid-cols-2 ${
-              isTwoColFleet ? "sm:grid-cols-12" : "sm:grid-cols-10"
-            } gap-6 sm:gap-8`}
+              isTwoColFleet ? "sm:grid-cols-12" : "sm:grid-cols-9"
+            } gap-6`}
           >
             {/* FLEET Column */}
             <div
               className={`relative flex flex-col gap-3 ${
-                isTwoColFleet ? "col-span-2 sm:col-span-5" : "col-span-2 sm:col-span-3"
-              } pb-6 sm:pb-0 sm:pr-6`}
+                isTwoColFleet ? "col-span-2 sm:col-span-6" : "col-span-2 sm:col-span-3"
+              } pb-6 sm:pb-0 sm:pr-4`}
             >
               <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#071E3B] font-inter">
                 FLEET
@@ -130,12 +131,8 @@ export default function Footer() {
               />
             </div>
 
-            {/* SERVICES Column (wider span so labels fit on a single line) */}
-            <div
-              className={`relative flex flex-col gap-3 ${
-                isTwoColFleet ? "col-span-1 sm:col-span-4" : "col-span-1 sm:col-span-4"
-              } sm:pr-6`}
-            >
+            {/* SERVICES Column */}
+            <div className="relative flex flex-col gap-3 col-span-1 sm:col-span-3 sm:pr-4">
               <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#071E3B] font-inter">
                 SERVICES
               </h4>
@@ -144,7 +141,7 @@ export default function Footer() {
                   <li key={lIdx}>
                     <Link
                       href={link.href}
-                      className="text-xs sm:text-sm font-normal text-[#667085] hover:text-[#071E3B] font-manrope leading-5 transition-colors block py-0.5 lg:whitespace-nowrap"
+                      className="text-xs sm:text-sm font-normal text-[#667085] hover:text-[#071E3B] font-manrope leading-5 transition-colors block py-0.5"
                     >
                       {link.label}
                     </Link>
@@ -188,17 +185,20 @@ export default function Footer() {
         <div className="flex flex-col sm:flex-row items-center justify-between text-xs sm:text-sm text-[#667085] font-normal font-manrope gap-4 text-center sm:text-left">
           <p>© 2026 Singapore Maxi Cabs • All rights reserved.</p>
           <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
-            <Link href="/about" className="hover:text-[#071E3B] transition-colors py-1">
+            <Link href="/about-us" className="hover:text-[#071E3B] transition-colors py-1">
               About
             </Link>
-            <Link href="/contact" className="hover:text-[#071E3B] transition-colors py-1">
+            <Link href="/contact-us" className="hover:text-[#071E3B] transition-colors py-1">
               Contact
             </Link>
             <Link href="/services" className="hover:text-[#071E3B] transition-colors py-1">
               Services
             </Link>
-            <Link href="/pricing" className="hover:text-[#071E3B] transition-colors py-1">
+            <Link href="/fleet-pricing" className="hover:text-[#071E3B] transition-colors py-1">
               Pricing
+            </Link>
+            <Link href="/privacy-policy" className="hover:text-[#071E3B] transition-colors py-1">
+              Privacy Policy
             </Link>
             <Link href="/fleets" className="hover:text-[#071E3B] transition-colors py-1">
               Fleet

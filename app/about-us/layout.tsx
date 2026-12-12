@@ -1,17 +1,19 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "About Us | Our Story, Fleet & Chauffeur Standards",
+  title: "About Singapore Maxi Cabs | Our Transport Services",
   description:
-    "Discover Singapore Maxicabs: over a decade of reliable, fixed-fare airport transfers, corporate limousine service, and wheelchair-accessible maxi cabs in Singapore.",
+    "Learn about Singapore Maxi Cabs and our range of transport solutions, including maxi cabs, limousines, minibuses and coaches for individuals and businesses.",
+  keywords:
+    "about singapore maxi cabs, maxi cab company Singapore, about group transport provider in Singapore, chauffeur service singapore, limousine services singapore",
   alternates: {
-    canonical: "https://www.singaporemaxicabs.com.sg/about",
+    canonical: "https://www.singaporemaxicabs.com.sg/about-us",
   },
   openGraph: {
-    title: "About Singapore Maxicabs | Luxury Chauffeur & Maxi Cab Service",
+    title: "About Singapore Maxi Cabs | Our Transport Services",
     description:
-      "Serving travellers, families, and corporate teams across Singapore 24/7 with transparent fixed flat fares and English-fluent chauffeurs.",
-    url: "https://www.singaporemaxicabs.com.sg/about",
+      "Learn about Singapore Maxi Cabs and our range of transport solutions, including maxi cabs, limousines, minibuses and coaches for individuals and businesses.",
+    url: "https://www.singaporemaxicabs.com.sg/about-us",
     siteName: "Singapore Maxicabs",
     images: [
       {

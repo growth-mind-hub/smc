@@ -231,7 +231,7 @@ export default function AboutPage() {
             </button>
 
             <Link
-              href="/contact"
+              href="/contact-us"
               className="w-full sm:w-60 sm:min-w-[240px] px-6 sm:px-8 py-3.5 rounded-xl border border-[#071E3B] hover:bg-[#071E3B]/5 active:scale-[0.98] text-[#071E3B] text-sm sm:text-base font-semibold flex items-center justify-center gap-3 transition-all min-h-[48px]"
             >
               <span>{aboutData.cta.contactBtn}</span>

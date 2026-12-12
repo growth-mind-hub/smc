@@ -549,6 +549,7 @@ export function BookingModalProvider({ children }: { children: ReactNode }) {
       pickup: { address: apiPickupAddress },
       drop: { address: apiDropAddress },
       add_ons: buildAddOnSelections(),
+      ...(bookingData.pickupDate ? { booking_date: bookingData.pickupDate } : {}),
       payment_method: "STRIPE",
       paymentType,
       ...(isCityTour
@@ -578,6 +579,7 @@ export function BookingModalProvider({ children }: { children: ReactNode }) {
             sessionStorage.setItem("last_booking_id", response.booking_id || "");
             sessionStorage.setItem("last_booking_amount", String(response.amount || ""));
             sessionStorage.setItem("last_booking_currency", response.currency || "SGD");
+            sessionStorage.setItem("last_payment_method", paymentType || "stripe");
             sessionStorage.setItem("last_booking_date", bookingData.pickupDate || "");
             sessionStorage.setItem("last_booking_time", bookingData.pickupTime || "");
             sessionStorage.setItem("last_booking_fleet", bookingData.selectedFleet || "");

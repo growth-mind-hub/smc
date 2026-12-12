@@ -497,7 +497,7 @@ export default function Step2Card({ isModal = true }: Step2CardProps) {
         {/* Sub Links */}
         <div className="self-stretch flex flex-wrap justify-between items-center gap-2 pt-1">
           <Link
-            href="/pricing"
+            href="/fleet-pricing"
             onClick={closeModal}
             className="flex justify-start items-center gap-1 group transition-colors"
           >

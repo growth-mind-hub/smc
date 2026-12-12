@@ -248,6 +248,7 @@ export interface CheckoutRequest {
   pickup: AddressPayload;
   drop: AddressPayload;
   add_ons: AddOnSelectionPayload[];
+  booking_date?: string;
   hours?: number;
   city_tour?: CityTourPayloadDetails;
   payment_method: "STRIPE";

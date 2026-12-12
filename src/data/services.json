@@ -6,6 +6,9 @@
     {
       "id": "airport-transfers",
       "slug": "airport-transfers",
+      "metaTitle": "Changi Airport Transfer Singapore | Maxi Cab & Limousine",
+      "metaDescription": "Book Changi Airport transfers with maxi cabs, sedans or minibuses. Enjoy Flight tracking, meet-and-greet and comfortable vehicles for families and groups.",
+      "metaKeywords": "changi airport transfer, airport transfer singapore, airport maxi cab, airport limousine singapore, airport pickup singapore, airport shuttle group",
       "title": "Airport Transfers",
       "subtitle": "All Changi Terminals, Jewel & Seletar Airport",
       "shortDescription": "Meet & Greet at all Changi terminals, Seletar, and Jewel. Flight tracking included — your driver waits even if your flight is delayed.",
@@ -74,8 +77,11 @@
       ]
     },
     {
-      "id": "corporate-business",
-      "slug": "corporate-business",
+      "id": "corporate-business-transport",
+      "slug": "corporate-business-transport",
+      "metaTitle": "Corporate Business Transport Singapore | Staff & Business Transfers",
+      "metaDescription": "Punctual, professional corporate transport for staff, clients and executives in Singapore. Flexible monthly accounts and a wide fleet of vehicles.",
+      "metaKeywords": "corporate transport singapore, business car rental with driver, staff transport singapore, corporate account transport, executive car service, company shuttle",
       "title": "Corporate & Business Transport",
       "subtitle": "Seamless Executive Travel & Dedicated Account Management",
       "shortDescription": "Executive cars with monthly billing, dedicated dispatchers, and priority booking for corporate accounts.",
@@ -144,8 +150,11 @@
       ]
     },
     {
-      "id": "weddings-special-occasions",
-      "slug": "weddings-special-occasions",
+      "id": "wedding-transport",
+      "slug": "wedding-transport",
+      "metaTitle": "Wedding Car Rental Singapore | Bridal Car & Guest Transport",
+      "metaDescription": "Arrive in style with our wedding cars and guest transport in Singapore. Elegant Mercedes vehicles, minibuses and chauffeurs for your special day.",
+      "metaKeywords": "wedding car singapore, wedding transport, wedding limousine singapore, bridal car rental, wedding guest shuttle, special occasion car hire",
       "title": "Weddings & Special Occasions",
       "subtitle": "Bridal Fleet & Guest Logistics with Elegance",
       "shortDescription": "Mercedes S-Class with optional bridal decorations for your wedding day, galas, prom nights, and other milestone events.",
@@ -216,6 +225,9 @@
     {
       "id": "groups-event-shuttles",
       "slug": "groups-event-shuttles",
+      "metaTitle": "Group & Event Shuttle Singapore | Minibus & Coach Hire",
+      "metaDescription": "Arrange convenient group and event transport in Singapore with 13 to 40 seater minibuses and coaches. Ideal for concerts, parties, company outings and group tours.",
+      "metaKeywords": "group transport singapore, event shuttle singapore, minibus rental singapore, coach rental singapore, group bus hire, concert shuttle singapore, company outing transport",
       "title": "Group & Event Shuttles",
       "subtitle": "Conferences, Concerts & Island-Wide Events",
       "shortDescription": "Conference transport, corporate away-days, sports events, and large group transfers with coordinated scheduling.",
@@ -286,6 +298,9 @@
     {
       "id": "hourly-booking-standby",
       "slug": "hourly-booking-standby",
+      "metaTitle": "Hourly Car Rental with Driver Singapore | Standby Service",
+      "metaDescription": "Hire a maxi cab or car with driver by the hour in Singapore. Flexible standby service for meetings, shopping, events and multi-stop itineraries.",
+      "metaKeywords": "hourly car rental singapore, car with driver by the hour, standby chauffeur, hourly maxi cab, hourly charter singapore, multi-stop transport",
       "title": "Hourly Booking & Standby",
       "subtitle": "Flexible As-Directed Chauffeur Service",
       "shortDescription": "Book a dedicated driver for 3 to 12 hours for meetings, city tours, shopping, or business standby.",
@@ -356,6 +371,9 @@
     {
       "id": "wheelchair-transport",
       "slug": "wheelchair-transport",
+      "metaTitle": "Wheelchair Transport Singapore | Accessible Maxi Cab",
+      "metaDescription": "Safe, comfortable wheelchair-accessible transport in Singapore. Ramp-equipped vehicles and trained drivers for hospital visits, airport and daily trips.",
+      "metaKeywords": "wheelchair transport singapore, wheelchair taxi, wheelchair accessible vehicle, wheelchair transport, medical transport singapore, hospital transfer wheelchair",
       "title": "Wheelchair Accessible Transport",
       "subtitle": "Safe, Dignified Hospital & Home Mobility",
       "shortDescription": "Purpose-built accessible vehicles with low-incline ramps and safety harnesses for comfortable and safe mobility transfers.",
@@ -421,6 +439,9 @@
     {
       "id": "vip-delegate-limousine",
       "slug": "vip-delegate-limousine",
+      "metaTitle": "VIP Delegate Limousine Singapore | Executive Chauffeur Service",
+      "metaDescription": "Premium VIP and delegate limousine service in Singapore. Mercedes S-Class and V-Class with discreet, professional chauffeurs for dignitaries and executives.",
+      "metaKeywords": "VIP limousine singapore, delegate transport, dignitary car service, executive limousine, VIP chauffeur singapore",
       "title": "VIP & Delegate Limousine Services",
       "subtitle": "Diplomatic Protocol, Red-Carpet & Executive Chauffeur Excellence",
       "shortDescription": "First-class Mercedes-Benz S-Class, E-Class, and VIP Lounge MPVs for foreign dignitaries, state delegates, and high-net-worth VIPs.",
@@ -491,6 +512,9 @@
     {
       "id": "shipping-crew-agent-services",
       "slug": "shipping-crew-agent-services",
+      "metaTitle": "Ship Crew Transfer Singapore | Maritime Agent Transport",
+      "metaDescription": "Reliable ship crew transfers and maritime transport in Singapore for shipping agents. Arrange crew changes and group transfers between ports, jetties, airports and hotels.",
+      "metaKeywords": "ship crew transfer singapore, crew change transport, maritime agent transport, port transfer singapore, seafarer transport, shipping agent car service",
       "title": "Shipping Crew & Maritime Agent Services",
       "subtitle": "Port Terminal, Shipyard & Crew Change Transportation",
       "shortDescription": "Round-the-clock transfers to Jurong Port, PSA Terminals, Marina South Pier, and shipyards for crew sign-on/sign-off and maritime agents.",
@@ -561,6 +585,9 @@
     {
       "id": "f1-restricted-access-transport",
       "slug": "f1-restricted-access-transport",
+      "metaTitle": "F1 Transport Singapore | Formula 1 Team Transfers",
+      "metaDescription": "Reliable transport for Formula 1 teams, drivers and personnel during the Singapore Grand Prix. Dedicated transfers for authorised restricted-access locations and circuit areas.",
+      "metaKeywords": "F1 transport singapore, formula 1 team transport, singapore grand prix transport, F1 chauffeur",
       "title": "Formula 1 Team & Restricted Access Transport",
       "subtitle": "Marina Bay Street Circuit, Paddock Shuttles & Accredited Security Zones",
       "shortDescription": "Accredited chauffeur service with circuit access passes for F1 racing teams, paddock club guests, sponsors, and restricted airbase/military zones.",
@@ -629,8 +656,11 @@
       ]
     },
     {
-      "id": "mice-events-charter",
-      "slug": "mice-events-charter",
+      "id": "mice-events-transport",
+      "slug": "mice-events-transport",
+      "metaTitle": "MICE Transport Singapore | Conferences & Events Transfers",
+      "metaDescription": "Move delegates smoothly with MICE transport in Singapore. Conference shuttles, exhibition transfers and incentive trips, with a dedicated event coordinator.",
+      "metaKeywords": "MICE transport singapore, conference shuttle, exhibition transport, incentive trip transport, event charter singapore",
       "title": "MICE Events & Hourly Charter Services",
       "subtitle": "Marina Bay Sands Expo, Suntec & Singapore EXPO Transportation",
       "shortDescription": "Synchronized hourly fleet charters for conferences, trade summits, gala dinners, and convention delegates with on-site dispatchers.",
@@ -701,6 +731,9 @@
     {
       "id": "pilot-aircrew-transfers",
       "slug": "pilot-aircrew-transfers",
+      "metaTitle": "Pilot & Aircrew Transfer Singapore | Singapore Maxi Cabs",
+      "metaDescription": "Punctual daily transfers for pilots and airline crew between Changi Airport, hotels and offices. Flexible contract and ad-hoc crew transfer services in Singapore.",
+      "metaKeywords": "aircrew transfer singapore, pilot transport, airline crew transport, crew hotel transfer, changi crew shuttle, daily crew transfer",
       "title": "Pilot & Aircrew Daily Transfers",
       "subtitle": "Zero-Delay Scheduled Chauffeur Logistics for Airline Flight Crews",
       "shortDescription": "Punctual, guaranteed daily pick-up and drop-off for commercial airline pilots, flight attendants, and cargo flight crews at Changi and Seletar.",
@@ -743,7 +776,7 @@
           "rate": "Corporate Rates"
         },
         {
-          "vehicle": "Midnight / Early Dawn Transfers (22:00–06:00)",
+          "vehicle": "Late-Night / Early Dawn Transfers (23:30–06:30 SGT)",
           "rate": "Fixed Rate + $10"
         }
       ],
@@ -771,6 +804,9 @@
     {
       "id": "city-tours-sightseeing",
       "slug": "city-tours-sightseeing",
+      "metaTitle": "Singapore City Tour with Driver | Private Sightseeing",
+      "metaDescription": "Explore Singapore at your own pace with a private vehicle and driver. Flexible hourly sightseeing for families, groups and corporate guests.",
+      "metaKeywords": "singapore city tour, private city tour singapore, sightseeing car with driver, hourly sightseeing, private tour van, singapore tour transport",
       "title": "City Tours & Hourly Sightseeing",
       "subtitle": "Custom Island Itineraries, Cultural Landmarks & Iconic Attractions",
       "shortDescription": "Private, customizable sightseeing tours of Marina Bay, Sentosa, Merlion Park, Chinatown, and hidden gems with an experienced local chauffeur.",

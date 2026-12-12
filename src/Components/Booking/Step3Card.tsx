@@ -484,6 +484,12 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
         }
         setIsRedirecting(false);
         forwardToWhatsAppWithPayNow(createdBookingId || undefined);
+        if (createdBookingId) {
+          closeModal?.();
+          router.push(
+            `/booking-success?booking_id=${encodeURIComponent(createdBookingId)}&payment_type=paynow&amount=${totalFare}`
+          );
+        }
       } catch (e) {
         console.warn("PayNow checkout error, forwarding to WhatsApp:", e);
         setIsRedirecting(false);
@@ -1229,7 +1235,7 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
         {/* Sub Links */}
         <div className="self-stretch flex flex-wrap justify-between items-center gap-2 pt-1">
           <Link
-            href="/pricing"
+            href="/fleet-pricing"
             onClick={closeModal}
             className="flex justify-start items-center gap-1 group transition-colors"
           >

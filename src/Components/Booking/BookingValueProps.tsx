@@ -118,7 +118,7 @@ export default function BookingValueProps({
         </div>
 
         <Link
-          href="/pricing"
+          href="/fleet-pricing"
           className="mt-2 text-xs font-bold text-[#C6A45A] hover:text-amber-300 transition-colors inline-flex items-center gap-1 self-start font-manrope group"
         >
           <span>See full pricing</span>

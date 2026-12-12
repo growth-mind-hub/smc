@@ -40,6 +40,7 @@ export async function generateMetadata({ params }: ServicePageProps): Promise<Me
   return {
     title: pageTitle,
     description: pageDescription,
+    ...(service.metaKeywords ? { keywords: service.metaKeywords } : {}),
     alternates: {
       canonical: pageUrl,
     },

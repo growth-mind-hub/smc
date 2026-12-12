@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Navbar from "@/Components/Header/Navbar";
 import HeroSection from "@/Components/Hero/HeroSection";
 import HowItWorks from "@/Components/HowItWorks/HowItWorks";
@@ -8,6 +9,26 @@ import ServicesSection from "@/Components/Services/ServicesSection";
 import CTASection from "@/Components/CTA/CTASection";
 import Footer from "@/Components/Footer/Footer";
 import { getPrismicServices } from "@/lib/prismic/services";
+
+export const metadata: Metadata = {
+  title: "Maxi Cab Singapore | 7–40 Seater Maxi Cab & Coach Rental",
+  description:
+    "Book maxi cabs, minibuses, limousines and coaches in Singapore. Reliable airport transfers, corporate transport, weddings and group travel. Get a quote today.",
+  keywords:
+    "maxi cab singapore, limousine services Singapore, maxi cab booking, minibus rental singapore, coach rental singapore, airport transfer singapore, 7 seater maxi cab, group transport singapore",
+  alternates: {
+    canonical: "https://www.singaporemaxicabs.com.sg/",
+  },
+  openGraph: {
+    title: "Maxi Cab Singapore | 7–40 Seater Maxi Cab & Coach Rental",
+    description:
+      "Book maxi cabs, minibuses, limousines and coaches in Singapore. Reliable airport transfers, corporate transport, weddings and group travel. Get a quote today.",
+    url: "https://www.singaporemaxicabs.com.sg/",
+    siteName: "Singapore Maxicabs",
+    locale: "en_SG",
+    type: "website",
+  },
+};
 
 export const revalidate = 60; // Auto-revalidate every 60 seconds (ISR)
 

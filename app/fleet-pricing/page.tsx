@@ -4,17 +4,19 @@ import PricingSection from "@/Components/Pricing/PricingSection";
 import Footer from "@/Components/Footer/Footer";
 
 export const metadata: Metadata = {
-  title: "Pricing Matrix | Fixed Flat Rates & No Hidden Fees",
+  title: "Maxi Cab Price Singapore | Rental and Transfers Rate",
   description:
-    "Transparent Singapore Maxi Cab rates. Flat fees across our entire fleet of executive sedans, maxi cabs, and minibuses with zero surge pricing.",
+    "Explore maxi cab, minibus, limousine and coach rental prices in Singapore. Compare airport transfer, hourly charter and group transport rates. Request a quote.",
+  keywords:
+    "maxi cab price singapore, maxi cab rates, airport transfer price singapore, hourly charter rates, minibus rental cost singapore, coach hire price",
   alternates: {
-    canonical: "https://www.singaporemaxicabs.com.sg/pricing",
+    canonical: "https://www.singaporemaxicabs.com.sg/fleet-pricing",
   },
   openGraph: {
-    title: "Pricing Matrix | Singapore Maxicabs Fixed Flat Rates",
+    title: "Maxi Cab Price Singapore | Rental and Transfers Rate",
     description:
-      "View transparent flat-rate fares for 6-seater, 7-seater, 9-seater maxi cabs, executive sedans, and minibuses in Singapore.",
-    url: "https://www.singaporemaxicabs.com.sg/pricing",
+      "Explore maxi cab, minibus, limousine and coach rental prices in Singapore. Compare airport transfer, hourly charter and group transport rates. Request a quote.",
+    url: "https://www.singaporemaxicabs.com.sg/fleet-pricing",
     siteName: "Singapore Maxicabs",
     images: [
       {

@@ -6,16 +6,18 @@ import Footer from "@/Components/Footer/Footer";
 import { getPrismicServices } from "@/lib/prismic/services";
 
 export const metadata: Metadata = {
-  title: "Services | Airport, Corporate, Weddings & Tours",
+  title: "Transport Services Singapore | Maxi Cab, Airport & Charter",
   description:
-    "Explore Singapore Maxicabs' chauffeured services. Changi Airport Meet & Greet, Corporate Accounts, Hourly Standby, Wedding Convoys, and Wheelchair Transport.",
+    "Explore our full range of services: airport transfers, corporate transport, weddings, event shuttles, hourly booking, wheelchair transport and city tours.",
+  keywords:
+    "transport services singapore, maxi cab services Singapore, airport transfer Singapore, event shuttle Singapore, hourly booking, wheelchair transport Singapore, city tour singapore",
   alternates: {
     canonical: "https://www.singaporemaxicabs.com.sg/services",
   },
   openGraph: {
-    title: "Services | Singapore Maxicabs Chauffeur & Charter",
+    title: "Transport Services Singapore | Maxi Cab, Airport & Charter",
     description:
-      "Airport pickups, hourly charter, corporate transport, weddings, and wheelchair-accessible rides in Singapore with fixed flat pricing.",
+      "Explore our full range of services: airport transfers, corporate transport, weddings, event shuttles, hourly booking, wheelchair transport and city tours.",
     url: "https://www.singaporemaxicabs.com.sg/services",
     siteName: "Singapore Maxicabs",
     images: [

@@ -33,6 +33,7 @@ export interface NormalizedService {
   featuredImageUrl?: string;
   metaTitle?: string;
   metaDescription?: string;
+  metaKeywords?: string;
 }
 
 /**
@@ -133,8 +134,9 @@ export function getLocalServices(): NormalizedService[] {
     displayOrder: idx + 1,
     isFeatured: idx < 4,
     featuredImageUrl: "",
-    metaTitle: `${s.title} | Singapore Maxicabs Chauffeur & Charter`,
-    metaDescription: s.heroDescription || s.shortDescription || "",
+    metaTitle: (s as any).metaTitle || `${s.title} | Singapore Maxicabs Chauffeur & Charter`,
+    metaDescription: (s as any).metaDescription || s.heroDescription || s.shortDescription || "",
+    metaKeywords: (s as any).metaKeywords || undefined,
   }));
 }
 

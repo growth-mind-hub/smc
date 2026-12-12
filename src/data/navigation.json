@@ -9,11 +9,11 @@
     "email": "booking@singaporemaxicabs.com.sg"
   },
   "navLinks": [
-    { "label": "About us", "href": "/about" },
+    { "label": "About us", "href": "/about-us" },
     { "label": "FLEETs", "href": "/fleets" },
     { "label": "Services", "href": "/services" },
-    { "label": "Prices", "href": "/pricing" },
-    { "label": "CORPORATE & VIP", "href": "/corporate" }
+    { "label": "Prices", "href": "/fleet-pricing" },
+    { "label": "CORPORATE & VIP", "href": "/corporate-and-vip-transport" }
   ],
   "whatsappButton": {
     "label": "WhatsApp Booking",

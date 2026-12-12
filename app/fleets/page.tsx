@@ -7,16 +7,18 @@ import { fetchLiveVehicles } from "@/lib/fleetResolver";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "Our Fleet | Executive Sedans, Maxi Cabs & Minibuses",
+  title: "Our Fleet | Sedans, MPVs, Minibuses & Coaches Singapore",
   description:
-    "Explore Singapore Maxicabs' luxury fleet: Executive Sedans, Spacious Maxi Cabs, and High-Capacity Minibuses for every journey.",
+    "Explore our Singapore transport fleet, including Mercedes sedans, Toyota Alphard, Vito, V-Class, minibuses, wheelchair maxi cabs and 23 to 40 seater coaches.",
+  keywords:
+    "maxi cab fleet, singapore vehicle rental fleet, mercedes rental, alphard rental, minibus fleet, coach fleet singapore",
   alternates: {
     canonical: "https://www.singaporemaxicabs.com.sg/fleets",
   },
   openGraph: {
-    title: "Our Fleet | Singapore Maxicabs Luxury Fleet",
+    title: "Our Fleet | Sedans, MPVs, Minibuses & Coaches Singapore",
     description:
-      "Explore Mercedes S-Class, V-Class, Toyota Alphard/Vellfire, Maxi Cabs, and Minibuses with fixed flat-rate pricing.",
+      "Explore our Singapore transport fleet, including Mercedes sedans, Toyota Alphard, Vito, V-Class, minibuses, wheelchair maxi cabs and 23 to 40 seater coaches.",
     url: "https://www.singaporemaxicabs.com.sg/fleets",
     siteName: "Singapore Maxicabs",
     images: [

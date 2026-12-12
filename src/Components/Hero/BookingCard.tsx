@@ -220,7 +220,7 @@ export default function BookingCard() {
         {/* Footer Sub-links */}
         <div className="flex items-center justify-between pt-1">
           <Link
-            href="/pricing"
+            href="/fleet-pricing"
             className="text-white/80 hover:text-white text-xs font-medium font-manrope leading-5 flex items-center gap-1 transition-colors"
           >
             <span>{heroData.bookingForm.viewPricesLabel}</span>
