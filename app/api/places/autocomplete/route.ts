@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { GooglePlacesAutocompleteResponse, GooglePlaceSuggestion } from "@/types/api";
 
+export const dynamic = "force-dynamic";
+
 // In-memory Server-side Cache with TTL (30 minutes)
 interface CacheEntry {
   data: GooglePlacesAutocompleteResponse;

@@ -124,16 +124,17 @@ export default function LocationAutocompleteInput({
     }
 
     const timer = setTimeout(() => {
-      if (document.activeElement === inputRef.current) {
+      if (isOpen || document.activeElement === inputRef.current) {
         fetchSuggestions(inputValue);
       }
     }, 250);
 
     return () => clearTimeout(timer);
-  }, [inputValue, fetchSuggestions]);
+  }, [inputValue, isOpen, fetchSuggestions]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value;
+    isSelectingRef.current = false;
     setInputValue(val);
     onChange(val);
     setSelectedIndex(-1);
