@@ -222,9 +222,11 @@ export default function Step2Card({ isModal = true }: Step2CardProps) {
           timeValue={bookingData.pickupTime}
           onDateChange={(val) => {
             updateBookingData({ pickupDate: val });
-            if (formErrors.pickupDate) {
-              setFormErrors((prev) => ({ ...prev, pickupDate: "" }));
-            }
+            setFormErrors((prev) => ({
+              ...prev,
+              pickupDate: "",
+              pickupTime: prev.pickupTime ? "" : prev.pickupTime,
+            }));
           }}
           onTimeChange={(val) => {
             updateBookingData({ pickupTime: val });

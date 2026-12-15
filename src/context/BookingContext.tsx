@@ -20,7 +20,11 @@ import {
   QuoteRequest,
   CheckoutRequest,
 } from "@/types/api";
-import { isNightOrEarlyMorningTime } from "@/utils/timeValidation";
+import {
+  isNightOrEarlyMorningTime,
+  isPickupDateInPastSGT,
+  isPickupInPastSGT,
+} from "@/utils/timeValidation";
 import { resolveServiceForBooking, getVehicleFareForBooking } from "@/utils/serviceResolver";
 import { getRecommendedFleet } from "@/utils/recommendation";
 import { resolveSlugFromApiVehicle } from "@/lib/fleetResolver";
@@ -506,6 +510,17 @@ export function BookingModalProvider({ children }: { children: ReactNode }) {
   ): Promise<CheckoutResponse | null> => {
     setIsCheckingOut(true);
     setCheckoutError(null);
+
+    if (
+      isPickupDateInPastSGT(bookingData.pickupDate) ||
+      isPickupInPastSGT(bookingData.pickupDate, bookingData.pickupTime)
+    ) {
+      setCheckoutError(
+        "Selected pickup date or time has already passed (Singapore Time). Please select a future schedule."
+      );
+      setIsCheckingOut(false);
+      return null;
+    }
 
     const isHourly = bookingData.serviceType.toLowerCase().includes("hourly");
     const isCityTour = bookingData.serviceType.toLowerCase().includes("tour");

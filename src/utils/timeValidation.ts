@@ -133,6 +133,19 @@ function parseTime24h(timeStr?: string): { hours: number; minutes: number } | nu
 }
 
 /**
+ * Checks whether a pickupDate (YYYY-MM-DD) is strictly earlier than today in SGT.
+ */
+export function isPickupDateInPastSGT(
+  pickupDate?: string,
+  now: Date = new Date()
+): boolean {
+  if (!pickupDate) return false;
+  const cleanDate = pickupDate.split("T")[0].trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(cleanDate)) return false;
+  return cleanDate < getSingaporeTodayISO(now);
+}
+
+/**
  * Checks whether a pickupDate (YYYY-MM-DD) + pickupTime is in the past in SGT.
  */
 export function isPickupInPastSGT(
@@ -140,6 +153,7 @@ export function isPickupInPastSGT(
   pickupTime?: string,
   now: Date = new Date()
 ): boolean {
+  if (isPickupDateInPastSGT(pickupDate, now)) return true;
   if (!pickupDate || !pickupTime) return false;
   const cleanDate = pickupDate.split("T")[0].trim();
   const parsed = parseTime24h(pickupTime);
@@ -148,7 +162,7 @@ export function isPickupInPastSGT(
   const mm = String(parsed.minutes).padStart(2, "0");
   const targetMs = Date.parse(`${cleanDate}T${hh}:${mm}:00+08:00`);
   if (isNaN(targetMs)) return false;
-  return targetMs < now.getTime() - 60_000;
+  return targetMs <= now.getTime();
 }
 
 /**
@@ -221,6 +235,8 @@ export function validateBookingDetails(data: {
   // Date validation
   if (!data.pickupDate) {
     errors.pickupDate = "Please select a pickup date";
+  } else if (isPickupDateInPastSGT(data.pickupDate)) {
+    errors.pickupDate = "Pickup date cannot be in the past (SGT). Please choose today or a future date.";
   }
 
   // Time validation

@@ -25,6 +25,8 @@ import WhatsAppIcon from "@/Components/Shared/WhatsAppIcon";
 import Link from "next/link";
 import {
   isNightOrEarlyMorningTime,
+  isPickupDateInPastSGT,
+  isPickupInPastSGT,
   validateBookingDetails,
   formatDateDisplay,
   formatTimeDisplay,
@@ -96,6 +98,9 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
     bookingData.pickupDate,
     bookingData.pickupTime
   );
+  const hasPastSchedule =
+    isPickupDateInPastSGT(bookingData.pickupDate) ||
+    isPickupInPastSGT(bookingData.pickupDate, bookingData.pickupTime);
   const router = useRouter();
 
   // Reset redirecting state when returning from Stripe (browser Back, BFCache, or tab focus)
@@ -653,19 +658,22 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
         </div>
       </div>
 
-      {/* Validation Alert if passenger details are missing */}
-      {validationError && (
+      {/* Validation Alert if passenger details or schedule are invalid/past */}
+      {(validationError || hasPastSchedule) && (
         <div className="self-stretch p-3.5 bg-rose-50 rounded-xl border border-rose-200 flex items-center justify-between gap-3 text-rose-800 text-xs font-manrope animate-in fade-in">
           <div className="flex items-center gap-2 min-w-0">
             <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
-            <span className="font-semibold text-rose-900 truncate">{validationError}</span>
+            <span className="font-semibold text-rose-900">
+              {validationError ||
+                "Selected pickup date or time has already passed (SGT). Please update your schedule."}
+            </span>
           </div>
           <button
             type="button"
             onClick={() => setStep(3)}
             className="px-2.5 py-1 bg-rose-600 hover:bg-rose-700 text-white rounded-lg font-bold transition-all text-[11px] shrink-0 cursor-pointer"
           >
-            Edit Passenger Details
+            Edit Schedule
           </button>
         </div>
       )}
@@ -1187,7 +1195,7 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
             <button
               type="button"
               onClick={handleProceed}
-              disabled={isCheckingOut || isRedirecting}
+              disabled={isCheckingOut || isRedirecting || hasPastSchedule}
               className={`flex-1 min-w-0 px-4 sm:px-6 py-3.5 min-h-[48px] active:scale-[0.98] text-white rounded-xl flex items-center justify-center gap-2 sm:gap-3 transition-all shadow-md hover:shadow-lg cursor-pointer text-xs sm:text-base font-bold font-manrope disabled:opacity-75 ${
                 isSameNightDispatch || selectedPaymentMethod === "paynow"
                   ? "bg-[#16803C] hover:bg-[#126831]"

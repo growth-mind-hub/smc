@@ -18,8 +18,10 @@ import {
 import {
   formatDateDisplay,
   formatTimeDisplay,
+  getSingaporeTime,
   getSingaporeTodayISO,
   isNightOrEarlyMorningTime,
+  isPickupDateInPastSGT,
   isPickupInPastSGT,
 } from "@/utils/timeValidation";
 
@@ -44,13 +46,27 @@ export default function CustomDateTimePicker({
 }: CustomDateTimePickerProps) {
   const [isCalendarExpanded, setIsCalendarExpanded] = useState(false);
   const [isCustomTimeExpanded, setIsCustomTimeExpanded] = useState(false);
+  const [nowTick, setNowTick] = useState<Date>(() => new Date());
+
+  // Refresh current SGT clock every 30s so elapsed slots disable dynamically
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setNowTick(new Date());
+    }, 30_000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const sgtTodayISO = useMemo(() => getSingaporeTodayISO(nowTick), [nowTick]);
+  const sgtNow = useMemo(() => getSingaporeTime(nowTick), [nowTick]);
+  const sgtNowMinutes = sgtNow.hours * 60 + sgtNow.minutes;
+  // Require at least 5 minutes left in the day for "Today" to be bookable
+  const hasRemainingTimeToday = sgtNowMinutes < 23 * 60 + 55;
 
   // Today reference at midnight in Singapore Time (SGT) to match backend & late-night validation
   const today = useMemo(() => {
-    const sgtTodayISO = getSingaporeTodayISO();
     const [y, m, d] = sgtTodayISO.split("-").map(Number);
     return new Date(y, (m || 1) - 1, d || 1);
-  }, []);
+  }, [sgtTodayISO]);
 
   const formatISO = (d: Date): string => {
     const y = d.getFullYear();
@@ -59,13 +75,25 @@ export default function CustomDateTimePicker({
     return `${y}-${m}-${day}`;
   };
 
-  // If no date is set yet, default to tomorrow for smooth first experience
+  // Compute nearest valid future slot for Today SGT (rounded up to next 15-min mark, min +15m)
+  const getSuggestedTodayTime = (): string => {
+    const targetMinutes = Math.ceil((sgtNowMinutes + 15) / 15) * 15;
+    const clampedMinutes =
+      targetMinutes >= 24 * 60
+        ? Math.min(23 * 60 + 59, sgtNowMinutes + 5)
+        : targetMinutes;
+    const h = Math.floor(clampedMinutes / 60);
+    const m = clampedMinutes % 60;
+    return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+  };
+
+  // If no date is set yet or stored date is already in the past, default to tomorrow
   useEffect(() => {
-    if (!dateValue) {
+    if (!dateValue || isPickupDateInPastSGT(dateValue, nowTick)) {
       const tomorrow = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
       onDateChange(formatISO(tomorrow));
     }
-  }, [dateValue, today, onDateChange]);
+  }, [dateValue, today, nowTick, onDateChange]);
 
   // If no time is set yet, default to 10:00 AM
   useEffect(() => {
@@ -222,12 +250,31 @@ export default function CustomDateTimePicker({
   }, [timeValue]);
 
   const isNight = isNightOrEarlyMorningTime(timeValue);
+  const isSelectedDateToday = dateValue === sgtTodayISO;
+  const currentTotalMinutes = parsedTime.h24 * 60 + parsedTime.m;
+  const isMinusDisabled =
+    isSelectedDateToday && currentTotalMinutes - 15 <= sgtNowMinutes;
+  const isPlusDisabled =
+    isSelectedDateToday && currentTotalMinutes + 15 >= 1440;
+  const isAMDisabled = isSelectedDateToday && sgtNow.hours >= 12;
 
-  // Stepper: step by 15 minutes
+  // Safe date selector: prevent past dates and auto-advance elapsed time when switching to Today
+  const handleSelectDate = (iso: string) => {
+    if (isPickupDateInPastSGT(iso, nowTick)) return;
+    if (iso === sgtTodayISO && !hasRemainingTimeToday) return;
+    onDateChange(iso);
+    if (iso === sgtTodayISO && isPickupInPastSGT(iso, timeValue, nowTick)) {
+      onTimeChange(getSuggestedTodayTime());
+    }
+  };
+
+  // Stepper: step by 15 minutes (prevent stepping into elapsed SGT time on Today)
   const handleStepTime = (minutesDelta: number) => {
-    const totalMinutes = parsedTime.h24 * 60 + parsedTime.m + minutesDelta;
-    // Wrap around 24 hours (1440 minutes)
-    const normalized = (totalMinutes % 1440 + 1440) % 1440;
+    const nextRaw = parsedTime.h24 * 60 + parsedTime.m + minutesDelta;
+    if (isSelectedDateToday) {
+      if (nextRaw <= sgtNowMinutes || nextRaw >= 1440) return;
+    }
+    const normalized = ((nextRaw % 1440) + 1440) % 1440;
     const newH = Math.floor(normalized / 60);
     const newM = normalized % 60;
     const newTime = `${String(newH).padStart(2, "0")}:${String(newM).padStart(2, "0")}`;
@@ -261,22 +308,38 @@ export default function CustomDateTimePicker({
         roundedM = 0;
       }
       const sgtDateISO = getSingaporeTodayISO(future);
-      if (dateValue === getSingaporeTodayISO() && sgtDateISO !== dateValue) {
+      if (sgtDateISO !== dateValue) {
         onDateChange(sgtDateISO);
       }
       const newTime = `${String(sgtH).padStart(2, "0")}:${String(roundedM).padStart(2, "0")}`;
       onTimeChange(newTime);
     } else if (slot.time) {
+      if (isPickupInPastSGT(dateValue, slot.time, nowTick)) return;
       onTimeChange(slot.time);
     }
   };
 
-  // Custom Hour/Minute setter
+  // Custom Hour/Minute setter (blocks elapsed time on Today and snaps minutes if needed)
   const handleSetCustomTime = (newH12: number, newM: number, newPeriod: "AM" | "PM") => {
+    if (isSelectedDateToday && newPeriod === "AM" && sgtNow.hours >= 12) return;
+
     let h24 = newH12;
     if (newPeriod === "AM" && newH12 === 12) h24 = 0;
     if (newPeriod === "PM" && newH12 < 12) h24 = newH12 + 12;
-    const newTime = `${String(h24).padStart(2, "0")}:${String(newM).padStart(2, "0")}`;
+
+    let targetMinute = newM;
+    if (isSelectedDateToday) {
+      // Latest minute in this hour already elapsed => block entire hour
+      if (h24 * 60 + 59 <= sgtNowMinutes) return;
+
+      // If switching to an hour that is currently ongoing (e.g. 3:20 PM), snap minute forward to earliest valid quarter-hour
+      if (h24 * 60 + targetMinute <= sgtNowMinutes) {
+        const nextQuarter = [0, 15, 30, 45].find((q) => h24 * 60 + q > sgtNowMinutes);
+        targetMinute = nextQuarter !== undefined ? nextQuarter : Math.min(59, sgtNowMinutes - h24 * 60 + 5);
+      }
+    }
+
+    const newTime = `${String(h24).padStart(2, "0")}:${String(targetMinute).padStart(2, "0")}`;
     onTimeChange(newTime);
   };
 
@@ -340,17 +403,19 @@ export default function CustomDateTimePicker({
         <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
           {quickDays.map((day) => {
             const isSelected = dateValue === day.iso;
+            const isUnavailable = day.isToday && !hasRemainingTimeToday;
             return (
               <button
                 key={day.iso}
                 type="button"
-                onClick={() => {
-                  onDateChange(day.iso);
-                }}
-                className={`p-2 sm:p-2.5 rounded-xl flex flex-col items-center justify-center gap-0.5 transition-all cursor-pointer border ${
-                  isSelected
-                    ? "bg-[#071E3B] text-white border-[#C6A45A] shadow-md ring-2 ring-[#C6A45A]/60"
-                    : "bg-white hover:bg-[#FAF7F0] text-[#071E3B] border-slate-200/80 hover:border-[#C6A45A]/50 shadow-2xs"
+                disabled={isUnavailable}
+                onClick={() => handleSelectDate(day.iso)}
+                className={`p-2 sm:p-2.5 rounded-xl flex flex-col items-center justify-center gap-0.5 transition-all border ${
+                  isUnavailable
+                    ? "bg-slate-100 text-slate-300 border-slate-200/60 opacity-50 cursor-not-allowed"
+                    : isSelected
+                    ? "bg-[#071E3B] text-white border-[#C6A45A] shadow-md ring-2 ring-[#C6A45A]/60 cursor-pointer"
+                    : "bg-white hover:bg-[#FAF7F0] text-[#071E3B] border-slate-200/80 hover:border-[#C6A45A]/50 shadow-2xs cursor-pointer"
                 }`}
               >
                 <span
@@ -445,23 +510,22 @@ export default function CustomDateTimePicker({
                 }
 
                 const { dayNumber, iso, isPast, isToday, isSelected } = cell;
+                const isDisabledDay = isPast || (isToday && !hasRemainingTimeToday);
 
                 return (
                   <button
                     key={iso}
                     type="button"
-                    disabled={isPast}
-                    onClick={() => {
-                      onDateChange(iso);
-                    }}
-                    className={`w-8 h-8 sm:w-9 sm:h-9 mx-auto rounded-xl flex items-center justify-center text-xs font-manrope transition-all cursor-pointer relative ${
-                      isPast
+                    disabled={isDisabledDay}
+                    onClick={() => handleSelectDate(iso)}
+                    className={`w-8 h-8 sm:w-9 sm:h-9 mx-auto rounded-xl flex items-center justify-center text-xs font-manrope transition-all relative ${
+                      isDisabledDay
                         ? "opacity-25 cursor-not-allowed text-slate-400"
                         : isSelected
-                        ? "bg-[#071E3B] text-white font-bold shadow-md ring-2 ring-[#C6A45A]"
+                        ? "bg-[#071E3B] text-white font-bold shadow-md ring-2 ring-[#C6A45A] cursor-pointer"
                         : isToday
-                        ? "border border-[#C6A45A] text-[#C6A45A] font-bold hover:bg-[#FAF7F0]"
-                        : "text-[#071E3B] font-medium hover:bg-[#FAF7F0] hover:text-[#C6A45A] active:scale-95"
+                        ? "border border-[#C6A45A] text-[#C6A45A] font-bold hover:bg-[#FAF7F0] cursor-pointer"
+                        : "text-[#071E3B] font-medium hover:bg-[#FAF7F0] hover:text-[#C6A45A] active:scale-95 cursor-pointer"
                     }`}
                   >
                     <span>{dayNumber}</span>
@@ -508,8 +572,14 @@ export default function CustomDateTimePicker({
           <div className="flex items-center gap-2 sm:gap-3">
             <button
               type="button"
+              disabled={isMinusDisabled}
               onClick={() => handleStepTime(-15)}
-              className="w-8 h-8 rounded-lg bg-[#F8F7F4] hover:bg-slate-200 active:scale-95 flex items-center justify-center text-[#071E3B] font-bold transition-all cursor-pointer border border-slate-200/60"
+              title={isMinusDisabled ? "Cannot select a past time" : "Decrease time by 15 minutes"}
+              className={`w-8 h-8 rounded-lg flex items-center justify-center font-bold transition-all border border-slate-200/60 ${
+                isMinusDisabled
+                  ? "bg-slate-100 text-slate-300 cursor-not-allowed opacity-60"
+                  : "bg-[#F8F7F4] hover:bg-slate-200 active:scale-95 text-[#071E3B] cursor-pointer"
+              }`}
               aria-label="Decrease time by 15 minutes"
             >
               <Minus className="w-3.5 h-3.5" />
@@ -526,8 +596,14 @@ export default function CustomDateTimePicker({
 
             <button
               type="button"
+              disabled={isPlusDisabled}
               onClick={() => handleStepTime(15)}
-              className="w-8 h-8 rounded-lg bg-[#F8F7F4] hover:bg-slate-200 active:scale-95 flex items-center justify-center text-[#071E3B] font-bold transition-all cursor-pointer border border-slate-200/60"
+              title={isPlusDisabled ? "Select tomorrow for midnight slots" : "Increase time by 15 minutes"}
+              className={`w-8 h-8 rounded-lg flex items-center justify-center font-bold transition-all border border-slate-200/60 ${
+                isPlusDisabled
+                  ? "bg-slate-100 text-slate-300 cursor-not-allowed opacity-60"
+                  : "bg-[#F8F7F4] hover:bg-slate-200 active:scale-95 text-[#071E3B] cursor-pointer"
+              }`}
               aria-label="Increase time by 15 minutes"
             >
               <Plus className="w-3.5 h-3.5" />
@@ -538,11 +614,15 @@ export default function CustomDateTimePicker({
           <div className="grid grid-cols-2 p-1 bg-[#F8F7F4] rounded-xl border border-slate-200/60 shrink-0">
             <button
               type="button"
+              disabled={isAMDisabled}
               onClick={() => handleSetCustomTime(parsedTime.h12, parsedTime.m, "AM")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold font-manrope flex items-center gap-1 transition-all cursor-pointer ${
-                parsedTime.period === "AM"
-                  ? "bg-[#071E3B] text-white shadow-xs"
-                  : "text-[#5F6B7A] hover:text-[#071E3B]"
+              title={isAMDisabled ? "AM times have already passed today" : "Switch to AM"}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold font-manrope flex items-center gap-1 transition-all ${
+                isAMDisabled
+                  ? "text-slate-300 opacity-50 cursor-not-allowed line-through"
+                  : parsedTime.period === "AM"
+                  ? "bg-[#071E3B] text-white shadow-xs cursor-pointer"
+                  : "text-[#5F6B7A] hover:text-[#071E3B] cursor-pointer"
               }`}
             >
               <Sun className="w-3 h-3 text-[#C6A45A]" />
@@ -599,15 +679,22 @@ export default function CustomDateTimePicker({
               <div className="grid grid-cols-6 gap-1.5">
                 {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((h) => {
                   const isSelected = parsedTime.h12 === h;
+                  let checkH24 = h;
+                  if (parsedTime.period === "AM" && h === 12) checkH24 = 0;
+                  if (parsedTime.period === "PM" && h < 12) checkH24 = h + 12;
+                  const isHourElapsed = isSelectedDateToday && checkH24 * 60 + 59 <= sgtNowMinutes;
                   return (
                     <button
                       key={h}
                       type="button"
+                      disabled={isHourElapsed}
                       onClick={() => handleSetCustomTime(h, parsedTime.m, parsedTime.period)}
-                      className={`h-8 sm:h-9 rounded-xl text-xs font-manrope font-bold flex items-center justify-center transition-all cursor-pointer ${
-                        isSelected
-                          ? "bg-[#071E3B] text-white shadow-md ring-2 ring-[#C6A45A]"
-                          : "bg-[#F8F7F4] hover:bg-[#FAF7F0] text-[#071E3B] hover:text-[#C6A45A] border border-slate-200/60"
+                      className={`h-8 sm:h-9 rounded-xl text-xs font-manrope font-bold flex items-center justify-center transition-all ${
+                        isHourElapsed
+                          ? "bg-slate-100 text-slate-300 border border-slate-100 cursor-not-allowed line-through"
+                          : isSelected
+                          ? "bg-[#071E3B] text-white shadow-md ring-2 ring-[#C6A45A] cursor-pointer"
+                          : "bg-[#F8F7F4] hover:bg-[#FAF7F0] text-[#071E3B] hover:text-[#C6A45A] border border-slate-200/60 cursor-pointer"
                       }`}
                     >
                       {String(h).padStart(2, "0")}
@@ -625,15 +712,20 @@ export default function CustomDateTimePicker({
               <div className="grid grid-cols-4 gap-1.5">
                 {[0, 15, 30, 45].map((m) => {
                   const isSelected = parsedTime.m === m;
+                  const isMinuteElapsed =
+                    isSelectedDateToday && parsedTime.h24 * 60 + m <= sgtNowMinutes;
                   return (
                     <button
                       key={m}
                       type="button"
+                      disabled={isMinuteElapsed}
                       onClick={() => handleSetCustomTime(parsedTime.h12, m, parsedTime.period)}
-                      className={`h-8 rounded-xl text-xs font-manrope font-bold flex items-center justify-center transition-all cursor-pointer ${
-                        isSelected
-                          ? "bg-[#C6A45A] text-white shadow-xs ring-2 ring-[#071E3B]"
-                          : "bg-[#F8F7F4] hover:bg-[#FAF7F0] text-[#071E3B] hover:text-[#C6A45A] border border-slate-200/60"
+                      className={`h-8 rounded-xl text-xs font-manrope font-bold flex items-center justify-center transition-all ${
+                        isMinuteElapsed
+                          ? "bg-slate-100 text-slate-300 border border-slate-100 cursor-not-allowed line-through"
+                          : isSelected
+                          ? "bg-[#C6A45A] text-white shadow-xs ring-2 ring-[#071E3B] cursor-pointer"
+                          : "bg-[#F8F7F4] hover:bg-[#FAF7F0] text-[#071E3B] hover:text-[#C6A45A] border border-slate-200/60 cursor-pointer"
                       }`}
                     >
                       :{String(m).padStart(2, "0")}
