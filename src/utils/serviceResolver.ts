@@ -14,6 +14,23 @@ export interface BookingServiceContext {
 }
 
 /**
+ * Detects whether a location string refers to an airport or airport terminal
+ * (e.g. Changi Airport, Seletar Airport, Terminal 1-4, T1-T4, SIN).
+ */
+export function isAirportOrTerminalLocation(location?: string): boolean {
+  const clean = (location || "").toLowerCase().trim();
+  if (!clean) return false;
+  return (
+    clean.includes("airport") ||
+    clean.includes("changi") ||
+    clean.includes("seletar") ||
+    clean.includes("terminal") ||
+    /\bt\s*[1-4]\b/.test(clean) ||
+    /\bsin\b/.test(clean)
+  );
+}
+
+/**
  * Resolves the service code ("arrival", "departure_transfer", or "hourly")
  * and matching backend serviceId based on booking itinerary.
  */
@@ -23,22 +40,13 @@ export function resolveServiceForBooking(
 ): { code: "arrival" | "departure_transfer" | "hourly"; id: number } {
   const serviceTypeLower = (booking.serviceType || "").toLowerCase();
   const serviceCodeLower = (booking.serviceCode || "").toLowerCase();
-  const pickupLower = (booking.pickup || "").toLowerCase();
-  const dropoffLower = (booking.dropoff || "").toLowerCase();
 
-  const isAirportPickup =
-    pickupLower.includes("airport") ||
-    pickupLower.includes("changi") ||
-    pickupLower.includes("terminal") ||
-    pickupLower.includes("sin");
+  const isAirportPickup = isAirportOrTerminalLocation(booking.pickup);
+  const isAirportDropoff = isAirportOrTerminalLocation(booking.dropoff);
+  const hasAnyAirportLocation = isAirportPickup || isAirportDropoff;
+  const hasAnyLocationEntered = Boolean(booking.pickup?.trim() || booking.dropoff?.trim());
 
-  const isAirportDropoff =
-    dropoffLower.includes("airport") ||
-    dropoffLower.includes("changi") ||
-    dropoffLower.includes("terminal") ||
-    dropoffLower.includes("sin");
-
-  let code: "arrival" | "departure_transfer" | "hourly" = "arrival";
+  let code: "arrival" | "departure_transfer" | "hourly" = "departure_transfer";
 
   if (
     serviceTypeLower.includes("hourly") ||
@@ -48,24 +56,20 @@ export function resolveServiceForBooking(
     serviceCodeLower === "hourly"
   ) {
     code = "hourly";
-  } else if (
-    serviceTypeLower.includes("city") ||
-    serviceTypeLower.includes("point") ||
-    serviceTypeLower.includes("port") ||
-    (!serviceTypeLower.includes("airport") && !isAirportPickup)
-  ) {
-    // City transfers, point-to-point, port transfers map to departure_transfer in backend catalog
-    code = "departure_transfer";
-  } else if (
-    serviceTypeLower.includes("departure") ||
-    serviceCodeLower.includes("departure") ||
-    (isAirportDropoff && !isAirportPickup)
-  ) {
-    // Departures from city/hotel to airport
-    code = "departure_transfer";
-  } else {
-    // Airport arrivals (pickup at Changi or Airport Transfer)
+  } else if (hasAnyAirportLocation) {
+    // Whenever either pickup or dropoff is an airport or terminal, use arrival driveway pickup rate
     code = "arrival";
+  } else if (hasAnyLocationEntered) {
+    // Neither entered location is an airport or terminal -> standard base transfer fare
+    code = "departure_transfer";
+  } else if (
+    serviceTypeLower.includes("airport") &&
+    !serviceTypeLower.includes("departure") &&
+    serviceCodeLower !== "departure_transfer"
+  ) {
+    code = "arrival";
+  } else {
+    code = "departure_transfer";
   }
 
   let id = code === "arrival" ? 1 : code === "departure_transfer" ? 2 : 3;

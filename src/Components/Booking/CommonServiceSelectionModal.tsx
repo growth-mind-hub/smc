@@ -66,7 +66,6 @@ export default function CommonServiceSelectionModal() {
       id: "airport",
       title: "Airport Transfer",
       displayTitle: "Arrival / Departure",
-      discount: "10% OFF",
       fromPrice: `From $${minAirportFare}`,
       fare: minAirportFare,
       description: `Changi Airport meet & greet (+$${meetGreetPrice}) with flight tracking & 60-min terminal grace period. Fixed rates from $${minAirportFare}.`,
@@ -78,7 +77,6 @@ export default function CommonServiceSelectionModal() {
       id: "hourly",
       title: "Hourly Charter",
       displayTitle: "Hourly Charter",
-      discount: "10% OFF",
       fromPrice: `From $${minHourlyRate}/hr`,
       fare: minHourlyRate,
       description: `Dedicated chauffeur at your disposal, flexible itinerary, 3 hr minimum. From $${minHourlyRate}/hr.`,
@@ -90,7 +88,6 @@ export default function CommonServiceSelectionModal() {
       id: "city",
       title: "City Transfer",
       displayTitle: "City Transfer",
-      discount: "10% OFF",
       fromPrice: `From $${minCityFare}`,
       fare: minCityFare,
       description: `Effortless hotel, office, and point-to-point journeys across Singapore. Fixed rates from $${minCityFare}.`,
@@ -102,7 +99,6 @@ export default function CommonServiceSelectionModal() {
       id: "tour",
       title: "City Tour",
       displayTitle: "City Tour",
-      discount: "10% OFF",
       fromPrice: `From $${minCityTourFare}`,
       fare: minCityTourFare,
       description: `Customized island tour, Marina Bay, Sentosa, cultural landmarks. From $${minCityTourFare}.`,
@@ -170,16 +166,11 @@ export default function CommonServiceSelectionModal() {
 
             {/* Bottom Content Area */}
             <div className="relative z-10 p-3.5 sm:p-5 pt-6 bg-gradient-to-t from-[#0B1220]/95 via-[#0B1220]/80 to-transparent flex flex-col gap-1.5 sm:gap-2">
-              {/* Title & Discount Badge */}
+              {/* Title */}
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <h3 className="text-sm sm:text-base font-bold text-white tracking-wide font-manrope">
-                    {item.displayTitle}
-                  </h3>
-                  <span className="px-1.5 py-0.5 rounded bg-[#FEF3C7] text-[#92400E] text-[10px] font-bold font-manrope tracking-tight">
-                    {item.discount}
-                  </span>
-                </div>
+                <h3 className="text-sm sm:text-base font-bold text-white tracking-wide font-manrope">
+                  {item.displayTitle}
+                </h3>
                 <ChevronRight className="w-4 h-4 text-white group-hover:translate-x-1 transition-transform shrink-0" />
               </div>
 

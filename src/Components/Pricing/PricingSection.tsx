@@ -390,7 +390,7 @@ export default function PricingSection() {
               <span>•</span>
               <span>booking@singaporemaxicabs.com.sg</span>
               <span>•</span>
-              <span>45A Campbell Lane Singapore 209917</span>
+              <span>2 Fowlie Rd, #01-17 Sycamore Tree, Singapore 428505</span>
             </div>
           </div>
         </div>

@@ -59,7 +59,7 @@ export default function CTASection() {
           booking@singaporemaxicabs.com.sg
         </a>
         <span className="hidden sm:inline">•</span>
-        <span className="w-full sm:w-auto text-center">45A Campbell Lane Singapore 209917</span>
+        <span className="w-full sm:w-auto text-center">2 Fowlie Rd, #01-17 Sycamore Tree, Singapore 428505</span>
       </div>
     </section>
   );

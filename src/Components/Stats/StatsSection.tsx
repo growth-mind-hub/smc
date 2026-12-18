@@ -21,13 +21,21 @@ export default function StatsSection() {
   const infiniteStats = [...statsList, ...statsList];
 
   return (
-    <div className="self-stretch px-4 sm:px-16 py-6 sm:py-8 flex flex-col justify-center items-center bg-white overflow-hidden border-y border-slate-100">
-      <div className="w-full flex overflow-hidden">
+    <section className="w-full max-w-full bg-white border-y border-slate-100 py-6 sm:py-8 px-4 sm:px-8 lg:px-12 overflow-hidden">
+      <div className="max-w-[1440px] mx-auto w-full min-w-0 relative overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-0 w-6 sm:w-12 bg-gradient-to-r from-white to-transparent z-10"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 w-6 sm:w-12 bg-gradient-to-l from-white to-transparent z-10"
+        />
         <div className="animate-marquee flex items-center gap-4 sm:gap-6 shrink-0">
           {infiniteStats.map((stat, idx) => (
             <div
               key={idx}
-              className="w-48 sm:w-64 p-3 sm:p-4 rounded-xl inline-flex flex-col justify-start items-center gap-1 shrink-0"
+              className="w-40 sm:w-56 p-3 sm:p-4 rounded-xl inline-flex flex-col justify-start items-center gap-1 shrink-0"
             >
               <div className="self-stretch flex flex-col justify-start items-center">
                 {stat.hasStar ? (
@@ -52,7 +60,7 @@ export default function StatsSection() {
           ))}
         </div>
       </div>
-    </div>
+    </section>
   );
 }
 

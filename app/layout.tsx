@@ -105,10 +105,10 @@ export default function RootLayout({
     priceRange: "$$",
     address: {
       "@type": "PostalAddress",
-      streetAddress: "45A Campbell Lane",
+      streetAddress: "2 Fowlie Rd, #01-17 Sycamore Tree",
       addressLocality: "Singapore",
       addressRegion: "SG",
-      postalCode: "209917",
+      postalCode: "428505",
       addressCountry: "SG",
     },
     geo: {

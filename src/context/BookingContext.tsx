@@ -113,9 +113,9 @@ interface BookingContextType {
 
 const defaultBookingData: BookingData = {
   vehicleId: undefined,
-  serviceId: 1,
-  serviceCode: "arrival",
-  serviceType: "Airport Transfer",
+  serviceId: 2,
+  serviceCode: "departure_transfer",
+  serviceType: "Point-to-Point Transfer",
   pickup: "",
   dropoff: "",
   passengers: 7,
@@ -333,18 +333,29 @@ export function BookingModalProvider({ children }: { children: ReactNode }) {
 
   const openModal = (options?: BookingModalOptions) => {
     if (options) {
-      setBookingData((prev) => ({
-        ...prev,
-        ...(options.serviceType ? { serviceType: options.serviceType } : {}),
-        ...(options.vehicleId !== undefined ? { vehicleId: options.vehicleId } : {}),
-        ...(options.serviceId !== undefined ? { serviceId: options.serviceId } : {}),
-        ...(options.selectedFleet ? { selectedFleet: options.selectedFleet } : {}),
-        ...(options.selectedFleetSlug ? { selectedFleetSlug: options.selectedFleetSlug } : {}),
-        ...(options.baseFare !== undefined ? { baseFare: options.baseFare } : {}),
-        ...(options.pickup !== undefined && options.pickup !== "" ? { pickup: options.pickup } : {}),
-        ...(options.dropoff !== undefined && options.dropoff !== "" ? { dropoff: options.dropoff } : {}),
-        ...(options.durationHours !== undefined ? { durationHours: options.durationHours } : {}),
-      }));
+      setBookingData((prev) => {
+        const next: BookingData = {
+          ...prev,
+          ...(options.serviceType ? { serviceType: options.serviceType } : {}),
+          ...(options.vehicleId !== undefined ? { vehicleId: options.vehicleId } : {}),
+          ...(options.serviceId !== undefined ? { serviceId: options.serviceId } : {}),
+          ...(options.selectedFleet ? { selectedFleet: options.selectedFleet } : {}),
+          ...(options.selectedFleetSlug ? { selectedFleetSlug: options.selectedFleetSlug } : {}),
+          ...(options.baseFare !== undefined ? { baseFare: options.baseFare } : {}),
+          ...(options.pickup !== undefined && options.pickup !== "" ? { pickup: options.pickup } : {}),
+          ...(options.dropoff !== undefined && options.dropoff !== "" ? { dropoff: options.dropoff } : {}),
+          ...(options.durationHours !== undefined ? { durationHours: options.durationHours } : {}),
+        };
+        if (options.baseFare === undefined && vehicles.length > 0) {
+          const matched = vehicles.find(
+            (v) => v.id === next.vehicleId || resolveSlugFromApiVehicle(v) === next.selectedFleetSlug
+          );
+          if (matched) {
+            next.baseFare = getVehicleFareForBooking(matched, next, services);
+          }
+        }
+        return next;
+      });
       setStep(options.initialStep ?? 1);
     } else {
       setStep(1);
@@ -360,7 +371,28 @@ export function BookingModalProvider({ children }: { children: ReactNode }) {
   };
 
   const updateBookingData = (data: Partial<BookingData>) => {
-    setBookingData((prev) => ({ ...prev, ...data }));
+    setBookingData((prev) => {
+      const next: BookingData = { ...prev, ...data };
+      const routeOrServiceChanged =
+        data.pickup !== undefined ||
+        data.dropoff !== undefined ||
+        data.serviceType !== undefined ||
+        data.durationHours !== undefined ||
+        data.tourDays !== undefined ||
+        data.hoursPerDay !== undefined ||
+        data.vehicleId !== undefined ||
+        data.selectedFleetSlug !== undefined;
+
+      if (data.baseFare === undefined && routeOrServiceChanged && vehicles.length > 0) {
+        const matched = vehicles.find(
+          (v) => v.id === next.vehicleId || resolveSlugFromApiVehicle(v) === next.selectedFleetSlug
+        );
+        if (matched) {
+          next.baseFare = getVehicleFareForBooking(matched, next, services);
+        }
+      }
+      return next;
+    });
   };
 
   const resetBooking = () => {
