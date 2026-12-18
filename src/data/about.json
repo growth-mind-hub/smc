@@ -1,14 +1,15 @@
 {
-  "badge": "Who We Are",
-  "title": "Singapore's Trusted Maxi Cab Service",
-  "subtitle": "Founded to provide reliable, fixed-fare transport for families, corporate clients, and travelers across Singapore.",
+  "badge": "About Us • Reg No. 53374808M",
+  "title": "Singapore Maxicab & Minibus Booking",
+  "subtitle": "Delivering comfortable, fixed-fare Maxi Cabs and Minibuses across Singapore with our motto: Satisfaction by our services.",
   "story": {
     "eyebrow": "Our Story",
-    "title": "Built on Trust, Punctuality & Transparency",
+    "title": "From 2 Vehicles to Thousands of Safe Journeys",
     "paragraphs": [
-      "Singapore Maxicabs was established to solve a simple problem: group travelers couldn't find reliable, spacious, fixed-price transport. Standard taxis were too small. Ride-hailing apps surged in price during peak times.",
-      "We built a fleet of well-maintained Maxi Cabs — from 6-seaters to 13-seater minibuses — and committed to one rule: what you see is what you pay. No surge pricing, no hidden fees, transparent fixed rates.",
-      "Today, we serve thousands of families, corporate clients, and hospitals across Singapore every year."
+      "Taking one step at a time, www.singaporemaxicabs.com.sg has grown from a small fleet of 2 vehicles into a renowned provider of Maxi Cabs and Minibuses in Singapore, serving thousands of satisfied local and international customers. From delegates, VIPs, corporate events, and local events to city tours and weddings, we stay committed to our core motto — \"Satisfaction by our services\" — delivering spacious, comfortable rides with world-class service at a fraction of the cost.",
+      "We believe in providing transparent, reasonable pricing with no hidden costs, peak-hour charges, or surprise fees — we strictly honour the flat rates we advertise. Beyond passenger and luggage transfers, we offer specialized Maxicab Wheelchair Transfer Services and Maxicab Bulky Items Transfer Services, whether for house moving or a bicycle trip to Pulau Ubin. Safety is our utmost priority, operating in strict compliance with the Land Transport Authority (LTA) and Traffic Police in Singapore: Honesty, Safety, and Punctuality are the pillars of a smooth journey.",
+      "Our services cover Airport Transfers, Airport Arrival Pickups, Point-to-Point 1-Way Transfers, and Maxi Cab / Minibus Hourly Charters with unlimited movement. Our dynamic fleet spans 6-Seater big cabs, our popular 7-Seater Maxi Cabs, 9-Seater Maxi Cabs / Minibuses, and 13-Seater Minibuses — with flat fares that stay consistent across peak hours, weekends, and public holidays.",
+      "We give you complete flexibility in how you book and pay: reserve online with zero extra booking fees or book by phone at (+65) 8800 6006. Enjoy hassle-free payment options online via Stripe or PayNow, onboard card machines or cash, and corporate invoicing for company events — ensuring every customer enjoys a Safe Journey."
     ],
     "image": "/images/aboutus.png"
   },
