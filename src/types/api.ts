@@ -248,6 +248,8 @@ export interface CheckoutRequest {
   pickup: AddressPayload;
   drop: AddressPayload;
   add_ons: AddOnSelectionPayload[];
+  passengers?: number;
+  luggage?: number;
   booking_date?: string;
   pickup_time?: string;
   hours?: number;
@@ -281,6 +283,8 @@ export interface AdminManualBookingRequest {
   pickup: AddressPayload;
   drop: AddressPayload;
   add_ons: AddOnSelectionPayload[];
+  passengers?: number;
+  luggage?: number;
   driver_name?: string;
   driver_phone?: string;
   hours?: number;

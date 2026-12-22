@@ -596,6 +596,8 @@ export function BookingModalProvider({ children }: { children: ReactNode }) {
       pickup: { address: apiPickupAddress },
       drop: { address: apiDropAddress },
       add_ons: buildAddOnSelections(),
+      passengers: bookingData.passengers ?? 1,
+      luggage: bookingData.luggage ?? 0,
       ...(bookingData.pickupDate ? { booking_date: bookingData.pickupDate } : {}),
       ...(bookingData.pickupTime ? { pickup_time: bookingData.pickupTime } : {}),
       payment_method: "STRIPE",
