@@ -104,6 +104,11 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
     isPickupInPastSGT(bookingData.pickupDate, bookingData.pickupTime);
   const router = useRouter();
 
+  // Prefetch confirmation page while user reviews Step 4 so PayNow transitions cleanly
+  useEffect(() => {
+    router.prefetch("/booking-success");
+  }, [router]);
+
   // Reset redirecting state and detect incomplete/cancelled Stripe return (browser Back, BFCache, or focus)
   useEffect(() => {
     const checkPendingStripeReturn = (forceCheck = false) => {
@@ -227,10 +232,6 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
         details = "Arrival Meet & Greet with personalized signboard (60m grace period)";
       } else if (item.code === "NIGHT_TRAVEL" || item.code.includes("NIGHT")) {
         details = "Late-Night Transfer Surcharge (11:30 PM – 6:30 AM SGT)";
-      } else if (item.code === "WHEELCHAIR" || item.code.includes("WHEELCHAIR")) {
-        details = bookingData.wheelchairRequirement
-          ? `${item.quantity} Wheelchair: ${bookingData.wheelchairRequirement}`
-          : `${item.quantity} Wheelchair-accessible vehicle & safety harness`;
       } else if (item.code.includes("STOP")) {
         details = `${item.quantity} stop${item.quantity > 1 ? "s" : ""}${bookingData.additionalStopAddress ? ` (${bookingData.additionalStopAddress})` : ""}`;
       } else {
@@ -327,24 +328,6 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
       });
     }
 
-    if (bookingData.wheelchairAccessible || (bookingData.wheelchairCount && bookingData.wheelchairCount > 0)) {
-      const count = bookingData.wheelchairCount || 1;
-      const wheelchairAddOnItem = addOns?.find(
-        (a) => a.code === "WHEELCHAIR" || a.name.toLowerCase().includes("wheelchair")
-      );
-      const wheelchairUnitPrice = wheelchairAddOnItem ? Number(wheelchairAddOnItem.price || 0) : 0;
-      const wheelchairAmt = wheelchairUnitPrice * count;
-      selectedAddOnsList.push({
-        id: "wheelchair",
-        title: "Wheelchair-Accessible Maxi Cab",
-        subtitle: bookingData.wheelchairRequirement
-          ? `${count} Wheelchair: ${bookingData.wheelchairRequirement}`
-          : `${count} Wheelchair-compatible vehicle & 4-point safety harness`,
-        amount: wheelchairAmt,
-        amountText: wheelchairAmt > 0 ? `+$${wheelchairAmt}.00` : "Included ($0)",
-      });
-    }
-
     if (bookingData.nightTravel || isNightPickup) {
       selectedAddOnsList.push({
         id: "night-surcharge",
@@ -406,9 +389,6 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
         `*Email:* ${bookingData.email || "booking@singaporemaxicabs.com.sg"}%0A` +
         (bookingData.flightNumber ? `*Flight Number:* ${bookingData.flightNumber}%0A` : "") +
         (bookingData.signboardName ? `*Signboard Name:* ${bookingData.signboardName}%0A` : "") +
-        (bookingData.wheelchairAccessible || (bookingData.wheelchairCount && bookingData.wheelchairCount > 0)
-          ? `*Wheelchair Accessible:* ${bookingData.wheelchairCount || 1} Wheelchair${bookingData.wheelchairRequirement ? ` (${bookingData.wheelchairRequirement})` : ""}%0A`
-          : "") +
         (bookingData.babySeat ? `*Child Seat:* ${bookingData.babySeatsCount || 1}x ${bookingData.babySeatType || "Toddler"}%0A` : "") +
         (isNightPickup ? `*Late-Night Surcharge (11:30 PM–6:30 AM SGT):* +$${nightSurchargePrice}.00 SGD Included%0A` : "") +
         `*Final Tariff:* $${totalFare}.00 SGD NETT%0A` +
@@ -446,9 +426,6 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
         `*Email:* ${bookingData.email || "booking@singaporemaxicabs.com.sg"}%0A` +
         (bookingData.flightNumber ? `*Flight Number:* ${bookingData.flightNumber}%0A` : "") +
         (bookingData.signboardName ? `*Signboard Name:* ${bookingData.signboardName}%0A` : "") +
-        (bookingData.wheelchairAccessible || (bookingData.wheelchairCount && bookingData.wheelchairCount > 0)
-          ? `*Wheelchair Accessible:* ${bookingData.wheelchairCount || 1} Wheelchair${bookingData.wheelchairRequirement ? ` (${bookingData.wheelchairRequirement})` : ""}%0A`
-          : "") +
         (bookingData.babySeat ? `*Child Seat:* ${bookingData.babySeatsCount || 1}x ${bookingData.babySeatType || "Toddler"}%0A` : "") +
         (isNightPickup ? `*Late-Night Surcharge (11:30 PM–6:30 AM SGT):* +$${nightSurchargePrice}.00 SGD Included%0A` : "") +
         `--------------------------------%0A` +
@@ -513,12 +490,13 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
         }
         setIsRedirecting(false);
         if (createdBookingId) {
-          closeModal?.();
+          setIsRedirecting(true);
           router.push(
             `/booking-success?booking_id=${encodeURIComponent(createdBookingId)}&payment_type=paynow&amount=${totalFare}&payment_status=PENDING`
           );
           return;
         }
+        setIsRedirecting(false);
         setValidationError(
           "Unable to complete PayNow booking. Please retry or choose Card Checkout."
         );
@@ -1261,7 +1239,7 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
                   <Loader2 className="w-4 h-4 animate-spin text-[#C6A45A] shrink-0" />
                   <span>
                     {selectedPaymentMethod === "paynow"
-                      ? "Redirecting to PayNow..."
+                      ? "Confirming Booking..."
                       : "Redirecting to Stripe..."}
                   </span>
                 </>

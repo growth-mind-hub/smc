@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect } from "react";
+import { usePathname } from "next/navigation";
 import { useBookingModal } from "@/context/BookingContext";
 import CommonServiceSelectionModal from "./CommonServiceSelectionModal";
 import Step1Card from "./Step1Card";
@@ -9,11 +10,15 @@ import Step2Card from "./Step2Card";
 import Step3Card from "./Step3Card";
 
 export default function BookingModal() {
-  const { isModalOpen, step, closeModal } = useBookingModal();
+  const { isModalOpen, step, closeModal, openedPathname } = useBookingModal();
+  const pathname = usePathname();
+
+  const hasNavigatedAway =
+    isModalOpen && openedPathname !== null && pathname !== openedPathname;
 
   // Prevent background scroll when modal is open
   useEffect(() => {
-    if (isModalOpen) {
+    if (isModalOpen && !hasNavigatedAway) {
       document.body.style.overflow = "hidden";
     } else {
       document.body.style.overflow = "unset";
@@ -21,9 +26,9 @@ export default function BookingModal() {
     return () => {
       document.body.style.overflow = "unset";
     };
-  }, [isModalOpen]);
+  }, [isModalOpen, hasNavigatedAway]);
 
-  if (!isModalOpen) return null;
+  if (!isModalOpen || hasNavigatedAway) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-6 overflow-y-auto overscroll-contain">

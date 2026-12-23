@@ -89,6 +89,7 @@ interface BookingModalOptions {
 
 interface BookingContextType {
   isModalOpen: boolean;
+  openedPathname: string | null;
   step: number;
   bookingData: BookingData;
   vehicles: VehicleCard[];
@@ -149,6 +150,7 @@ const BookingContext = createContext<BookingContextType | undefined>(undefined);
 
 export function BookingModalProvider({ children }: { children: ReactNode }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [openedPathname, setOpenedPathname] = useState<string | null>(null);
   const [step, setStep] = useState(1);
   const [bookingData, setBookingData] = useState<BookingData>(defaultBookingData);
 
@@ -161,6 +163,7 @@ export function BookingModalProvider({ children }: { children: ReactNode }) {
     setQuoteError(null);
     setCheckoutError(null);
     setIsModalOpen(false);
+    setOpenedPathname(null);
     setStep(1);
   }, [pathname]);
 
@@ -363,11 +366,13 @@ export function BookingModalProvider({ children }: { children: ReactNode }) {
     setQuote(null);
     setQuoteError(null);
     setCheckoutError(null);
+    setOpenedPathname(pathname);
     setIsModalOpen(true);
   };
 
   const closeModal = () => {
     setIsModalOpen(false);
+    setOpenedPathname(null);
   };
 
   const updateBookingData = (data: Partial<BookingData>) => {
@@ -438,9 +443,6 @@ export function BookingModalProvider({ children }: { children: ReactNode }) {
     );
     const stopWithin2km = addOns.find((a) => a.code === "STOP_WITHIN_2KM");
     const stopOver2km = addOns.find((a) => a.code === "STOP_OVER_2KM");
-    const wheelchairAddOn = addOns.find(
-      (a) => a.code === "WHEELCHAIR" || a.name.toLowerCase().includes("wheelchair")
-    );
 
     if (bookingData.meetAndGreet) {
       list.push({ add_on_id: meetGreetAddOn?.id || 2, quantity: 1 });
@@ -461,12 +463,6 @@ export function BookingModalProvider({ children }: { children: ReactNode }) {
         list.push({ add_on_id: stopOver2km?.id || 5, quantity: stopsCount });
       }
       // >5km: requires special enquiry/quote, not billed as standard online add-on
-    }
-    if (
-      wheelchairAddOn &&
-      (bookingData.wheelchairAccessible || (bookingData.wheelchairCount && bookingData.wheelchairCount > 0))
-    ) {
-      list.push({ add_on_id: wheelchairAddOn.id, quantity: bookingData.wheelchairCount || 1 });
     }
 
     return list;
@@ -731,19 +727,11 @@ export function BookingModalProvider({ children }: { children: ReactNode }) {
     const stopOver2kmItem = addOns.find((a) => a.code === "STOP_OVER_2KM" || a.name.toLowerCase().includes("over 2km"));
     const stopOver2kmPrice = stopOver2kmItem ? stopOver2kmItem.price : 20;
 
-    const wheelchairItem = addOns.find(
-      (a) => a.code === "WHEELCHAIR" || a.name.toLowerCase().includes("wheelchair")
-    );
-    const wheelchairPrice = wheelchairItem ? Number(wheelchairItem.price || 0) : 0;
-
     if (bookingData.meetAndGreet) {
       addOnsAmt += meetGreetPrice;
     }
     if (bookingData.babySeat) {
       addOnsAmt += babySeatPrice * (bookingData.babySeatsCount || 1);
-    }
-    if (bookingData.wheelchairAccessible || (bookingData.wheelchairCount && bookingData.wheelchairCount > 0)) {
-      addOnsAmt += wheelchairPrice * (bookingData.wheelchairCount || 1);
     }
     const stops = bookingData.additionalStopsCount || bookingData.extraStopsWithin2km || 0;
     const stopTier = bookingData.additionalStopDistanceTier || "<2km";
@@ -767,6 +755,7 @@ export function BookingModalProvider({ children }: { children: ReactNode }) {
     <BookingContext.Provider
       value={{
         isModalOpen,
+        openedPathname,
         step,
         bookingData,
         vehicles,

@@ -9,7 +9,6 @@ import AddOnDropdown from "./AddOns/AddOnDropdown";
 import MeetAndGreetField from "./AddOns/MeetAndGreetField";
 import ChildSeatField from "./AddOns/ChildSeatField";
 import AdditionalStopField from "./AddOns/AdditionalStopField";
-import WheelchairField from "./AddOns/WheelchairField";
 import CustomDateTimePicker from "./CustomDateTimePicker";
 import {
   isNightOrEarlyMorningTime,
@@ -17,14 +16,13 @@ import {
   getSingaporeTime,
   isSameNightImmediateBooking,
 } from "@/utils/timeValidation";
-import { getRecommendedFleet } from "@/utils/recommendation";
 
 interface Step2CardProps {
   isModal?: boolean;
 }
 
 export default function Step2Card({ isModal = true }: Step2CardProps) {
-  const { bookingData, updateBookingData, setStep, closeModal, vehicles } = useBookingModal();
+  const { bookingData, updateBookingData, setStep, closeModal } = useBookingModal();
   const [isAddOnDropdownOpen, setIsAddOnDropdownOpen] = useState(false);
   const addOnContainerRef = React.useRef<HTMLDivElement>(null);
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
@@ -56,13 +54,12 @@ export default function Step2Card({ isModal = true }: Step2CardProps) {
   );
   const [selectedAddOnIds, setSelectedAddOnIds] = useState<string[]>(() => {
     if (bookingData.selectedAddOnIds && bookingData.selectedAddOnIds.length > 0) {
-      return bookingData.selectedAddOnIds;
+      return bookingData.selectedAddOnIds.filter((id) => id !== "wheelchair");
     }
     const list: string[] = [];
     if (bookingData.meetAndGreet) list.push("meet-greet");
     if (bookingData.babySeat) list.push("baby-seat");
     if (bookingData.additionalStopsCount || bookingData.extraStopsWithin2km) list.push("additional-stops");
-    if (bookingData.wheelchairAccessible || bookingData.wheelchairCount) list.push("wheelchair");
     return list;
   });
 
@@ -72,16 +69,15 @@ export default function Step2Card({ isModal = true }: Step2CardProps) {
     if (bookingData.meetAndGreet) list.push("meet-greet");
     if (bookingData.babySeat) list.push("baby-seat");
     if (bookingData.additionalStopsCount || bookingData.extraStopsWithin2km) list.push("additional-stops");
-    if (bookingData.wheelchairAccessible || bookingData.wheelchairCount) list.push("wheelchair");
-    setSelectedAddOnIds(bookingData.selectedAddOnIds || list);
+    setSelectedAddOnIds(
+      (bookingData.selectedAddOnIds || list).filter((id) => id !== "wheelchair")
+    );
   }, [
     bookingData.selectedAddOnIds,
     bookingData.meetAndGreet,
     bookingData.babySeat,
     bookingData.additionalStopsCount,
     bookingData.extraStopsWithin2km,
-    bookingData.wheelchairAccessible,
-    bookingData.wheelchairCount,
   ]);
 
   const handleToggleAddOn = (id: string) => {
@@ -100,23 +96,6 @@ export default function Step2Card({ isModal = true }: Step2CardProps) {
       } else if (id === "additional-stops") {
         updates.additionalStopsCount = bookingData.additionalStopsCount || 1;
         updates.extraStopsWithin2km = bookingData.extraStopsWithin2km || 1;
-      } else if (id === "wheelchair") {
-        const wcCount = bookingData.wheelchairCount || 1;
-        updates.wheelchairAccessible = true;
-        updates.wheelchairCount = wcCount;
-        const wcRec = getRecommendedFleet(
-          bookingData.passengers,
-          bookingData.luggage,
-          { ...bookingData, wheelchairAccessible: true, wheelchairCount: wcCount },
-          vehicles,
-          { isWheelchair: true }
-        );
-        if (wcRec.vehicleId != null) {
-          updates.vehicleId = wcRec.vehicleId;
-          updates.selectedFleet = wcRec.selectedFleet;
-          updates.selectedFleetSlug = wcRec.selectedFleetSlug;
-          updates.baseFare = wcRec.baseFare;
-        }
       }
       updateBookingData(updates);
       setIsAddOnDropdownOpen(false);
@@ -138,10 +117,6 @@ export default function Step2Card({ isModal = true }: Step2CardProps) {
       updates.extraStopsOver2km = 0;
       updates.additionalStopAddress = "";
       updates.additionalStopDistanceTier = "<2km";
-    } else if (id === "wheelchair") {
-      updates.wheelchairAccessible = false;
-      updates.wheelchairCount = 0;
-      updates.wheelchairRequirement = "";
     }
     updateBookingData(updates);
   };
@@ -329,18 +304,6 @@ export default function Step2Card({ isModal = true }: Step2CardProps) {
                     extraStopsOver2km: data.tier === "2-5km" ? data.stops : 0,
                     additionalStopAddress: data.address,
                     additionalStopDistanceTier: data.tier,
-                  });
-                }}
-              />
-            )}
-            {selectedAddOnIds.includes("wheelchair") && (
-              <WheelchairField
-                onRemove={() => handleRemoveAddOn("wheelchair")}
-                onChange={(data) => {
-                  updateBookingData({
-                    wheelchairAccessible: true,
-                    wheelchairCount: data.count,
-                    wheelchairRequirement: data.requirement,
                   });
                 }}
               />
