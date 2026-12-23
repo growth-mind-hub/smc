@@ -42,7 +42,7 @@ export default function CityTransferCard({ isModal = true }: CityTransferCardPro
       : [];
 
   const handlePaxChange = (newPax: number) => {
-    const val = Math.max(1, Math.min(13, newPax));
+    const val = Math.max(1, Math.min(20, newPax));
     const rec = getRecommendedFleet(val, bookingData.luggage, bookingData, vehicles);
     updateBookingData({
       passengers: val,

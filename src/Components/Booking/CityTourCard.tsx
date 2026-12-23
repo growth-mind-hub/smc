@@ -62,7 +62,7 @@ export default function CityTourCard({ isModal = true }: CityTourCardProps) {
 
   const handlePaxChange = (delta: number) => {
     const currentPax = bookingData.passengers ?? 1;
-    const newPax = Math.max(1, Math.min(13, currentPax + delta));
+    const newPax = Math.max(1, Math.min(20, currentPax + delta));
     syncTourAndRecommendation(tourDays, hoursPerDay, newPax, bookingData.luggage ?? 0);
   };
 

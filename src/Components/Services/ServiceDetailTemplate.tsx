@@ -7,6 +7,7 @@ import { ArrowLeft, ArrowRight, Check, ShieldCheck } from "lucide-react";
 import { useBookingModal } from "@/context/BookingContext";
 import { resolveSlugFromApiVehicle } from "@/lib/fleetResolver";
 import WhatsAppIcon from "@/Components/Shared/WhatsAppIcon";
+import ShowcaseCarousel from "@/Components/Shared/ShowcaseCarousel";
 import PrismicRichTextRenderer from "@/Components/Prismic/PrismicRichTextRenderer";
 import {
   DEFAULT_SERVICE_INCLUSIONS,
@@ -23,12 +24,15 @@ export interface ServiceDetail {
   heroDescription: string;
   heroDescriptionRichText?: any;
   paragraphsRichText?: any;
+  paragraphs?: string[];
   icon: string;
   tags: string[];
   inclusions: string[];
   pricing: { vehicle: string; rate: string }[];
   faqs: { question: string; answer: string }[];
   fleetPlateNumbers?: string[];
+  featuredImageUrl?: string;
+  galleryImages?: string[];
 }
 
 export default function ServiceDetailTemplate({ service }: { service: ServiceDetail }) {
@@ -132,6 +136,27 @@ export default function ServiceDetailTemplate({ service }: { service: ServiceDet
       (block: any) => (typeof block?.text === "string" && block.text.trim().length > 0) || block?.type === "image"
     );
 
+  const hasValidParagraphsRichText =
+    Array.isArray(service?.paragraphsRichText) &&
+    service.paragraphsRichText.length > 0 &&
+    service.paragraphsRichText.some(
+      (block: any) => (typeof block?.text === "string" && block.text.trim().length > 0) || block?.type === "image"
+    );
+
+  const fallbackParagraphs =
+    Array.isArray(service?.paragraphs) && service.paragraphs.length > 0
+      ? service.paragraphs.filter((p) => typeof p === "string" && p.trim().length > 0)
+      : [];
+
+  const resolvedGalleryImages = React.useMemo(() => {
+    const merged = [
+      ...(service?.featuredImageUrl ? [service.featuredImageUrl] : []),
+      ...(service?.galleryImages || []),
+    ].filter((u): u is string => typeof u === "string" && u.trim().length > 0);
+    const unique = Array.from(new Set(merged));
+    return unique.length > 0 ? unique : ["/images/Home/Hero_tab.png"];
+  }, [service?.featuredImageUrl, service?.galleryImages]);
+
   return (
     <div className="w-full flex flex-col bg-white">
       {/* 1. Hero Banner */}
@@ -139,9 +164,10 @@ export default function ServiceDetailTemplate({ service }: { service: ServiceDet
         {/* Background Image & Overlay */}
         <div className="absolute inset-0 z-0">
           <Image
-            src="/images/Home/Hero_tab.png"
+            src={resolvedGalleryImages[0]}
             alt={service?.title || "Singapore Maxi Cab Service"}
             fill
+            unoptimized
             priority
             sizes="100vw"
             className="object-cover object-center opacity-40"
@@ -188,17 +214,6 @@ export default function ServiceDetailTemplate({ service }: { service: ServiceDet
               </p>
             )}
 
-            {/* Prismic Service Paragraphs (temporarily commented out — uncomment when ready to display)
-            {Array.isArray(service?.paragraphsRichText) && service.paragraphsRichText.length > 0 && (
-              <div className="text-sm sm:text-base text-white/85 leading-relaxed max-w-2xl font-normal">
-                <PrismicRichTextRenderer
-                  document={service.paragraphsRichText}
-                  ParaclassName="!text-white/85 !text-sm sm:!text-base"
-                />
-              </div>
-            )}
-            */}
-
             {/* Action Buttons */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 pt-3 sm:pt-4 w-full sm:w-auto">
               <button
@@ -222,8 +237,59 @@ export default function ServiceDetailTemplate({ service }: { service: ServiceDet
         </div>
       </section>
 
-      {/* 2. Main Content: What's Included & Pricing Table */}
+      {/* 2. Main Content: Showcase Carousel & Service Overview + What's Included & Pricing Table */}
       <section className="py-12 sm:py-20 px-4 sm:px-8 lg:px-12 max-w-[1440px] mx-auto w-full flex flex-col gap-12 sm:gap-16">
+        {/* Service Showcase Images (Single static if 1 image, auto-scrolling carousel if 2+) + Service Overview */}
+        <div
+          className={`grid grid-cols-1 ${
+            hasValidParagraphsRichText || fallbackParagraphs.length > 0
+              ? "lg:grid-cols-2 items-stretch"
+              : ""
+          } gap-8 lg:gap-12`}
+        >
+          <ShowcaseCarousel
+            images={resolvedGalleryImages}
+            alt={service?.title || "Singapore Maxi Cab Service"}
+            fallbackSrc="/images/Home/Hero_tab.png"
+            resetKey={service?.slug || service?.id}
+            prevAriaLabel="Previous service image"
+            nextAriaLabel="Next service image"
+          />
+
+          {(hasValidParagraphsRichText || fallbackParagraphs.length > 0) && (
+            <div className="w-full rounded-2xl bg-[#F9F8F5] border border-[#E9ECEF] p-6 sm:p-8 lg:p-10 flex flex-col justify-center gap-3 sm:gap-4 shadow-2xs">
+              <div className="flex flex-col gap-1">
+                <span className="text-xs font-bold text-[#C6A45A] uppercase tracking-widest font-manrope">
+                  Service Overview
+                </span>
+                <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold text-[#071E3B] font-manrope">
+                  About {service?.title || "This Service"}
+                </h2>
+              </div>
+
+              {hasValidParagraphsRichText ? (
+                <div className="max-w-4xl">
+                  <PrismicRichTextRenderer
+                    document={service.paragraphsRichText}
+                    ParaclassName="!text-[#475467] !text-sm sm:!text-base !leading-relaxed"
+                  />
+                </div>
+              ) : (
+                <div className="flex flex-col gap-3 max-w-4xl">
+                  {fallbackParagraphs.map((para, idx) => (
+                    <p
+                      key={idx}
+                      className="text-sm sm:text-base font-normal font-manrope text-[#475467] leading-relaxed"
+                    >
+                      {para}
+                    </p>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-start">
           {/* Left Column: What's Included */}
           <div className="flex flex-col gap-4 sm:gap-6">

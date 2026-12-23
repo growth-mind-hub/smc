@@ -21,6 +21,7 @@ export interface NormalizedService {
   heroDescription: string;
   heroDescriptionRichText?: any;
   paragraphsRichText?: any;
+  paragraphs?: string[];
   icon: string;
   tags: string[];
   inclusions: string[];
@@ -31,6 +32,7 @@ export interface NormalizedService {
   displayOrder: number;
   isFeatured: boolean;
   featuredImageUrl?: string;
+  galleryImages?: string[];
   metaTitle?: string;
   metaDescription?: string;
   metaKeywords?: string;
@@ -124,6 +126,12 @@ export function getLocalServices(): NormalizedService[] {
     heroDescription: s.heroDescription || s.shortDescription || "",
     heroDescriptionRichText: null,
     paragraphsRichText: null,
+    paragraphs: Array.isArray((s as any).paragraphs) && (s as any).paragraphs.length > 0
+      ? (s as any).paragraphs
+      : [
+          s.heroDescription || s.shortDescription || "",
+          "Every trip includes a licensed English-fluent chauffeur, fixed flat pricing with zero surge fees, and 24/7 Singapore dispatch coordination via WhatsApp.",
+        ].filter(Boolean),
     icon: normalizeServiceIcon(s.icon),
     tags: Array.isArray(s.tags) ? s.tags : [],
     inclusions: Array.isArray(s.inclusions) && s.inclusions.length > 0 ? s.inclusions : DEFAULT_SERVICE_INCLUSIONS,
@@ -134,6 +142,7 @@ export function getLocalServices(): NormalizedService[] {
     displayOrder: idx + 1,
     isFeatured: idx < 4,
     featuredImageUrl: "",
+    galleryImages: [],
     metaTitle: (s as any).metaTitle || `${s.title} | Singapore Maxicabs Chauffeur & Charter`,
     metaDescription: (s as any).metaDescription || s.heroDescription || s.shortDescription || "",
     metaKeywords: (s as any).metaKeywords || undefined,
@@ -167,7 +176,23 @@ function mapPrismicService(doc: any): NormalizedService {
   const displayOrder = !isNaN(parsedOrder) && parsedOrder > 0 ? Math.floor(parsedOrder) : 99;
 
   const isFeatured = Boolean(doc.data?.is_featured);
-  const featuredImageUrl = doc.data?.featured_image?.url || "";
+  const featuredImageUrl =
+    typeof doc.data?.featured_image?.url === "string"
+      ? doc.data.featured_image.url.trim()
+      : "";
+
+  const rawGallery = doc.data?.gallery;
+  const galleryList = Array.isArray(rawGallery)
+    ? rawGallery
+        .map((item: any) =>
+          typeof item?.image?.url === "string" ? item.image.url.trim() : ""
+        )
+        .filter((url: string) => url.length > 0)
+    : [];
+
+  const galleryImages = Array.from(
+    new Set([featuredImageUrl, ...galleryList].filter((url) => url.length > 0))
+  );
 
   // Highlights from Prismic (filter out blanks)
   const rawHighlights = doc.data?.highlights;
@@ -230,6 +255,15 @@ function mapPrismicService(doc: any): NormalizedService {
     heroDescription ||
     shortDescription;
 
+  const docParagraphs = doc.data?.paragraphs;
+  const fallbackParagraphs =
+    localMatch && Array.isArray((localMatch as any).paragraphs) && (localMatch as any).paragraphs.length > 0
+      ? ((localMatch as any).paragraphs as string[])
+      : [
+          heroDescription,
+          "Every journey is backed by our licensed Singapore chauffeurs, spacious sanitized vehicles, and guaranteed fixed flat rates with ERP tolls included.",
+        ].filter(Boolean);
+
   return {
     id: String(doc.id || slug),
     slug,
@@ -238,7 +272,8 @@ function mapPrismicService(doc: any): NormalizedService {
     shortDescription,
     heroDescription,
     heroDescriptionRichText: doc.data?.hero_description || null,
-    paragraphsRichText: doc.data?.paragraphs || null,
+    paragraphsRichText: docParagraphs || null,
+    paragraphs: fallbackParagraphs,
     icon,
     tags,
     inclusions,
@@ -249,6 +284,7 @@ function mapPrismicService(doc: any): NormalizedService {
     displayOrder,
     isFeatured,
     featuredImageUrl,
+    galleryImages,
     metaTitle,
     metaDescription,
   };

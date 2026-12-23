@@ -11,11 +11,11 @@ import WhatsAppIcon from "@/Components/Shared/WhatsAppIcon";
 export default function HeroSection() {
   return (
     <section className="relative w-full bg-[#0B2A4A] overflow-hidden py-10 sm:py-20 lg:py-24 px-4 sm:px-8 lg:px-12">
-      {/* Background Image from Figma */}
+      {/* Background Image */}
       <div className="absolute inset-0 z-0">
         <Image
-          src="/images/Home/hero-image.png"
-          alt="Singapore Maxi Cab Chauffeur Service"
+          src="/images/Home/hero-mercedes.webp"
+          alt="Singapore Maxi Cab Mercedes Chauffeur Service"
           fill
           priority
           sizes="100vw"

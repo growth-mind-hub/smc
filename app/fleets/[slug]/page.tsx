@@ -39,15 +39,26 @@ export async function generateMetadata({ params }: FleetPageProps): Promise<Meta
     };
   }
 
+  const customMetaTitle = vehicle.metaTitle?.trim();
+  const customMetaDesc = vehicle.metaDescription?.trim();
+  const customMetaKeywords = vehicle.metaKeywords?.trim();
+
+  const resolvedTitle = customMetaTitle || `${vehicle.name} | Flat Rates & Specs`;
+  const resolvedDescription =
+    customMetaDesc || vehicle.heroDescription || vehicle.description;
+  const resolvedOgTitle = customMetaTitle || `${vehicle.name} | Fixed Flat Rates Singapore Maxicabs`;
+  const hasBrandInTitle = resolvedTitle.toLowerCase().includes("singapore maxicab");
+
   return {
-    title: `${vehicle.name} | Flat Rates & Specs`,
-    description: vehicle.heroDescription || vehicle.description,
+    title: hasBrandInTitle ? { absolute: resolvedTitle } : resolvedTitle,
+    description: resolvedDescription,
+    ...(customMetaKeywords ? { keywords: customMetaKeywords } : {}),
     alternates: {
       canonical: `https://www.singaporemaxicabs.com.sg/fleets/${vehicle.slug}`,
     },
     openGraph: {
-      title: `${vehicle.name} | Fixed Flat Rates Singapore Maxicabs`,
-      description: vehicle.heroDescription || vehicle.description,
+      title: resolvedOgTitle,
+      description: resolvedDescription,
       url: `https://www.singaporemaxicabs.com.sg/fleets/${vehicle.slug}`,
       siteName: "Singapore Maxicabs",
       images: [
@@ -63,8 +74,8 @@ export async function generateMetadata({ params }: FleetPageProps): Promise<Meta
     },
     twitter: {
       card: "summary_large_image",
-      title: `${vehicle.name} | Singapore Maxicabs`,
-      description: vehicle.heroDescription || vehicle.description,
+      title: resolvedOgTitle,
+      description: resolvedDescription,
       images: [vehicle.image || "/images/Home/hero-image.png"],
     },
   };

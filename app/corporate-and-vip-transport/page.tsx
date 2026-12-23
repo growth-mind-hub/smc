@@ -17,6 +17,7 @@ import {
   Mail,
 } from "lucide-react";
 import WhatsAppIcon from "@/Components/Shared/WhatsAppIcon";
+import TrustedClientsSection from "@/Components/Corporate/TrustedClientsSection";
 import { useBookingModal } from "@/context/BookingContext";
 
 export default function CorporatePage() {
@@ -295,6 +296,9 @@ export default function CorporatePage() {
             ))}
           </div>
         </div>
+
+        {/* 3b. Corporate & Institutional Clients */}
+        <TrustedClientsSection />
 
         {/* 4. VIP Lounge Highlight Card */}
         <div className="w-full rounded-3xl bg-[#071E3B] text-white p-6 sm:p-12 lg:p-14 shadow-2xl flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 sm:gap-8 relative overflow-hidden">

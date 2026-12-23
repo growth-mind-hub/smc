@@ -14,16 +14,18 @@ interface PaymentSuccessCardProps {
   amount?: number | string;
   currency?: string;
   paymentType?: "paynow" | "stripe" | string;
+  paymentStatus?: string;
   className?: string;
 }
 
 export default function PaymentSuccessCard({
-  title = "Booking & Payment Confirmed",
+  title,
   bookingId,
   customerName,
   amount,
   currency = "SGD",
   paymentType,
+  paymentStatus,
   className = "",
 }: PaymentSuccessCardProps) {
   const { bookingData, resetBooking } = useBookingModal();
@@ -106,10 +108,19 @@ export default function PaymentSuccessCard({
     resolvedPaymentType.toLowerCase().includes("paynow") ||
     resolvedPaymentType.toLowerCase().includes("sgqr");
 
+  const isPendingCollection =
+    isPayNow || (paymentStatus || "").toUpperCase() === "PENDING";
+
+  const headingTitle =
+    title ||
+    (isPendingCollection ? "Booking Request Received" : "Booking & Payment Confirmed");
+
   const paymentLabel = isPayNow ? "PayNow (SGQR)" : "Stripe (Card / Digital Wallet)";
 
   const whatsappMessage = encodeURIComponent(
-    `Hi Singapore Maxicabs! I just completed my ${isPayNow ? "PayNow" : "Stripe"} payment for Booking ID: ${displayBookingId} (${displayName}). Could you please share the driver dispatch details when ready? Thank you!`
+    isPendingCollection
+      ? `Hi Singapore Maxicabs! My booking request (${displayBookingId}) for ${displayName} has been submitted with PayNow. Could you please share the official PayNow QR for payment collection and driver dispatch? Thank you!`
+      : `Hi Singapore Maxicabs! I just completed my Stripe payment for Booking ID: ${displayBookingId} (${displayName}). Could you please share the driver dispatch details when ready? Thank you!`
   );
   const whatsappUrl = `https://wa.me/6588006006?text=${whatsappMessage}`;
 
@@ -118,23 +129,45 @@ export default function PaymentSuccessCard({
       className={`w-full max-w-[633px] p-6 sm:p-10 bg-white rounded-2xl shadow-[0px_4px_24px_rgba(0,0,0,0.06)] border border-[#E9ECEF] flex flex-col justify-start items-center overflow-hidden transition-all duration-200 selection:bg-[#C6A45A] selection:text-[#071E3B] ${className}`}
     >
       <div className="w-full py-2 sm:py-4 flex flex-col justify-start items-center gap-6 sm:gap-7">
-        {/* Success Icon Circle */}
-        <div className="w-20 h-20 rounded-full bg-[#E8F8EE] border border-[#22C55E]/30 flex items-center justify-center text-[#16803C] shadow-xs shrink-0 animate-in fade-in zoom-in duration-300">
-          <div className="w-12 h-12 rounded-full bg-emerald-100/70 flex items-center justify-center">
-            <CheckCircle2 className="w-8 h-8 stroke-[2.5] text-[#16803C]" />
+        {/* Status Icon Circle */}
+        <div
+          className={`w-20 h-20 rounded-full flex items-center justify-center shadow-xs shrink-0 animate-in fade-in zoom-in duration-300 border ${
+            isPendingCollection
+              ? "bg-[#FFF8E7] border-[#C6A45A]/40 text-[#8A5A00]"
+              : "bg-[#E8F8EE] border-[#22C55E]/30 text-[#16803C]"
+          }`}
+        >
+          <div
+            className={`w-12 h-12 rounded-full flex items-center justify-center ${
+              isPendingCollection ? "bg-[#F4EAD1]" : "bg-emerald-100/70"
+            }`}
+          >
+            <CheckCircle2
+              className={`w-8 h-8 stroke-[2.5] ${
+                isPendingCollection ? "text-[#C6A45A]" : "text-[#16803C]"
+              }`}
+            />
           </div>
         </div>
 
         {/* Title & Description */}
         <div className="w-full max-w-md flex flex-col items-center text-center gap-2">
           <span className="text-[#C6A45A] text-xs font-bold font-manrope uppercase tracking-widest">
-            PAYMENT SUCCESSFUL
+            {isPendingCollection ? "BOOKING REQUEST RECEIVED" : "PAYMENT SUCCESSFUL"}
           </span>
           <h2 className="text-2xl sm:text-3xl font-bold text-[#071E3B] font-manrope tracking-tight leading-tight">
-            {title}
+            {headingTitle}
           </h2>
           <p className="text-sm sm:text-base text-[#5F6B7A] font-normal font-manrope leading-relaxed">
-            Thank you, <span className="font-semibold text-[#071E3B]">{displayName}</span>! Your payment was processed securely via {paymentLabel}. A driver will be assigned and dispatch confirmation sent via WhatsApp.
+            {isPendingCollection ? (
+              <>
+                Thank you, <span className="font-semibold text-[#071E3B]">{displayName}</span>! Your booking request has been received by our team. No payment has been collected yet — our operations team will share our official PayNow QR and collect payment directly via WhatsApp.
+              </>
+            ) : (
+              <>
+                Thank you, <span className="font-semibold text-[#071E3B]">{displayName}</span>! Your payment was processed securely via {paymentLabel}. A driver will be assigned and dispatch confirmation sent via WhatsApp.
+              </>
+            )}
           </p>
         </div>
 
@@ -213,7 +246,7 @@ export default function PaymentSuccessCard({
 
           {resolvedAmount && (
             <div className="flex justify-between items-center pt-2 border-t border-[#C6A45A]/20 text-[#8A5A00] font-bold text-sm">
-              <span>Amount Paid</span>
+              <span>{isPendingCollection ? "Total Payable (PayNow)" : "Amount Paid"}</span>
               <span>${resolvedAmount}.00 {currency}</span>
             </div>
           )}

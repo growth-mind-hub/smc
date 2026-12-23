@@ -52,7 +52,7 @@ export default function HourlyCharterCard({ isModal = true }: HourlyCharterCardP
       : [];
 
   const handlePaxChange = (newPax: number) => {
-    const val = Math.max(1, Math.min(13, newPax));
+    const val = Math.max(1, Math.min(20, newPax));
     const rec = getRecommendedFleet(val, bookingData.luggage, "Hourly Charter", vehicles);
     updateBookingData({
       passengers: val,

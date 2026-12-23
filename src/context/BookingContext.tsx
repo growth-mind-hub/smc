@@ -401,6 +401,29 @@ export function BookingModalProvider({ children }: { children: ReactNode }) {
     setQuoteError(null);
     setCheckoutError(null);
     setStep(1);
+    if (typeof window !== "undefined") {
+      try {
+        [
+          "last_booking_id",
+          "last_booking_amount",
+          "last_booking_currency",
+          "last_payment_method",
+          "last_booking_payment_status",
+          "last_booking_date",
+          "last_booking_time",
+          "last_booking_fleet",
+          "last_booking_pickup",
+          "last_booking_dropoff",
+          "last_booking_pax",
+          "last_booking_bags",
+          "last_booking_customer",
+          "stripe_checkout_pending",
+          "stripe_pending_booking_id",
+          "stripe_checkout_ts",
+          "stripe_payment_verified",
+        ].forEach((k) => sessionStorage.removeItem(k));
+      } catch {}
+    }
   };
 
   // Helper to build Add-On Selections for API
@@ -626,18 +649,36 @@ export function BookingModalProvider({ children }: { children: ReactNode }) {
         updateBookingData({ bookingId: response.booking_id });
         if (typeof window !== "undefined") {
           try {
+            const isStripeRedirect = Boolean(
+              "stripe_checkout_url" in response && response.stripe_checkout_url
+            );
             sessionStorage.setItem("last_booking_id", response.booking_id || "");
             sessionStorage.setItem("last_booking_amount", String(response.amount || ""));
             sessionStorage.setItem("last_booking_currency", response.currency || "SGD");
             sessionStorage.setItem("last_payment_method", paymentType || "stripe");
+            sessionStorage.setItem(
+              "last_booking_payment_status",
+              ("payment_status" in response && response.payment_status) || "PENDING"
+            );
             sessionStorage.setItem("last_booking_date", bookingData.pickupDate || "");
             sessionStorage.setItem("last_booking_time", bookingData.pickupTime || "");
             sessionStorage.setItem("last_booking_fleet", bookingData.selectedFleet || "");
             sessionStorage.setItem("last_booking_pickup", bookingData.pickup || "");
             sessionStorage.setItem("last_booking_dropoff", bookingData.dropoff || "");
-            sessionStorage.setItem("last_booking_pax", String(bookingData.passengers || 7));
-            sessionStorage.setItem("last_booking_bags", String(bookingData.luggage || 5));
+            sessionStorage.setItem("last_booking_pax", String(bookingData.passengers ?? 1));
+            sessionStorage.setItem("last_booking_bags", String(bookingData.luggage ?? 0));
             sessionStorage.setItem("last_booking_customer", bookingData.name || "");
+
+            if (isStripeRedirect) {
+              sessionStorage.setItem("stripe_checkout_pending", "1");
+              sessionStorage.setItem("stripe_pending_booking_id", response.booking_id || "");
+              sessionStorage.setItem("stripe_checkout_ts", String(Date.now()));
+              sessionStorage.removeItem("stripe_payment_verified");
+            } else {
+              sessionStorage.removeItem("stripe_checkout_pending");
+              sessionStorage.removeItem("stripe_pending_booking_id");
+              sessionStorage.removeItem("stripe_checkout_ts");
+            }
           } catch {}
         }
       }

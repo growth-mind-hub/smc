@@ -40,7 +40,7 @@ export default function AirportTransferCard({ isModal = true }: AirportTransferC
       : [];
 
   const handlePaxChange = (newPax: number) => {
-    const val = Math.max(1, Math.min(13, newPax));
+    const val = Math.max(1, Math.min(20, newPax));
     const rec = getRecommendedFleet(val, bookingData.luggage, bookingData, vehicles);
     updateBookingData({
       passengers: val,
@@ -144,8 +144,8 @@ export default function AirportTransferCard({ isModal = true }: AirportTransferC
               >
                 <Info className="w-3.5 h-3.5" />
                 {showTooltip && (
-                  <div className="absolute left-0 bottom-full mb-1.5 w-60 p-2.5 bg-[#071E3B] text-white text-xs rounded-lg shadow-xl z-30 font-normal leading-relaxed">
-                    Personalized chauffeur holding your name banner at Arrival Hall with 60-min flight buffer.
+                  <div className="absolute left-0 bottom-full mb-1.5 w-72 p-3 bg-[#071E3B] text-white text-xs rounded-lg shadow-xl z-30 font-normal leading-relaxed">
+                    Your chauffeur will welcome you at the Arrival Hall with a personalised name sign. The service includes 60 minutes of complimentary waiting time upon actual flight landing on that day.
                   </div>
                 )}
               </div>

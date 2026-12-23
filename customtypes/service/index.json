@@ -59,6 +59,21 @@
         },
         "type": "Image"
       },
+      "gallery": {
+        "config": {
+          "fields": {
+            "image": {
+              "config": {
+                "label": "Gallery Image",
+                "thumbnails": []
+              },
+              "type": "Image"
+            }
+          },
+          "label": "Service Gallery Images"
+        },
+        "type": "Group"
+      },
       "icon_name": {
         "config": {
           "label": "Icon Key",

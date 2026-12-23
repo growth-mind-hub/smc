@@ -35,7 +35,10 @@ export async function generateMetadata({ params }: ServicePageProps): Promise<Me
   const pageDescription =
     service.metaDescription || service.heroDescription || service.shortDescription;
   const pageUrl = `https://www.singaporemaxicabs.com.sg/services/${service.slug}`;
-  const pageImage = service.featuredImageUrl || "/images/Home/hero-image.png";
+  const pageImage =
+    service.featuredImageUrl ||
+    service.galleryImages?.[0] ||
+    "/images/Home/hero-image.png";
 
   return {
     title: pageTitle,

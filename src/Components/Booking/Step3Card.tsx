@@ -89,6 +89,7 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
   const [isSuccess, setIsSuccess] = useState(false);
   const [confirmedBookingId, setConfirmedBookingId] = useState<string | null>(null);
   const [isRedirecting, setIsRedirecting] = useState(false);
+  const [stripeCancelledNotice, setStripeCancelledNotice] = useState<string | null>(null);
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<"paynow" | "stripe">("paynow");
   const [validationError, setValidationError] = useState<string | null>(null);
 
@@ -103,24 +104,47 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
     isPickupInPastSGT(bookingData.pickupDate, bookingData.pickupTime);
   const router = useRouter();
 
-  // Reset redirecting state when returning from Stripe (browser Back, BFCache, or tab focus)
+  // Reset redirecting state and detect incomplete/cancelled Stripe return (browser Back, BFCache, or focus)
   useEffect(() => {
-    const handleReset = () => {
+    const checkPendingStripeReturn = (forceCheck = false) => {
       setIsRedirecting(false);
+      if (typeof window === "undefined") return;
+      try {
+        const pending = sessionStorage.getItem("stripe_checkout_pending");
+        const ts = Number(sessionStorage.getItem("stripe_checkout_ts") || 0);
+        if (pending === "1" && (forceCheck || Date.now() - ts > 1200)) {
+          sessionStorage.removeItem("stripe_checkout_pending");
+          sessionStorage.removeItem("stripe_pending_booking_id");
+          sessionStorage.removeItem("stripe_checkout_ts");
+          sessionStorage.removeItem("last_booking_id");
+          setStripeCancelledNotice(
+            "Stripe card checkout was cancelled or interrupted before payment completion. No payment was taken — you can retry payment or switch to PayNow below."
+          );
+        }
+      } catch {}
     };
 
-    window.addEventListener("pageshow", handleReset);
-    window.addEventListener("focus", handleReset);
+    checkPendingStripeReturn(false);
+
+    const handlePageShow = (e: PageTransitionEvent) => {
+      checkPendingStripeReturn(Boolean(e.persisted));
+    };
+    const handleFocus = () => {
+      checkPendingStripeReturn(false);
+    };
     const handleVisibility = () => {
       if (document.visibilityState === "visible") {
-        setIsRedirecting(false);
+        checkPendingStripeReturn(false);
       }
     };
+
+    window.addEventListener("pageshow", handlePageShow);
+    window.addEventListener("focus", handleFocus);
     document.addEventListener("visibilitychange", handleVisibility);
 
     return () => {
-      window.removeEventListener("pageshow", handleReset);
-      window.removeEventListener("focus", handleReset);
+      window.removeEventListener("pageshow", handlePageShow);
+      window.removeEventListener("focus", handleFocus);
       document.removeEventListener("visibilitychange", handleVisibility);
     };
   }, []);
@@ -491,7 +515,7 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
         if (createdBookingId) {
           closeModal?.();
           router.push(
-            `/booking-success?booking_id=${encodeURIComponent(createdBookingId)}&payment_type=paynow&amount=${totalFare}`
+            `/booking-success?booking_id=${encodeURIComponent(createdBookingId)}&payment_type=paynow&amount=${totalFare}&payment_status=PENDING`
           );
           return;
         }
@@ -548,18 +572,21 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
           </button>
         )}
 
-        {/* Process Icon Circle */}
+        {/* Request Received Icon Circle */}
         <div className="w-20 h-20 bg-[#FFF8E7] rounded-full flex items-center justify-center text-[#8A5A00] shrink-0 border border-[#C6A45A]/40">
           <CheckCircle2 className="w-10 h-10 stroke-[2.5] text-[#C6A45A]" />
         </div>
 
         {/* Title & Description */}
         <div className="flex flex-col items-center gap-2 max-w-sm">
+          <span className="px-2.5 py-0.5 rounded-full bg-[#FFF8E7] border border-[#C6A45A]/40 text-[#8A5A00] text-[10px] font-extrabold uppercase tracking-wider font-manrope">
+            Booking Created · Payment Pending
+          </span>
           <h3 className="text-2xl sm:text-3xl font-bold text-[#071E3B] font-manrope">
-            Booking In Process
+            Booking Request Received
           </h3>
           <p className="text-sm sm:text-base text-[#5F6B7A] font-manrope leading-relaxed">
-            Thank you, <span className="font-semibold text-[#071E3B]">{bookingData.name || "Valued Customer"}</span>! Your booking request is currently in process. Our operations team will confirm driver assignment with you shortly via WhatsApp.
+            Thank you, <span className="font-semibold text-[#071E3B]">{bookingData.name || "Valued Customer"}</span>! Your booking request has been received by our team. No online payment has been collected yet — our operations team will confirm driver dispatch and collect payment directly via WhatsApp.
           </p>
         </div>
 
@@ -596,7 +623,7 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
             </div>
           )}
           <div className="flex justify-between font-bold pt-2 border-t border-[#C6A45A]/20 text-[#8A5A00] text-sm">
-            <span>Guaranteed Final Tariff:</span>
+            <span>Payable Tariff (To Be Collected):</span>
             <span>${totalFare}.00 SGD NETT</span>
           </div>
         </div>
@@ -657,6 +684,24 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
           Review Your Journey
         </div>
       </div>
+
+      {/* Stripe Cancelled / Back Notice */}
+      {stripeCancelledNotice && (
+        <div className="self-stretch p-3.5 bg-amber-50 rounded-xl border border-amber-300 flex items-start justify-between gap-3 text-amber-900 text-xs font-manrope animate-in fade-in">
+          <div className="flex items-start gap-2 min-w-0">
+            <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+            <span className="font-medium leading-relaxed">{stripeCancelledNotice}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setStripeCancelledNotice(null)}
+            className="text-amber-700 hover:text-amber-950 font-bold text-xs shrink-0 cursor-pointer"
+            aria-label="Dismiss notice"
+          >
+            ✕
+          </button>
+        </div>
+      )}
 
       {/* Validation Alert if passenger details or schedule are invalid/past */}
       {(validationError || hasPastSchedule) && (
@@ -1114,7 +1159,7 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
                 </div>
               </div>
               <p className="text-[11px] text-[#5F6B7A] font-manrope leading-snug">
-                Instant PayNow SGQR &amp; booking confirmation with zero processing fees.
+                Booking request sent to our team. Official PayNow QR shared via WhatsApp for direct payment collection.
               </p>
               <div className="text-[10px] text-emerald-700 font-bold font-manrope flex items-center gap-1">
                 <ShieldCheck className="w-3 h-3 text-emerald-600" />
