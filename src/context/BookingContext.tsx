@@ -158,13 +158,29 @@ export function BookingModalProvider({ children }: { children: ReactNode }) {
 
   // Reset booking data, quotation, and close modal when route changes
   useEffect(() => {
-    setBookingData(defaultBookingData);
+    setBookingData((prev) => {
+      const base = { ...defaultBookingData };
+      if (vehicles.length > 0) {
+        const rec = getRecommendedFleet(
+          base.passengers,
+          base.luggage,
+          base,
+          vehicles
+        );
+        return {
+          ...base,
+          ...(rec.vehicleId != null ? rec : {}),
+        };
+      }
+      return prev.vehicleId != null && vehicles.length === 0 ? prev : base;
+    });
     setQuote(null);
     setQuoteError(null);
     setCheckoutError(null);
     setIsModalOpen(false);
     setOpenedPathname(null);
     setStep(1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
 
   // Live Catalog State from API
@@ -226,14 +242,25 @@ export function BookingModalProvider({ children }: { children: ReactNode }) {
           if (activeList.length > 0) {
             setBookingData((prev) => {
               if (prev.vehicleId != null && prev.selectedFleet) return prev;
-              const fit =
-                activeList.find(
-                  (v) =>
-                    (v.passengerCapacity ?? 0) >= (prev.passengers || 1) &&
-                    (v.luggageCapacity ?? 0) >= (prev.luggage || 0)
-                ) || activeList[0];
+              const rec = getRecommendedFleet(
+                prev.passengers || 7,
+                prev.luggage || 5,
+                prev,
+                liveList
+              );
+              if (rec.vehicleId != null) {
+                return {
+                  ...prev,
+                  ...rec,
+                };
+              }
+              const fit = activeList[0];
               const slug = resolveSlugFromApiVehicle(fit);
-              const fare = getVehicleFareForBooking(fit, prev, servicesRes.status === "fulfilled" ? servicesRes.value.services : undefined);
+              const fare = getVehicleFareForBooking(
+                fit,
+                prev,
+                servicesRes.status === "fulfilled" ? servicesRes.value.services : undefined
+              );
               return {
                 ...prev,
                 vehicleId: fit.id,
@@ -271,38 +298,44 @@ export function BookingModalProvider({ children }: { children: ReactNode }) {
         bookingData.luggage || 5
       );
       if (res && res.data && res.data.length > 0) {
-        setVehicles(res.data);
-        if (res.recommendation && res.recommendation.vehicle_id) {
-          const recommendedVehicle = res.data.find(
-            (v) => v.id === res.recommendation?.vehicle_id
+        const cleanData = res.data.filter(
+          (v) => !(v.name || "").toLowerCase().includes("test")
+        );
+        setVehicles(cleanData);
+        const recId = res.recommendation?.vehicle_id;
+        const recommendedVehicle =
+          (recId != null ? cleanData.find((v) => v.id === recId) : undefined) ||
+          cleanData.find((v) => v.recommendation === true);
+
+        const currentCap = bookingData.passengers || 7;
+        const currentLug = bookingData.luggage || 5;
+
+        if (
+          recommendedVehicle &&
+          (recommendedVehicle.passengerCapacity ?? 0) >= currentCap &&
+          (recommendedVehicle.luggageCapacity ?? 0) >= currentLug
+        ) {
+          const slug = resolveSlugFromApiVehicle(recommendedVehicle);
+          const fare = getVehicleFareForBooking(recommendedVehicle, bookingData, services);
+          setBookingData((prev) => ({
+            ...prev,
+            vehicleId: recommendedVehicle.id,
+            selectedFleet: recommendedVehicle.name,
+            selectedFleetSlug: slug,
+            baseFare: fare,
+          }));
+        } else {
+          const rec = getRecommendedFleet(
+            currentCap,
+            currentLug,
+            bookingData,
+            cleanData
           );
-          if (recommendedVehicle) {
-            const currentCap = bookingData.passengers || 7;
-            const currentLug = bookingData.luggage || 5;
-            // If current vehicle is under-capacity for the passenger/luggage count, auto-upgrade
-            if (
-              (recommendedVehicle.passengerCapacity ?? 7) >= currentCap &&
-              (recommendedVehicle.luggageCapacity ?? 5) >= currentLug
-            ) {
-              const slug =
-                recommendedVehicle.passengerCapacity === 6
-                  ? "6-seater"
-                  : recommendedVehicle.passengerCapacity === 7
-                  ? "7-seater"
-                  : recommendedVehicle.passengerCapacity === 9
-                  ? "9-seater"
-                  : recommendedVehicle.passengerCapacity === 13
-                  ? "13-seater"
-                  : `vehicle-${recommendedVehicle.id}`;
-              const fare = getVehicleFareForBooking(recommendedVehicle, bookingData, services);
-              setBookingData((prev) => ({
-                ...prev,
-                vehicleId: recommendedVehicle.id,
-                selectedFleet: recommendedVehicle.name,
-                selectedFleetSlug: slug,
-                baseFare: fare,
-              }));
-            }
+          if (rec.vehicleId != null) {
+            setBookingData((prev) => ({
+              ...prev,
+              ...rec,
+            }));
           }
         }
       }
@@ -355,12 +388,28 @@ export function BookingModalProvider({ children }: { children: ReactNode }) {
           );
           if (matched) {
             next.baseFare = getVehicleFareForBooking(matched, next, services);
+          } else {
+            const rec = getRecommendedFleet(next.passengers, next.luggage, next, vehicles);
+            if (rec.vehicleId != null) {
+              Object.assign(next, rec);
+            }
           }
         }
         return next;
       });
       setStep(options.initialStep ?? 1);
     } else {
+      if (vehicles.length > 0 && (!bookingData.selectedFleet || bookingData.vehicleId == null)) {
+        const rec = getRecommendedFleet(
+          bookingData.passengers,
+          bookingData.luggage,
+          bookingData,
+          vehicles
+        );
+        if (rec.vehicleId != null) {
+          setBookingData((prev) => ({ ...prev, ...rec }));
+        }
+      }
       setStep(1);
     }
     setQuote(null);
@@ -401,7 +450,19 @@ export function BookingModalProvider({ children }: { children: ReactNode }) {
   };
 
   const resetBooking = () => {
-    setBookingData(defaultBookingData);
+    const rec =
+      vehicles.length > 0
+        ? getRecommendedFleet(
+            defaultBookingData.passengers,
+            defaultBookingData.luggage,
+            defaultBookingData,
+            vehicles
+          )
+        : null;
+    setBookingData({
+      ...defaultBookingData,
+      ...(rec && rec.vehicleId != null ? rec : {}),
+    });
     setQuote(null);
     setQuoteError(null);
     setCheckoutError(null);

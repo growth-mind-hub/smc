@@ -207,15 +207,25 @@ export default function CityTransferCard({ isModal = true }: CityTransferCardPro
         </div>
 
         {/* Recommended Vehicle Preview */}
-        <div className="self-stretch px-3.5 py-2.5 bg-[#F8F7F4] rounded-lg border border-slate-200/90 flex justify-between items-center text-xs font-manrope">
-          <div className="flex items-center gap-2">
-            <span className="text-[#C6A45A] font-bold">Recommended:</span>
-            <span className="text-[#071E3B] font-semibold">{bookingData.selectedFleet || "Loading..."}</span>
-          </div>
-          {bookingData.baseFare > 0 && (
-            <span className="text-[#071E3B] font-bold text-sm">From ${bookingData.baseFare}</span>
-          )}
-        </div>
+        {(() => {
+          const fallbackRec =
+            !bookingData.selectedFleet && vehicles.length > 0
+              ? getRecommendedFleet(bookingData.passengers, bookingData.luggage, bookingData, vehicles)
+              : null;
+          const recFleet = bookingData.selectedFleet || fallbackRec?.selectedFleet || "";
+          const recFare = bookingData.baseFare > 0 ? bookingData.baseFare : (fallbackRec?.baseFare || 0);
+          return (
+            <div className="self-stretch px-3.5 py-2.5 bg-[#F8F7F4] rounded-lg border border-slate-200/90 flex justify-between items-center text-xs font-manrope">
+              <div className="flex items-center gap-2">
+                <span className="text-[#C6A45A] font-bold">Recommended:</span>
+                <span className="text-[#071E3B] font-semibold">{recFleet || "Loading..."}</span>
+              </div>
+              {recFare > 0 && (
+                <span className="text-[#071E3B] font-bold text-sm">From ${recFare}</span>
+              )}
+            </div>
+          );
+        })()}
 
         {/* Disclaimer & Choose Vehicle Button */}
         <div className="self-stretch flex flex-col justify-start items-start gap-2 pt-1">
