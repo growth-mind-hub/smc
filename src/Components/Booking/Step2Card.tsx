@@ -10,6 +10,7 @@ import MeetAndGreetField from "./AddOns/MeetAndGreetField";
 import ChildSeatField from "./AddOns/ChildSeatField";
 import AdditionalStopField from "./AddOns/AdditionalStopField";
 import CustomDateTimePicker from "./CustomDateTimePicker";
+import CountryCodeSelect from "./CountryCodeSelect";
 import {
   isNightOrEarlyMorningTime,
   validateBookingDetails,
@@ -52,7 +53,7 @@ export default function Step2Card({ isModal = true }: Step2CardProps) {
     bookingData.pickupDate,
     bookingData.pickupTime
   );
-  const [selectedAddOnIds, setSelectedAddOnIds] = useState<string[]>(() => {
+  const selectedAddOnIds = React.useMemo<string[]>(() => {
     if (bookingData.selectedAddOnIds && bookingData.selectedAddOnIds.length > 0) {
       return bookingData.selectedAddOnIds.filter((id) => id !== "wheelchair");
     }
@@ -61,17 +62,6 @@ export default function Step2Card({ isModal = true }: Step2CardProps) {
     if (bookingData.babySeat) list.push("baby-seat");
     if (bookingData.additionalStopsCount || bookingData.extraStopsWithin2km) list.push("additional-stops");
     return list;
-  });
-
-  // Keep add-ons synced when bookingData is reset or updated
-  React.useEffect(() => {
-    const list: string[] = [];
-    if (bookingData.meetAndGreet) list.push("meet-greet");
-    if (bookingData.babySeat) list.push("baby-seat");
-    if (bookingData.additionalStopsCount || bookingData.extraStopsWithin2km) list.push("additional-stops");
-    setSelectedAddOnIds(
-      (bookingData.selectedAddOnIds || list).filter((id) => id !== "wheelchair")
-    );
   }, [
     bookingData.selectedAddOnIds,
     bookingData.meetAndGreet,
@@ -85,7 +75,6 @@ export default function Step2Card({ isModal = true }: Step2CardProps) {
       handleRemoveAddOn(id);
     } else {
       const next = [...selectedAddOnIds, id];
-      setSelectedAddOnIds(next);
       const updates: Partial<typeof bookingData> = { selectedAddOnIds: next };
       if (id === "meet-greet") {
         updates.meetAndGreet = true;
@@ -104,7 +93,6 @@ export default function Step2Card({ isModal = true }: Step2CardProps) {
 
   const handleRemoveAddOn = (id: string) => {
     const next = selectedAddOnIds.filter((item) => item !== id);
-    setSelectedAddOnIds(next);
     const updates: Partial<typeof bookingData> = { selectedAddOnIds: next };
     if (id === "meet-greet") {
       updates.meetAndGreet = false;
@@ -141,24 +129,6 @@ export default function Step2Card({ isModal = true }: Step2CardProps) {
     setFormErrors({});
     setStep(4);
   };
-
-  const countryCodes = [
-    { code: "+65", label: "+65 (SG)" },
-    { code: "+971", label: "+971 (UAE)" },
-    { code: "+966", label: "+966 (SA)" },
-    { code: "+974", label: "+974 (QA)" },
-    { code: "+965", label: "+965 (KW)" },
-    { code: "+968", label: "+968 (OM)" },
-    { code: "+973", label: "+973 (BH)" },
-    { code: "+44", label: "+44 (UK)" },
-    { code: "+1", label: "+1 (US)" },
-    { code: "+60", label: "+60 (MY)" },
-    { code: "+91", label: "+91 (IN)" },
-    { code: "+61", label: "+61 (AU)" },
-    { code: "+81", label: "+81 (JP)" },
-    { code: "+86", label: "+86 (CN)" },
-    { code: "+62", label: "+62 (ID)" },
-  ];
 
   return (
     <div className="w-full max-w-[562px] mx-auto p-4 sm:p-7 bg-white rounded-2xl border border-slate-200 backdrop-blur-lg flex flex-col justify-start items-start gap-4 sm:gap-5 shadow-2xl relative max-h-[92vh] overflow-y-auto">
@@ -364,20 +334,10 @@ export default function Step2Card({ isModal = true }: Step2CardProps) {
               WhatsApp Contact <span className="text-rose-500">*</span>
             </label>
             <div className="self-stretch flex justify-start items-center gap-1.5">
-              <div className="relative shrink-0 w-[96px] sm:w-[104px]">
-                <select
-                  value={bookingData.countryCode}
-                  onChange={(e) => updateBookingData({ countryCode: e.target.value })}
-                  className="w-full appearance-none pl-2.5 pr-6 py-3 sm:py-3.5 bg-white rounded-xl border border-[#7A8593] text-xs sm:text-sm font-bold font-manrope text-[#071E3B] outline-none focus:border-[#C6A45A] cursor-pointer"
-                >
-                  {countryCodes.map((c) => (
-                    <option key={c.code} value={c.code}>
-                      {c.label}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown className="w-3.5 h-3.5 text-[#667085] absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
-              </div>
+              <CountryCodeSelect
+                value={bookingData.countryCode || "+65"}
+                onChange={(dial) => updateBookingData({ countryCode: dial })}
+              />
               <div
                 className={`flex-1 min-w-0 p-3 sm:p-3.5 bg-white rounded-xl border ${
                   hasAttemptedSubmit && formErrors.phone ? "border-rose-500 ring-1 ring-rose-500" : "border-[#7A8593]"

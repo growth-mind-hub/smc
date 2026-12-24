@@ -263,15 +263,21 @@ export default function VehicleSelectionCard({ isModal = true }: VehicleSelectio
                 }`}
               >
                 {/* 1. Left Compact Showcase Image Area */}
-                <div className="relative w-28 sm:w-44 h-full shrink-0 bg-slate-900/10 rounded-l-[14px] overflow-hidden">
+                <div className="relative w-32 sm:w-48 h-full shrink-0 bg-white rounded-l-[14px] overflow-hidden">
                   <VehicleShowcaseImage
                     src={v.imageUrls?.[0] || v.image || "/images/Cab.png"}
                     alt={v.name}
                     priority={idx < 2}
                   />
 
-                  {/* Subtle right-edge gradient blend */}
-                  <div className="absolute inset-y-0 right-0 w-4 bg-gradient-to-l from-black/10 to-transparent pointer-events-none" />
+                  {/* Smooth left-to-right feather fade dissolving into the white card surface */}
+                  <div
+                    className="absolute inset-y-0 right-0 w-16 sm:w-24 pointer-events-none"
+                    style={{
+                      background:
+                        "linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.45) 45%, rgba(255,255,255,0.9) 80%, #ffffff 100%)",
+                    }}
+                  />
 
                   {/* Recommended / Fits Group Badge Top-Left */}
                   {v.isRecommended ? (

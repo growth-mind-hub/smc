@@ -214,6 +214,14 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
   );
   const nightSurchargePrice = nightTravelItem?.price ?? 10;
 
+  const babySeatAddOnItem = addOns?.find(
+    (a) =>
+      a.code === "BABY_SEAT" ||
+      a.name.toLowerCase().includes("baby") ||
+      a.name.toLowerCase().includes("child")
+  );
+  const babySeatUnitPrice = babySeatAddOnItem?.price ?? 20;
+
   // Selected add-ons for Review and Fare Breakdown
   const selectedAddOnsList: {
     id: string;
@@ -566,6 +574,27 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
           <p className="text-sm sm:text-base text-[#5F6B7A] font-manrope leading-relaxed">
             Thank you, <span className="font-semibold text-[#071E3B]">{bookingData.name || "Valued Customer"}</span>! Your booking request has been received by our team. No online payment has been collected yet — our operations team will confirm driver dispatch and collect payment directly via WhatsApp.
           </p>
+        </div>
+
+        {/* Booked Fleet Preview Card */}
+        <div className="w-full max-w-sm rounded-2xl overflow-hidden border border-slate-200 bg-[#071E3B] shadow-md relative h-40 sm:h-44">
+          <Image
+            src={selectedVehicleImage}
+            alt={bookingData.selectedFleet || "Booked Vehicle"}
+            fill
+            unoptimized
+            sizes="(max-width: 640px) 100vw, 384px"
+            className="object-cover object-center"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#071E3B] via-[#071E3B]/35 to-transparent pointer-events-none" />
+          <div className="absolute bottom-3 left-4 right-4 z-10 flex flex-col gap-0.5 text-left">
+            <span className="text-white text-sm sm:text-base font-bold font-manrope leading-tight">
+              {selectedVehicleObj?.name || bookingData.selectedFleet || "Selected Vehicle"}
+            </span>
+            <span className="text-white/85 text-xs font-medium font-manrope">
+              {bookingData.passengers || 7} passengers · {bookingData.luggage ?? 0} bags
+            </span>
+          </div>
         </div>
 
         {/* Itinerary Quick Summary Pill */}
@@ -992,60 +1021,35 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
               </div>
             )}
 
-            {/* Inclusions */}
-            <div className="self-stretch flex flex-col justify-start items-start gap-2 pt-1">
-              <div className="self-stretch flex items-center gap-1.5">
-                <Star className="w-3.5 h-3.5 text-[#8A5A00] fill-[#8A5A00] shrink-0" />
-                <span className="text-[#5F6B7A] text-[11px] sm:text-xs font-bold font-manrope leading-tight uppercase tracking-wider">
-                  ALL-INCLUSIVE BENEFITS ($0 EXTRA CHARGES)
-                </span>
-              </div>
-              <div className="w-full flex sm:grid sm:grid-cols-3 gap-2 overflow-x-auto no-scrollbar items-stretch pb-0.5">
-                <div className="flex-1 min-w-[130px] sm:min-w-0 p-2 sm:p-2.5 bg-[#FAF7F0] rounded-xl border border-[#EADBBD]/70 flex flex-col justify-between items-start gap-1 h-full min-h-[64px] sm:min-h-[70px]">
-                  <span className="text-[#5F6B7A] text-xs font-medium font-manrope">
-                    ERP &amp; Tolls
-                  </span>
-                  <span className="text-[#8A5A00] text-xs font-bold font-manrope">
-                    INCLUDED ($0)
-                  </span>
-                </div>
-                <div className="flex-1 min-w-[130px] sm:min-w-0 p-2 sm:p-2.5 bg-[#FAF7F0] rounded-xl border border-[#EADBBD]/70 flex flex-col justify-between items-start gap-1 h-full min-h-[64px] sm:min-h-[70px]">
-                  <span className="text-[#5F6B7A] text-xs font-medium font-manrope">
-                    {bookingData.meetAndGreet ? "Meet & Greet + 60m Wait" : "Driveway Pickup + 60m"}
-                  </span>
-                  <span className="text-[#8A5A00] text-xs font-bold font-manrope">
-                    INCLUDED ($0)
-                  </span>
-                </div>
-                <div className="flex-1 min-w-[130px] sm:min-w-0 p-2 sm:p-2.5 bg-[#FAF7F0] rounded-xl border border-[#EADBBD]/70 flex flex-col justify-between items-start gap-1 h-full min-h-[64px] sm:min-h-[70px]">
-                  <span className="text-[#5F6B7A] text-xs font-medium font-manrope">
-                    {isNightPickup ? "Late-Night Dispatch" : "Peak & Surge Multiplier"}
-                  </span>
-                  <span className="text-[#8A5A00] text-xs font-bold font-manrope">
-                    {isNightPickup ? `+$${nightSurchargePrice}.00 SGD` : "INCLUDED ($0)"}
-                  </span>
-                </div>
-              </div>
-            </div>
-
             {/* Final Tariff */}
             <div className="self-stretch flex flex-col justify-start items-start pt-2">
-              <div className="self-stretch rounded-xl p-3 sm:p-4 bg-[#FBF7EC]/80 border border-[#F4EAD1] flex justify-between items-center gap-3">
-                <div className="flex flex-col justify-start items-start min-w-0">
-                  <span className="text-[#8A5A00] text-sm sm:text-base font-bold font-manrope leading-tight">
-                    Final Tariff
-                  </span>
-                  <span className="text-[#5F6B7A] text-xs font-medium font-manrope leading-tight mt-0.5">
-                    Guaranteed fixed rate · Zero surge or hidden fees
-                  </span>
+              <div className="self-stretch rounded-xl p-3 sm:p-4 bg-[#FBF7EC]/80 border border-[#F4EAD1] flex flex-col gap-3">
+                <div className="flex justify-between items-center gap-3">
+                  <div className="flex flex-col justify-start items-start min-w-0">
+                    <span className="text-[#8A5A00] text-sm sm:text-base font-bold font-manrope leading-tight">
+                      Total
+                    </span>
+                    <span className="text-[#5F6B7A] text-xs font-medium font-manrope leading-tight mt-0.5">
+                      All-inclusive · No hidden fees
+                    </span>
+                  </div>
+                  <div className="flex flex-col justify-between items-end shrink-0">
+                    <div className="text-slate-900 text-2xl sm:text-3xl font-extrabold font-manrope leading-none">
+                      ${totalFare}.00
+                    </div>
+                    <div className="text-[#8A5A00] text-[10px] sm:text-xs font-bold font-manrope mt-1 tracking-wider uppercase">
+                      SGD NETT
+                    </div>
+                  </div>
                 </div>
-                <div className="flex flex-col justify-between items-end shrink-0">
-                  <div className="text-slate-900 text-2xl sm:text-3xl font-extrabold font-manrope leading-none">
-                    ${totalFare}.00
-                  </div>
-                  <div className="text-[#8A5A00] text-[10px] sm:text-xs font-bold font-manrope mt-1 tracking-wider uppercase">
-                    SGD NETT
-                  </div>
+
+                <div className="pt-2.5 border-t border-[#EADBBD]/80 flex flex-col gap-1 text-[11px] sm:text-xs font-manrope text-[#5F6B7A] leading-relaxed">
+                  <p>
+                    Includes ERP tolls · Airport surcharges · Driver waiting · Public holiday uplift included above · Child seat (+${babySeatUnitPrice}/seat)
+                  </p>
+                  <p className="font-medium text-[#071E3B]/85">
+                    FOC 1hr waiting from official flight landing time.
+                  </p>
                 </div>
               </div>
             </div>

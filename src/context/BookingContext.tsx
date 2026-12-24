@@ -27,7 +27,7 @@ import {
 } from "@/utils/timeValidation";
 import { resolveServiceForBooking, getVehicleFareForBooking } from "@/utils/serviceResolver";
 import { getRecommendedFleet } from "@/utils/recommendation";
-import { resolveSlugFromApiVehicle } from "@/lib/fleetResolver";
+import { resolveSlugFromApiVehicle, getVehicleImage } from "@/lib/fleetResolver";
 
 export interface BookingData {
   vehicleId?: number;
@@ -639,6 +639,13 @@ export function BookingModalProvider({ children }: { children: ReactNode }) {
 
     const idempotencyKey = generateIdempotencyKey();
 
+    const selectedCheckoutVehicle = vehicles.find(
+      (v) => v.id === resolveVehicleId() || resolveSlugFromApiVehicle(v) === bookingData.selectedFleetSlug
+    );
+    const checkoutVehicleImage = selectedCheckoutVehicle
+      ? getVehicleImage(selectedCheckoutVehicle, "/images/Cab.png")
+      : "/images/Cab.png";
+
     try {
       const response = await createBookingCheckout(payload, { idempotencyKey });
       if (response && "booking_id" in response && response.booking_id) {
@@ -659,6 +666,7 @@ export function BookingModalProvider({ children }: { children: ReactNode }) {
             sessionStorage.setItem("last_booking_date", bookingData.pickupDate || "");
             sessionStorage.setItem("last_booking_time", bookingData.pickupTime || "");
             sessionStorage.setItem("last_booking_fleet", bookingData.selectedFleet || "");
+            sessionStorage.setItem("last_booking_fleet_image", checkoutVehicleImage);
             sessionStorage.setItem("last_booking_pickup", bookingData.pickup || "");
             sessionStorage.setItem("last_booking_dropoff", bookingData.dropoff || "");
             sessionStorage.setItem("last_booking_pax", String(bookingData.passengers ?? 1));

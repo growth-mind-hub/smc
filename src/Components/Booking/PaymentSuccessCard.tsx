@@ -1,11 +1,13 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useMemo, useState, useSyncExternalStore } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { CheckCircle2, ShieldCheck, ArrowRight, Calendar, Clock } from "lucide-react";
 import { useBookingModal } from "@/context/BookingContext";
 import WhatsAppIcon from "@/Components/Shared/WhatsAppIcon";
 import { formatDateDisplay, formatTimeDisplay } from "@/utils/timeValidation";
+import { getVehicleImage, resolveSlugFromApiVehicle } from "@/lib/fleetResolver";
 
 interface PaymentSuccessCardProps {
   title?: string;
@@ -28,79 +30,89 @@ export default function PaymentSuccessCard({
   paymentStatus,
   className = "",
 }: PaymentSuccessCardProps) {
-  const { bookingData, resetBooking } = useBookingModal();
+  const { bookingData, resetBooking, vehicles } = useBookingModal();
+  const [imgError, setImgError] = useState(false);
 
-  const [resolvedBookingId, setResolvedBookingId] = useState<string>(bookingId || "");
-  const [resolvedAmount, setResolvedAmount] = useState<string>(amount ? String(amount) : "");
-  const [resolvedPaymentType, setResolvedPaymentType] = useState<string>(paymentType || "");
-  const [resolvedDate, setResolvedDate] = useState<string>("");
-  const [resolvedTime, setResolvedTime] = useState<string>("");
-  const [resolvedFleet, setResolvedFleet] = useState<string>("");
-  const [resolvedPickup, setResolvedPickup] = useState<string>("");
-  const [resolvedDropoff, setResolvedDropoff] = useState<string>("");
-  const [resolvedCustomer, setResolvedCustomer] = useState<string>("");
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
 
-  useEffect(() => {
-    if (bookingId) setResolvedBookingId(bookingId);
-  }, [bookingId]);
-
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      if (!resolvedBookingId) {
-        const storedId = sessionStorage.getItem("last_booking_id");
-        if (storedId) setResolvedBookingId(storedId);
-      }
-
-      if (!resolvedAmount) {
-        const storedAmt = sessionStorage.getItem("last_booking_amount");
-        if (storedAmt) setResolvedAmount(storedAmt);
-      }
-
-      const storedDate = sessionStorage.getItem("last_booking_date");
-      if (storedDate) setResolvedDate(storedDate);
-
-      const storedTime = sessionStorage.getItem("last_booking_time");
-      if (storedTime) setResolvedTime(storedTime);
-
-      const storedFleet = sessionStorage.getItem("last_booking_fleet");
-      if (storedFleet) setResolvedFleet(storedFleet);
-
-      const storedPickup = sessionStorage.getItem("last_booking_pickup");
-      if (storedPickup) setResolvedPickup(storedPickup);
-
-      const storedDropoff = sessionStorage.getItem("last_booking_dropoff");
-      if (storedDropoff) setResolvedDropoff(storedDropoff);
-
-      const storedCustomer = sessionStorage.getItem("last_booking_customer");
-      if (storedCustomer) setResolvedCustomer(storedCustomer);
-
-      if (!resolvedPaymentType) {
-        const storedType = sessionStorage.getItem("last_payment_method");
-        if (storedType) {
-          setResolvedPaymentType(storedType);
-        } else {
-          const urlParams = new URLSearchParams(window.location.search);
-          const typeFromUrl =
-            urlParams.get("payment_type") ||
-            urlParams.get("payment") ||
-            urlParams.get("type");
-          if (typeFromUrl) {
-            setResolvedPaymentType(typeFromUrl);
-          } else if (urlParams.get("session_id")) {
-            setResolvedPaymentType("stripe");
-          } else {
-            setResolvedPaymentType("stripe");
-          }
-        }
-      }
+  const storedValues = useMemo(() => {
+    if (!mounted || typeof window === "undefined") {
+      return {
+        bookingId: "",
+        amount: "",
+        paymentType: "",
+        date: "",
+        time: "",
+        fleet: "",
+        fleetImage: "",
+        pax: "",
+        bags: "",
+        pickup: "",
+        dropoff: "",
+        customer: "",
+      };
     }
-  }, [resolvedBookingId, resolvedAmount, resolvedPaymentType]);
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const typeFromUrl =
+      urlParams.get("payment_type") ||
+      urlParams.get("payment") ||
+      urlParams.get("type");
+
+    return {
+      bookingId: sessionStorage.getItem("last_booking_id") || "",
+      amount: sessionStorage.getItem("last_booking_amount") || "",
+      paymentType:
+        sessionStorage.getItem("last_payment_method") ||
+        typeFromUrl ||
+        "stripe",
+      date: sessionStorage.getItem("last_booking_date") || "",
+      time: sessionStorage.getItem("last_booking_time") || "",
+      fleet: sessionStorage.getItem("last_booking_fleet") || "",
+      fleetImage: sessionStorage.getItem("last_booking_fleet_image") || "",
+      pax: sessionStorage.getItem("last_booking_pax") || "",
+      bags: sessionStorage.getItem("last_booking_bags") || "",
+      pickup: sessionStorage.getItem("last_booking_pickup") || "",
+      dropoff: sessionStorage.getItem("last_booking_dropoff") || "",
+      customer: sessionStorage.getItem("last_booking_customer") || "",
+    };
+  }, [mounted]);
+
+  const resolvedBookingId = bookingId || storedValues.bookingId;
+  const resolvedAmount = amount ? String(amount) : storedValues.amount;
+  const resolvedPaymentType = paymentType || storedValues.paymentType;
+  const resolvedDate = storedValues.date;
+  const resolvedTime = storedValues.time;
+  const resolvedFleet = storedValues.fleet;
+  const resolvedFleetImage = storedValues.fleetImage;
+  const resolvedPax = storedValues.pax;
+  const resolvedBags = storedValues.bags;
+  const resolvedPickup = storedValues.pickup;
+  const resolvedDropoff = storedValues.dropoff;
+  const resolvedCustomer = storedValues.customer;
 
   const displayName = customerName || bookingData?.name?.trim() || resolvedCustomer || "Valued Customer";
   const displayBookingId = resolvedBookingId || bookingData?.bookingId || "CONFIRMED";
   const displayDate = bookingData?.pickupDate || resolvedDate;
   const displayTime = bookingData?.pickupTime || resolvedTime;
   const displayFleet = bookingData?.selectedFleet || resolvedFleet;
+  const displayPax = bookingData?.passengers ?? (resolvedPax ? Number(resolvedPax) : undefined);
+  const displayBags = bookingData?.luggage ?? (resolvedBags ? Number(resolvedBags) : undefined);
+  const matchedVehicle = vehicles?.find(
+    (v) =>
+      (bookingData?.vehicleId != null && v.id === bookingData.vehicleId) ||
+      (bookingData?.selectedFleetSlug &&
+        resolveSlugFromApiVehicle(v) === bookingData.selectedFleetSlug) ||
+      (displayFleet && v.name.toLowerCase() === displayFleet.toLowerCase())
+  );
+  const displayFleetImage = imgError
+    ? "/images/Cab.png"
+    : resolvedFleetImage ||
+      (matchedVehicle ? getVehicleImage(matchedVehicle, "/images/Cab.png") : "/images/Cab.png");
   const displayPickup = bookingData?.pickup || resolvedPickup;
   const displayDropoff = bookingData?.dropoff || resolvedDropoff;
 
@@ -170,6 +182,34 @@ export default function PaymentSuccessCard({
             )}
           </p>
         </div>
+
+        {/* Booked Fleet Preview Card */}
+        {(displayFleet || resolvedFleetImage || matchedVehicle) && (
+          <div className="w-full max-w-md rounded-2xl overflow-hidden border border-slate-200 bg-[#071E3B] shadow-md relative h-44 sm:h-48">
+            <Image
+              src={displayFleetImage}
+              alt={displayFleet || "Booked Vehicle"}
+              fill
+              unoptimized
+              sizes="(max-width: 640px) 100vw, 448px"
+              className="object-cover object-center"
+              onError={() => setImgError(true)}
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#071E3B] via-[#071E3B]/35 to-transparent pointer-events-none" />
+            <div className="absolute bottom-3 left-4 right-4 z-10 flex flex-col gap-0.5 text-left">
+              <span className="text-white text-base sm:text-lg font-bold font-manrope leading-tight">
+                {displayFleet || matchedVehicle?.name || "Singapore Maxi Cab"}
+              </span>
+              {(displayPax != null || displayBags != null) && (
+                <span className="text-white/85 text-xs font-medium font-manrope">
+                  {displayPax != null ? `${displayPax} passengers` : ""}
+                  {displayPax != null && displayBags != null ? " · " : ""}
+                  {displayBags != null ? `${displayBags} bags` : ""}
+                </span>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* Booking Reference Card */}
         <div className="w-full max-w-md p-4 sm:p-5 rounded-xl bg-[#FBF7EC] border border-[#F4EAD1] text-left text-xs sm:text-sm space-y-2.5 text-[#071E3B] font-manrope">

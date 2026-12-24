@@ -150,20 +150,27 @@ export default function CorporatePage() {
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
           >
-            {/* Navigation Pointer / Arrow */}
+            {/* Live GPS Location Pin */}
             <path
-              d="M8 8L28 15L19 19L15 28L8 8Z"
+              d="M16 7C11.86 7 8.5 10.36 8.5 14.5C8.5 19.9 16 28.5 16 28.5C16 28.5 23.5 19.9 23.5 14.5C23.5 10.36 20.14 7 16 7Z"
               stroke="currentColor"
               strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
+            <circle cx="16" cy="14.5" r="2.75" fill="currentColor" />
+            {/* Live Tracking Signal Arcs */}
             <path
-              d="M19 19L27 11"
+              d="M25.5 9.5C27.2 11.1 28.2 13.4 28.2 15.8"
               stroke="currentColor"
               strokeWidth="2"
               strokeLinecap="round"
-              strokeLinejoin="round"
+            />
+            <path
+              d="M28.2 6.8C30.8 9.2 32.3 12.4 32.3 15.8"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
             />
           </svg>
         );
