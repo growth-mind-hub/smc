@@ -201,10 +201,10 @@ export default function VehicleSelectionCard({ isModal = true }: VehicleSelectio
           <button
             type="button"
             onClick={closeModal}
-            className="text-slate-400 hover:text-slate-600 transition-colors p-1 -mr-1 -mt-1 cursor-pointer"
+            className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 text-[#071E3B] flex items-center justify-center shadow-xs active:scale-95 transition-all shrink-0 cursor-pointer"
             aria-label="Close modal"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
           </button>
         )}
       </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import heroData from "@/data/hero.json";
@@ -8,19 +8,67 @@ import BookingCard from "./BookingCard";
 import { ArrowRight } from "lucide-react";
 import WhatsAppIcon from "@/Components/Shared/WhatsAppIcon";
 
+const HERO_FLEET_SLIDES = [
+  {
+    src: "/images/Home/hero-v-class.webp",
+    alt: "Mercedes V-Class Chauffeur Service Singapore",
+    label: "Mercedes V-Class",
+  },
+  {
+    src: "/images/Home/hero-alphard.webp",
+    alt: "Toyota Alphard Executive Maxi Cab Singapore",
+    label: "Toyota Alphard",
+  },
+  {
+    src: "/images/Home/hero-s-class.webp",
+    alt: "Mercedes S-Class VIP Limousine Singapore",
+    label: "Mercedes S-Class",
+  },
+  {
+    src: "/images/Home/hero-vip-minibus.webp",
+    alt: "VIP Executive Minibus Lounge Cabin Singapore",
+    label: "VIP Minibus",
+  },
+  {
+    src: "/images/Home/hero-wheelchair-cab.webp",
+    alt: "Wheelchair Accessible Maxi Cab Singapore",
+    label: "Wheelchair Cab",
+  },
+];
+
 export default function HeroSection() {
+  const [activeSlide, setActiveSlide] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setActiveSlide((prev) => (prev + 1) % HERO_FLEET_SLIDES.length);
+    }, 4500);
+    return () => clearInterval(timer);
+  }, []);
+
   return (
     <section className="relative w-full bg-[#0B2A4A] overflow-hidden py-10 sm:py-20 lg:py-24 px-4 sm:px-8 lg:px-12">
-      {/* Background Image */}
+      {/* Local Multi-Fleet Hero Background Carousel */}
       <div className="absolute inset-0 z-0">
-        <Image
-          src="/images/Home/hero-mercedes.webp"
-          alt="Singapore Maxi Cab Mercedes Chauffeur Service"
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover object-center opacity-75 animate-hero-zoom"
-        />
+        {HERO_FLEET_SLIDES.map((slide, idx) => (
+          <div
+            key={slide.src}
+            aria-hidden={activeSlide !== idx}
+            className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
+              activeSlide === idx ? "opacity-100" : "opacity-0 pointer-events-none"
+            }`}
+          >
+            <Image
+              src={slide.src}
+              alt={slide.alt}
+              fill
+              unoptimized
+              priority={idx === 0}
+              sizes="100vw"
+              className="object-cover object-center opacity-75 animate-hero-zoom"
+            />
+          </div>
+        ))}
         {/* Gradients from design.html */}
         <div className="absolute inset-0 bg-gradient-to-t from-[rgba(16,24,39,0.88)] via-[rgba(16,24,39,0.65)] to-[rgba(16,24,39,0.40)] pointer-events-none" />
         <div className="absolute inset-0 bg-gradient-to-r from-[rgba(16,24,39,0.60)] via-[rgba(16,24,39,0.30)] to-[rgba(16,24,39,0.45)] pointer-events-none" />

@@ -10,7 +10,7 @@ import Step2Card from "./Step2Card";
 import Step3Card from "./Step3Card";
 
 export default function BookingModal() {
-  const { isModalOpen, step, closeModal, openedPathname } = useBookingModal();
+  const { isModalOpen, step, openedPathname } = useBookingModal();
   const pathname = usePathname();
 
   const hasNavigatedAway =
@@ -32,11 +32,8 @@ export default function BookingModal() {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-6 overflow-y-auto overscroll-contain">
-      {/* Backdrop */}
-      <div
-        onClick={closeModal}
-        className="fixed inset-0 bg-[#071E3B]/80 backdrop-blur-md transition-opacity duration-300 cursor-pointer"
-      />
+      {/* Backdrop (does not close on outside click to prevent accidental progress loss) */}
+      <div className="fixed inset-0 bg-[#071E3B]/80 backdrop-blur-md transition-opacity duration-300" />
 
       {/* Modal Dialog Content */}
       <div

@@ -165,13 +165,29 @@ input[type="time"]::-webkit-clear-button {
   }
 }
 
+@keyframes marqueeReverse {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0%);
+  }
+}
+
 .animate-marquee {
   display: flex;
   width: max-content;
-  animation: marquee 28s linear infinite;
+  animation: marquee 32s linear infinite;
 }
 
-.animate-marquee:hover {
+.animate-marquee-reverse {
+  display: flex;
+  width: max-content;
+  animation: marqueeReverse 34s linear infinite;
+}
+
+.animate-marquee:hover,
+.animate-marquee-reverse:hover {
   animation-play-state: paused;
 }
 
@@ -255,9 +271,36 @@ input[type="time"]::-webkit-clear-button {
   left: 140%;
 }
 
+/* Floating WhatsApp 3-Layer Outward Wave Animation */
+@keyframes whatsappWave {
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  75% {
+    opacity: 0.16;
+  }
+  100% {
+    transform: scale(1.95);
+    opacity: 0;
+  }
+}
+
+.whatsapp-wave-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 2px solid rgba(22, 128, 60, 0.55);
+  background: rgba(22, 128, 60, 0.18);
+  pointer-events: none;
+  animation: whatsappWave 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee,
+  .animate-marquee-reverse,
   .animate-hero-zoom,
+  .whatsapp-wave-ring,
   .hero-reveal,
   .hero-reveal-delay-1,
   .hero-reveal-delay-2,

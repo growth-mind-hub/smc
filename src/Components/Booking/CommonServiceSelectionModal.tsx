@@ -112,11 +112,12 @@ export default function CommonServiceSelectionModal() {
     <div className="w-full bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-2xl p-4 sm:p-7 flex flex-col gap-4 sm:gap-5 max-w-[820px] mx-auto relative max-h-[92vh] overflow-y-auto">
       {/* Close button */}
       <button
+        type="button"
         onClick={closeModal}
-        className="absolute top-3.5 right-3.5 sm:top-5 sm:right-5 p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 active:scale-95 transition-all z-20 cursor-pointer"
+        className="absolute top-3.5 right-3.5 sm:top-5 sm:right-5 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 text-[#071E3B] flex items-center justify-center shadow-xs active:scale-95 transition-all z-20 cursor-pointer"
         aria-label="Close modal"
       >
-        <X className="w-5 h-5" />
+        <X className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
       </button>
 
       {/* Header */}

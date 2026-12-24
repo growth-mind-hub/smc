@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useSyncExternalStore } from "react";
 import pricingData from "@/data/pricing.json";
 import { ShieldCheck, Clock, Plane, ArrowRight, Users, Luggage } from "lucide-react";
 import { useBookingModal } from "@/context/BookingContext";
@@ -8,13 +8,15 @@ import { resolveSlugFromApiVehicle } from "@/lib/fleetResolver";
 import WhatsAppIcon from "@/Components/Shared/WhatsAppIcon";
 import Link from "next/link";
 
+const emptySubscribe = () => () => {};
+
 export default function PricingSection() {
   const { openModal, vehicles: liveVehicles, isLoadingVehicles } = useBookingModal();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
 
   const handleBookVehicle = (slug: string, name: string, fareStr: string) => {
     const fare = parseInt(fareStr.replace(/[^0-9]/g, "")) || 65;
@@ -108,10 +110,10 @@ export default function PricingSection() {
               <div className="w-12 h-12 flex items-center justify-center">
                 {getGuaranteeIcon(item.icon)}
               </div>
-              <h3 className="text-base font-bold text-[#071E3B] font-manrope leading-6 line-clamp-1">
+              <h3 className="text-base font-bold text-[#071E3B] font-manrope leading-6">
                 {item.title}
               </h3>
-              <p className="text-xs text-[#667085] font-normal font-manrope leading-5 line-clamp-2 h-10">
+              <p className="text-xs text-[#667085] font-normal font-manrope leading-5">
                 {item.description}
               </p>
             </div>
@@ -171,7 +173,7 @@ export default function PricingSection() {
                       >
                         {row.name}
                       </Link>
-                      <span className="block text-xs text-[#667085] mt-0.5 font-manrope line-clamp-1">
+                      <span className="block text-xs text-[#667085] mt-0.5 font-manrope leading-relaxed">
                         {row.model}
                       </span>
                     </div>
@@ -200,15 +202,15 @@ export default function PricingSection() {
                   <div className="mt-4 grid grid-cols-3 gap-2 bg-[#F8F7F4] p-3 rounded-xl border border-slate-100 text-center">
                     <div className="flex flex-col">
                       <span className="text-[10px] text-[#667085] uppercase font-bold font-inter">Point-to-Point</span>
-                      <span className="text-base font-bold text-[#C6A45A] font-manrope">{row.pointToPoint}</span>
+                      <span className="text-sm sm:text-base font-bold text-[#C6A45A] font-manrope">{row.pointToPoint}</span>
                     </div>
                     <div className="flex flex-col">
                       <span className="text-[10px] text-[#667085] uppercase font-bold font-inter">3h Charter</span>
-                      <span className="text-sm font-semibold text-[#A77E3C] font-manrope">{row.charter3h}</span>
+                      <span className="text-sm sm:text-base font-bold text-[#C6A45A] font-manrope">{row.charter3h}</span>
                     </div>
                     <div className="flex flex-col">
                       <span className="text-[10px] text-[#667085] uppercase font-bold font-inter">8h Charter</span>
-                      <span className="text-sm font-semibold text-[#A77E3C] font-manrope">{row.charter8h}</span>
+                      <span className="text-sm sm:text-base font-bold text-[#C6A45A] font-manrope">{row.charter8h}</span>
                     </div>
                   </div>
                 </div>
@@ -282,20 +284,20 @@ export default function PricingSection() {
                       idx % 2 === 0 ? "bg-white" : "bg-[#F7F5EF]"
                     } hover:bg-[#FBF7EC] transition-colors`}
                   >
-                    <td className="py-4 px-6 w-[280px] lg:w-[320px] max-w-[320px]">
+                    <td className="py-4 px-6 w-[280px] lg:w-[320px] max-w-[320px] align-top">
                       <Link
                         href={`/fleets/${row.slug}`}
-                        className="group flex flex-col max-w-[280px]"
+                        className="group flex flex-col max-w-[280px] gap-1"
                       >
-                        <span className="font-semibold text-xl text-[#071E3B] group-hover:text-[#C6A45A] transition-colors font-manrope leading-8">
+                        <span className="font-semibold text-xl text-[#071E3B] group-hover:text-[#C6A45A] transition-colors font-manrope leading-7">
                           {row.name}
                         </span>
-                        <span className="text-xs font-normal text-[#667085] font-manrope leading-5 line-clamp-2 max-w-[270px]">
+                        <span className="text-xs font-normal text-[#667085] font-manrope leading-5 max-w-[270px]">
                           {row.model}
                         </span>
                       </Link>
                     </td>
-                    <td className="py-4 px-4 text-center font-manrope">
+                    <td className="py-4 px-4 text-center font-manrope align-middle">
                       <div className="inline-flex items-center justify-center gap-1.5">
                         <span
                           className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white border border-[#E9ECEF] text-xs font-bold text-[#071E3B]"
@@ -315,13 +317,13 @@ export default function PricingSection() {
                         )}
                       </div>
                     </td>
-                    <td className="py-4 px-4 text-center font-bold text-base text-[#C6A45A] font-manrope leading-6">
+                    <td className="py-4 px-4 text-center font-bold text-base text-[#C6A45A] font-manrope leading-6 align-middle">
                       {row.pointToPoint}
                     </td>
-                    <td className="py-4 px-4 text-center text-sm font-semibold text-[#A77E3C] font-manrope leading-5">
+                    <td className="py-4 px-4 text-center font-bold text-base text-[#C6A45A] font-manrope leading-6 align-middle">
                       {row.charter3h}
                     </td>
-                    <td className="py-4 px-4 text-center text-sm font-semibold text-[#A77E3C] font-manrope leading-5">
+                    <td className="py-4 px-4 text-center font-bold text-base text-[#C6A45A] font-manrope leading-6 align-middle">
                       {row.charter8h}
                     </td>
                   </tr>

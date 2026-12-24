@@ -6,7 +6,11 @@ import { ArrowRight, Check, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useBookingModal } from "@/context/BookingContext";
 import LocationAutocompleteInput from "@/Components/Booking/LocationAutocompleteInput";
-import { getRecommendedFleet } from "@/utils/recommendation";
+import {
+  getRecommendedFleet,
+  clampPassengers,
+  clampLuggage,
+} from "@/utils/recommendation";
 import { getVehicleFareForBooking } from "@/utils/serviceResolver";
 import { resolveSlugFromApiVehicle } from "@/lib/fleetResolver";
 
@@ -31,7 +35,7 @@ export default function BookingCard() {
       : [];
 
   const handlePaxChange = (newPax: number) => {
-    const val = Math.max(1, Math.min(20, newPax));
+    const val = clampPassengers(newPax);
     const rec = getRecommendedFleet(val, bookingData.luggage, bookingData, vehicles);
     updateBookingData({
       passengers: val,
@@ -40,7 +44,7 @@ export default function BookingCard() {
   };
 
   const handleLuggageChange = (newLug: number) => {
-    const val = Math.max(0, Math.min(15, newLug));
+    const val = clampLuggage(newLug);
     const rec = getRecommendedFleet(bookingData.passengers, val, bookingData, vehicles);
     updateBookingData({
       luggage: val,

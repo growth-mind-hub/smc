@@ -3,6 +3,7 @@ import Navbar from "@/Components/Header/Navbar";
 import HeroSection from "@/Components/Hero/HeroSection";
 import HowItWorks from "@/Components/HowItWorks/HowItWorks";
 import StatsSection from "@/Components/Stats/StatsSection";
+import TrustedClientsSection from "@/Components/Corporate/TrustedClientsSection";
 import FleetSection from "@/Components/Fleet/FleetSection";
 import OccasionsSection from "@/Components/Occasions/OccasionsSection";
 import ServicesSection from "@/Components/Services/ServicesSection";
@@ -46,8 +47,8 @@ export default async function Home() {
       {/* 3. Three Simple Steps (How It Works) */}
       <HowItWorks />
 
-      {/* 4. Statistics Ribbon */}
-      <StatsSection />
+      {/* 4. Corporate & Institutional Clients (2-Row Scrolling Strip) */}
+      <TrustedClientsSection variant="home" />
 
       {/* 5. Fleet Grid (Spacious, Clean & Always On Time) */}
       <FleetSection />
@@ -55,7 +56,10 @@ export default async function Home() {
       {/* 6. Why Choose Us / Occasions Banner */}
       <OccasionsSection />
 
-      {/* 7. Rides for Every Need (Services Grid) */}
+      {/* 7. Static Metrics & Ratings Strip */}
+      <StatsSection />
+
+      {/* 8. Rides for Every Need (Services Grid) */}
       <ServicesSection services={services} />
 
       {/* 8. Final CTA */}

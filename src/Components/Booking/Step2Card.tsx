@@ -167,10 +167,10 @@ export default function Step2Card({ isModal = true }: Step2CardProps) {
         <button
           type="button"
           onClick={closeModal}
-          className="absolute top-3.5 right-3.5 sm:top-5 sm:right-5 p-2 rounded-full text-[#667085] hover:text-[#071E3B] hover:bg-slate-100 active:scale-95 transition-all z-20 cursor-pointer"
+          className="absolute top-3.5 right-3.5 sm:top-5 sm:right-5 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 text-[#071E3B] flex items-center justify-center shadow-xs active:scale-95 transition-all z-20 cursor-pointer"
           aria-label="Close modal"
         >
-          <X className="w-4 h-4 sm:w-5 sm:h-5" />
+          <X className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
         </button>
       )}
 

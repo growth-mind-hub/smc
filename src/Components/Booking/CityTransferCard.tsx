@@ -4,7 +4,11 @@ import React from "react";
 import { useBookingModal } from "@/context/BookingContext";
 import { ArrowRight, X } from "lucide-react";
 import LocationAutocompleteInput from "./LocationAutocompleteInput";
-import { getRecommendedFleet } from "@/utils/recommendation";
+import {
+  getRecommendedFleet,
+  clampPassengers,
+  clampLuggage,
+} from "@/utils/recommendation";
 import { getVehicleFareForBooking } from "@/utils/serviceResolver";
 import { resolveSlugFromApiVehicle } from "@/lib/fleetResolver";
 
@@ -42,7 +46,7 @@ export default function CityTransferCard({ isModal = true }: CityTransferCardPro
       : [];
 
   const handlePaxChange = (newPax: number) => {
-    const val = Math.max(1, Math.min(20, newPax));
+    const val = clampPassengers(newPax);
     const rec = getRecommendedFleet(val, bookingData.luggage, bookingData, vehicles);
     updateBookingData({
       passengers: val,
@@ -51,7 +55,7 @@ export default function CityTransferCard({ isModal = true }: CityTransferCardPro
   };
 
   const handleLuggageChange = (newLug: number) => {
-    const val = Math.max(0, Math.min(15, newLug));
+    const val = clampLuggage(newLug);
     const rec = getRecommendedFleet(bookingData.passengers, val, bookingData, vehicles);
     updateBookingData({
       luggage: val,
@@ -97,10 +101,10 @@ export default function CityTransferCard({ isModal = true }: CityTransferCardPro
         <button
           type="button"
           onClick={closeModal}
-          className="absolute top-3.5 right-3.5 sm:top-5 sm:right-5 p-2 rounded-full text-[#667085] hover:text-[#071E3B] hover:bg-slate-100 active:scale-95 transition-all z-20 cursor-pointer"
+          className="absolute top-3.5 right-3.5 sm:top-5 sm:right-5 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 text-[#071E3B] flex items-center justify-center shadow-xs active:scale-95 transition-all z-20 cursor-pointer"
           aria-label="Close modal"
         >
-          <X className="w-4 h-4 sm:w-5 sm:h-5" />
+          <X className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
         </button>
       )}
 

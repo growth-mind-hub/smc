@@ -2,6 +2,17 @@ import { VehicleCard } from "@/types/api";
 import { getVehicleFareForBooking, BookingServiceContext } from "./serviceResolver";
 import { resolveSlugFromApiVehicle } from "@/lib/fleetResolver";
 
+export const MAX_PASSENGERS = 40;
+export const MAX_LUGGAGE = 30;
+
+export function clampPassengers(count: number): number {
+  return Math.max(1, Math.min(MAX_PASSENGERS, count));
+}
+
+export function clampLuggage(count: number): number {
+  return Math.max(0, Math.min(MAX_LUGGAGE, count));
+}
+
 export interface RecommendedFleetResult {
   vehicleId?: number;
   selectedFleet: string;

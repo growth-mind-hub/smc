@@ -138,33 +138,44 @@ export default function AboutPage() {
 
       {/* 3. Our Story */}
       <section className="py-12 sm:py-20 px-4 sm:px-8 lg:px-12 max-w-[1440px] mx-auto w-full flex flex-col gap-12 sm:gap-16">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-center">
-          {/* Text Info */}
-          <div className="flex flex-col items-start gap-4 sm:gap-6">
-            <span className="text-xs font-bold text-[#C6A45A] uppercase tracking-widest font-manrope">
-              {aboutData.story.eyebrow}
-            </span>
-            <h2 className="text-2xl sm:text-4xl font-bold text-[#071E3B] leading-tight font-manrope">
-              {aboutData.story.title}
-            </h2>
-            <div className="flex flex-col gap-3 sm:gap-4 text-sm sm:text-base text-[#667085] leading-relaxed font-manrope">
-              {aboutData.story.paragraphs.map((p, idx) => (
-                <p key={idx}>{p}</p>
-              ))}
+        <div className="flex flex-col gap-6 sm:gap-8">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-center">
+            {/* First Paragraph on Left */}
+            <div className="flex flex-col items-start gap-4 sm:gap-6">
+              <span className="text-xs font-bold text-[#C6A45A] uppercase tracking-widest font-manrope">
+                {aboutData.story.eyebrow}
+              </span>
+              <h2 className="text-2xl sm:text-4xl font-bold text-[#071E3B] leading-tight font-manrope">
+                {aboutData.story.title}
+              </h2>
+              {aboutData.story.paragraphs[0] && (
+                <p className="text-sm sm:text-base text-[#667085] leading-relaxed font-manrope">
+                  {aboutData.story.paragraphs[0]}
+                </p>
+              )}
+            </div>
+
+            {/* Image on Right */}
+            <div className="relative w-full h-72 sm:h-96 lg:h-[420px] rounded-2xl overflow-hidden border-t-[4px] border-[#C6A45A] shadow-xl bg-slate-900">
+              <Image
+                src={aboutData.story.image || "/images/aboutus.webp"}
+                alt="Singapore Maxicabs Chauffeur"
+                fill
+                sizes="(max-width: 1024px) 100vw, 50vw"
+                className="object-cover object-center"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none" />
             </div>
           </div>
 
-          {/* Image */}
-          <div className="relative w-full h-72 sm:h-96 lg:h-[420px] rounded-2xl overflow-hidden border-t-[4px] border-[#C6A45A] shadow-xl bg-slate-900">
-            <Image
-              src={aboutData.story.image || "/images/aboutus.png"}
-              alt="Singapore Maxicabs Chauffeur"
-              fill
-              sizes="(max-width: 1024px) 100vw, 50vw"
-              className="object-cover object-center"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none" />
-          </div>
+          {/* Remaining Paragraphs After Image */}
+          {aboutData.story.paragraphs.length > 1 && (
+            <div className="flex flex-col gap-3 sm:gap-4 text-sm sm:text-base text-[#667085] leading-relaxed font-manrope">
+              {aboutData.story.paragraphs.slice(1).map((p, idx) => (
+                <p key={idx}>{p}</p>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* 4. Why Choose Us (Exactly matching Figma Screenshot) */}
