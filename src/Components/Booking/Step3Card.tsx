@@ -1206,9 +1206,24 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
         )}
 
         {/* Disclaimer & Buttons */}
-        <div className="self-stretch flex flex-col justify-start items-start gap-2 pt-1">
-          <div className="self-stretch text-center text-[#5F6B7A] text-[11px] sm:text-xs font-normal font-manrope leading-4">
-            Singapore trips only — cross-border rides to Malaysia not available.
+        <div className="self-stretch flex flex-col justify-start items-start gap-2.5 pt-1">
+          <div className="self-stretch text-center text-[#5F6B7A] text-[11px] sm:text-xs font-normal font-manrope leading-4 space-y-1">
+            <div>Singapore trips only — cross-border rides to Malaysia not available.</div>
+            <div>
+              By confirming and proceeding with this booking, you agree to{" "}
+              <span className="font-semibold text-[#071E3B]">
+                Singapore Maxicabs&apos; Terms &amp; Conditions
+              </span>{" "}
+              and{" "}
+              <Link
+                href="/privacy-policy"
+                target="_blank"
+                className="font-semibold text-[#071E3B] underline hover:text-[#C6A45A] transition-colors"
+              >
+                Privacy Policy
+              </Link>
+              .
+            </div>
           </div>
           <div className="self-stretch flex items-center gap-2.5 sm:gap-4 w-full">
             <button
