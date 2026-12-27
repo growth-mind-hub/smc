@@ -117,9 +117,11 @@ function slugToTitle(slug: string): string {
  * Normalizes static services from local services.json into NormalizedService format
  */
 export function getLocalServices(): NormalizedService[] {
-  return servicesData.services.map((s, idx) => ({
+  return servicesData.services.map((s, idx) => {
+    const slug = (s.slug || s.id).toLowerCase().trim();
+    return {
     id: s.id,
-    slug: (s.slug || s.id).toLowerCase().trim(),
+    slug,
     title: s.title || slugToTitle(s.slug || s.id),
     subtitle: s.subtitle || "",
     shortDescription: s.shortDescription || s.heroDescription || "",
@@ -146,7 +148,8 @@ export function getLocalServices(): NormalizedService[] {
     metaTitle: (s as any).metaTitle || `${s.title} | Singapore Maxicabs Chauffeur & Charter`,
     metaDescription: (s as any).metaDescription || s.heroDescription || s.shortDescription || "",
     metaKeywords: (s as any).metaKeywords || undefined,
-  }));
+  };
+  });
 }
 
 /**

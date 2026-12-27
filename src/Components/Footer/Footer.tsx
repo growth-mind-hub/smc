@@ -43,7 +43,7 @@ export default function Footer() {
   const brandInfo = {
     name: "SINGAPORE MAXICABS",
     description:
-      "Airport transfers, corporate rides & island-wide maxi cabs at fixed flat rates.",
+      "Limousine Services, Changi Airport Transfers, Maxi Cab Booking",
   };
 
   return (
