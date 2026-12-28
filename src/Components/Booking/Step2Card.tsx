@@ -423,7 +423,8 @@ export default function Step2Card({ isModal = true }: Step2CardProps) {
         <div className="self-stretch flex flex-wrap justify-between items-center gap-2 pt-1">
           <Link
             href="/fleet-pricing"
-            onClick={closeModal}
+            target="_blank"
+            rel="noopener noreferrer"
             className="flex justify-start items-center gap-1 group transition-colors"
           >
             <span className="text-[#667085] group-hover:text-[#071E3B] text-xs sm:text-sm font-normal font-manrope leading-5">

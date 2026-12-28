@@ -235,6 +235,8 @@ export default function BookingCard() {
         <div className="flex items-center justify-between pt-1">
           <Link
             href="/fleet-pricing"
+            target="_blank"
+            rel="noopener noreferrer"
             className="text-white/80 hover:text-white text-xs font-medium font-manrope leading-5 flex items-center gap-1 transition-colors"
           >
             <span>{heroData.bookingForm.viewPricesLabel}</span>
