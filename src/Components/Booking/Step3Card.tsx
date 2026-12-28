@@ -762,22 +762,9 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
 
         {/* Bottom Vehicle Info */}
         <div className="relative z-10 flex flex-col justify-start items-start gap-1 sm:gap-1.5">
-          <div className="self-stretch flex items-center justify-between gap-2 flex-wrap">
-            <span className="text-[#C6A45A] text-[11px] sm:text-sm font-bold font-manrope tracking-wider uppercase">
-              CONFIRMED VEHICLE CLASS
-            </span>
-            <div className="px-2 sm:px-2.5 py-1 bg-[#071E3B]/80 rounded-md border border-white/20 backdrop-blur-md flex items-center gap-1.5 text-white text-[10px] sm:text-xs font-semibold font-manrope shadow-sm">
-              <Users className="w-3 sm:w-3.5 h-3 sm:h-3.5 text-[#C6A45A]" />
-              <span>Max {selectedVehicleObj?.passengerCapacity ?? bookingData.passengers ?? 7} Pax</span>
-              <span className="text-white/60 font-normal">•</span>
-              <Briefcase className="w-3 sm:w-3.5 h-3 sm:h-3.5 text-[#C6A45A]" />
-              <span>
-                {selectedVehicleObj?.luggageCapacity ?? bookingData.luggage ?? 5}{" "}
-                <span className="hidden sm:inline">Bags</span>
-                <span className="sm:hidden">Bags</span>
-              </span>
-            </div>
-          </div>
+          <span className="text-[#C6A45A] text-[11px] sm:text-sm font-bold font-manrope tracking-wider uppercase">
+            CONFIRMED VEHICLE CLASS
+          </span>
           <div className="text-white text-lg sm:text-2xl font-bold font-manrope leading-tight tracking-tight drop-shadow-sm">
             {selectedVehicleObj?.name || bookingData.selectedFleet || "Singapore Maxi Cab"}
           </div>
