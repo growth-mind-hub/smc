@@ -1151,7 +1151,7 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
                     <div className="text-xs sm:text-sm font-bold text-[#071E3B] font-manrope">
                       Stripe
                     </div>
-                    <span className="inline-flex w-fit px-1.5 py-0.5 rounded bg-red-100 text-red-700 text-[9px] font-extrabold uppercase tracking-wide">
+                    <span className="inline-flex w-fit px-1.5 py-0.5 rounded bg-[#F4EAD1] text-[#8A5A00] text-[9px] font-extrabold uppercase tracking-wide">
                       +10% Surcharge
                     </span>
                   </div>
@@ -1176,10 +1176,10 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
 
           {/* Surcharge Notice Banner ONLY when Stripe is selected */}
           {selectedPaymentMethod === "stripe" && (
-            <div className="p-3 bg-red-50/80 border border-red-200/80 rounded-xl flex items-start gap-2.5 text-xs text-red-700 font-manrope animate-in fade-in duration-200">
-              <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+            <div className="p-3 bg-[#FBF7EC] border border-[#C6A45A]/60 rounded-xl flex items-start gap-2.5 text-xs text-[#5F6B7A] font-manrope animate-in fade-in duration-200">
+              <AlertCircle className="w-4 h-4 text-[#A77E3C] shrink-0 mt-0.5" />
               <div className="flex-1 leading-snug">
-                <strong className="text-red-950">Stripe Payment Notice:</strong> A <strong>10% payment gateway surcharge</strong> applies for transactions processed via Stripe (charged by gateway and calculated at final checkout). For <strong>0% surcharge</strong>, please select <strong>PayNow</strong>.
+                <strong className="text-[#071E3B]">Stripe Payment Notice:</strong> A <strong className="text-[#071E3B]">10% payment gateway surcharge</strong> applies for transactions processed via Stripe (charged by gateway and calculated at final checkout). For <strong className="text-[#16803C]">0% surcharge</strong>, please select <strong className="text-[#071E3B]">PayNow</strong>.
               </div>
             </div>
           )}
