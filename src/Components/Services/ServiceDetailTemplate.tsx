@@ -153,8 +153,7 @@ export default function ServiceDetailTemplate({ service }: { service: ServiceDet
       ...(service?.featuredImageUrl ? [service.featuredImageUrl] : []),
       ...(service?.galleryImages || []),
     ].filter((u): u is string => typeof u === "string" && u.trim().length > 0);
-    const unique = Array.from(new Set(merged));
-    return unique.length > 0 ? unique : ["/images/Home/Hero_tab.png"];
+    return Array.from(new Set(merged));
   }, [service?.featuredImageUrl, service?.galleryImages]);
 
   return (
@@ -163,15 +162,17 @@ export default function ServiceDetailTemplate({ service }: { service: ServiceDet
       <section className="w-full bg-[#071E3B] text-white py-12 sm:py-20 px-4 sm:px-8 lg:px-12 relative overflow-hidden">
         {/* Background Image & Overlay */}
         <div className="absolute inset-0 z-0">
-          <Image
-            src={resolvedGalleryImages[0]}
-            alt={service?.title || "Singapore Maxi Cab Service"}
-            fill
-            unoptimized
-            priority
-            sizes="100vw"
-            className="object-cover object-center opacity-40"
-          />
+          {resolvedGalleryImages.length > 0 && (
+            <Image
+              src={resolvedGalleryImages[0]}
+              alt={service?.title || "Singapore Maxi Cab Service"}
+              fill
+              unoptimized
+              priority
+              sizes="100vw"
+              className="object-cover object-center opacity-40"
+            />
+          )}
           <div className="absolute inset-0 bg-gradient-to-r from-[#071E3B] via-[#071E3B]/90 to-[#071E3B]/75 pointer-events-none" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#071E3B] via-transparent to-[#071E3B]/40 pointer-events-none" />
         </div>

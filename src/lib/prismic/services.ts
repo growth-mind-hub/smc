@@ -329,6 +329,18 @@ export async function getPrismicServices(): Promise<NormalizedService[]> {
   return getLocalServices();
 }
 
+const SERVICE_UID_ALIASES: Record<string, string> = {
+  "corporate-business-transport": "corporate-business",
+  "wedding-transport": "weddings-special-occasions",
+  "mice-events-transport": "mice-events-charter",
+};
+
+const CANONICAL_SERVICE_SLUGS: Record<string, string> = {
+  "corporate-business": "corporate-business-transport",
+  "weddings-special-occasions": "wedding-transport",
+  "mice-events-charter": "mice-events-transport",
+};
+
 /**
  * Fetch a single service by slug from Prismic with case-insensitive and URL-safe fallback
  */
@@ -340,11 +352,13 @@ export async function getPrismicServiceBySlug(rawSlug: string): Promise<Normaliz
   // Clean and decode slug (handle %20, uppercase, trailing slashes)
   const decoded = decodeURIComponent(rawSlug).trim().toLowerCase();
   const slug = decoded.replace(/\/+$/, "");
+  const prismicUid = SERVICE_UID_ALIASES[slug] || slug;
+  const canonicalSlug = CANONICAL_SERVICE_SLUGS[slug] || slug;
 
   try {
     const client = createClient();
-    // 1. Direct UID match
-    const doc = await client.getByUID("service", slug);
+    // 1. Direct UID match (also checking Prismic legacy UID aliases)
+    const doc = await client.getByUID("service", prismicUid);
     if (doc) {
       return mapPrismicService(doc);
     }
@@ -355,7 +369,11 @@ export async function getPrismicServiceBySlug(rawSlug: string): Promise<Normaliz
   try {
     const allServices = await getPrismicServices();
     const matched = allServices.find(
-      (s) => s.slug === slug || s.id.toLowerCase() === slug
+      (s) =>
+        s.slug === slug ||
+        s.slug === prismicUid ||
+        s.slug === canonicalSlug ||
+        s.id.toLowerCase() === slug
     );
     if (matched) {
       return matched;
@@ -366,6 +384,11 @@ export async function getPrismicServiceBySlug(rawSlug: string): Promise<Normaliz
 
   // Fallback to local data
   const localList = getLocalServices();
-  const found = localList.find((s) => s.slug === slug || s.id.toLowerCase() === slug);
+  const found = localList.find(
+    (s) =>
+      s.slug === slug ||
+      s.slug === canonicalSlug ||
+      s.id.toLowerCase() === slug
+  );
   return found || null;
 }

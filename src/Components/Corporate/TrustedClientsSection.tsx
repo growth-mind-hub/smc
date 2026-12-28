@@ -117,7 +117,7 @@ export default function TrustedClientsSection({
   }
 
   return (
-    <div className="flex flex-col gap-6 sm:gap-8 pt-2 border-t border-slate-100">
+    <div className="flex flex-col gap-6 sm:gap-8 pt-8 sm:pt-12 mt-2 border-t border-slate-100">
       <div className="text-center flex flex-col items-center gap-2 max-w-2xl mx-auto">
         <span className="text-xs font-bold text-[#C6A45A] uppercase tracking-widest font-manrope">
           Trusted By Leading Organizations

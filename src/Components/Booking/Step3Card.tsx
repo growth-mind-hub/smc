@@ -1117,18 +1117,15 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
             >
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-lg bg-[#071E3B] text-[#C6A45A] flex items-center justify-center shrink-0">
-                    <QrCode className="w-4 h-4 text-[#C6A45A]" />
+                  <div className="w-8 h-8 rounded-lg bg-[#071E3B] text-white flex items-center justify-center shrink-0">
+                    <QrCode className="w-4 h-4 text-white" />
                   </div>
-                  <div>
-                    <div className="text-xs sm:text-sm font-bold text-[#071E3B] font-manrope flex items-center gap-1.5">
-                      <span>PayNow</span>
-                      <span className="px-1.5 py-0.5 rounded bg-emerald-100 text-[#16803C] text-[9px] font-extrabold uppercase tracking-wide">
-                        0% Surcharge
-                      </span>
+                  <div className="flex flex-col gap-0.5">
+                    <div className="text-xs sm:text-sm font-bold text-[#071E3B] font-manrope">
+                      PayNow
                     </div>
-                    <span className="text-[10px] text-[#8A5A00] font-bold uppercase tracking-wider font-manrope">
-                      SGQR · Direct Transfer
+                    <span className="inline-flex w-fit px-1.5 py-0.5 rounded bg-emerald-100 text-[#16803C] text-[9px] font-extrabold uppercase tracking-wide">
+                      0% Surcharge
                     </span>
                   </div>
                 </div>
@@ -1149,7 +1146,7 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
               </div>
             </div>
 
-            {/* Option 2: Credit / Debit Card (Stripe) */}
+            {/* Option 2: Stripe */}
             <div
               onClick={() => setSelectedPaymentMethod("stripe")}
               className={`p-3.5 rounded-xl border-2 transition-all cursor-pointer flex flex-col justify-between gap-2 text-left relative ${
@@ -1160,18 +1157,15 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
             >
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-lg bg-[#071E3B] text-[#C6A45A] flex items-center justify-center shrink-0">
-                    <CreditCard className="w-4 h-4 text-[#C6A45A]" />
+                  <div className="w-8 h-8 rounded-lg bg-[#071E3B] text-white flex items-center justify-center shrink-0">
+                    <CreditCard className="w-4 h-4 text-white" />
                   </div>
-                  <div>
-                    <div className="text-xs sm:text-sm font-bold text-[#071E3B] font-manrope flex items-center gap-1.5">
-                      <span>Credit / Debit Card</span>
-                      <span className="px-1.5 py-0.5 rounded bg-amber-100 text-[#8A5A00] text-[9px] font-extrabold uppercase tracking-wide">
-                        +10% Surcharge
-                      </span>
+                  <div className="flex flex-col gap-0.5">
+                    <div className="text-xs sm:text-sm font-bold text-[#071E3B] font-manrope">
+                      Stripe
                     </div>
-                    <span className="text-[10px] text-[#071E3B] font-bold uppercase tracking-wider font-manrope">
-                      Stripe Global Checkout
+                    <span className="inline-flex w-fit px-1.5 py-0.5 rounded bg-red-100 text-red-700 text-[9px] font-extrabold uppercase tracking-wide">
+                      +10% Surcharge
                     </span>
                   </div>
                 </div>
@@ -1186,7 +1180,7 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
               <p className="text-[11px] text-[#5F6B7A] font-manrope leading-snug">
                 Visa, Mastercard, AMEX &amp; Apple Pay. Secure instant digital checkout invoice emailed.
               </p>
-              <div className="text-[10px] text-[#8A5A00] font-semibold font-manrope flex items-center gap-1">
+              <div className="text-[10px] text-emerald-700 font-bold font-manrope flex items-center gap-1">
                 <ShieldCheck className="w-3 h-3 text-emerald-600" />
                 <span>256-Bit SSL Encrypted</span>
               </div>
@@ -1195,10 +1189,10 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
 
           {/* Surcharge Notice Banner ONLY when Stripe is selected */}
           {selectedPaymentMethod === "stripe" && (
-            <div className="p-3 bg-amber-50 border border-amber-200/80 rounded-xl flex items-start gap-2.5 text-xs text-[#8A5A00] font-manrope animate-in fade-in duration-200">
-              <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+            <div className="p-3 bg-red-50/80 border border-red-200/80 rounded-xl flex items-start gap-2.5 text-xs text-red-700 font-manrope animate-in fade-in duration-200">
+              <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
               <div className="flex-1 leading-snug">
-                <strong className="text-[#071E3B]">Stripe Card Payment Notice:</strong> A <strong>10% payment gateway surcharge</strong> applies for credit/debit card transactions processed via Stripe (charged by gateway and calculated at final checkout). For <strong>0% surcharge</strong>, please select <strong>PayNow</strong>.
+                <strong className="text-red-950">Stripe Payment Notice:</strong> A <strong>10% payment gateway surcharge</strong> applies for transactions processed via Stripe (charged by gateway and calculated at final checkout). For <strong>0% surcharge</strong>, please select <strong>PayNow</strong>.
               </div>
             </div>
           )}
@@ -1207,12 +1201,12 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
 
         {/* Disclaimer & Buttons */}
         <div className="self-stretch flex flex-col justify-start items-start gap-2.5 pt-1">
-          <div className="self-stretch text-center text-[#5F6B7A] text-[11px] sm:text-xs font-normal font-manrope leading-4 space-y-1">
+          <div className="self-stretch text-center text-[#5F6B7A] text-[11px] sm:text-xs font-normal font-manrope leading-4 space-y-2 pb-1">
             <div>Singapore trips only — cross-border rides to Malaysia not available.</div>
             <div>
-              By confirming and proceeding with this booking, you agree to{" "}
+              By proceeding with this booking, you agree to{" "}
               <span className="font-semibold text-[#071E3B]">
-                Singapore Maxicabs&apos; Terms &amp; Conditions
+                Terms &amp; Conditions
               </span>{" "}
               and{" "}
               <Link
@@ -1269,18 +1263,18 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
                 </>
               ) : isSameNightDispatch ? (
                 <>
-                  <span>Confirm via WhatsApp (${totalFare}.00 SGD)</span>
-                  <WhatsAppIcon className="w-4 h-4 shrink-0" />
+                  <span>Confirm via WhatsApp (${totalFare})</span>
+                  <WhatsAppIcon className="w-4 h-4 text-white shrink-0" />
                 </>
               ) : selectedPaymentMethod === "paynow" ? (
                 <>
-                  <span>Proceed via PayNow (${totalFare}.00 SGD)</span>
-                  <QrCode className="w-4 h-4 text-[#C6A45A] shrink-0" />
+                  <span>Pay via PayNow · ${totalFare} SGD</span>
+                  <QrCode className="w-4 h-4 text-white shrink-0" />
                 </>
               ) : (
                 <>
-                  <span>Proceed to Card Checkout (${totalFare}.00 SGD)</span>
-                  <CreditCard className="w-4 h-4 text-[#C6A45A] shrink-0" />
+                  <span>Pay via Stripe · ${totalFare} SGD</span>
+                  <CreditCard className="w-4 h-4 text-white shrink-0" />
                 </>
               )}
             </button>
@@ -1291,7 +1285,8 @@ export default function Step3Card({ isModal = true }: Step3CardProps) {
         <div className="self-stretch flex flex-wrap justify-between items-center gap-2 pt-1">
           <Link
             href="/fleet-pricing"
-            onClick={closeModal}
+            target="_blank"
+            rel="noopener noreferrer"
             className="flex justify-start items-center gap-1 group transition-colors"
           >
             <span className="text-[#667085] group-hover:text-[#071E3B] text-xs sm:text-sm font-normal font-manrope leading-5">
