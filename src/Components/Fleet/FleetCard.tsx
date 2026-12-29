@@ -37,6 +37,11 @@ export interface Vehicle {
 export default function FleetCard({ vehicle }: { vehicle: Vehicle }) {
   const { openModal } = useBookingModal();
   const slug = vehicle.slug || vehicle.id;
+  const [failedSrc, setFailedSrc] = React.useState<string | null>(null);
+  const resolvedSrc =
+    failedSrc === vehicle.image
+      ? "/images/Cab.png"
+      : vehicle.image || "/images/Cab.png";
 
   const handleReserve = () => {
     openModal({
@@ -69,11 +74,17 @@ export default function FleetCard({ vehicle }: { vehicle: Vehicle }) {
           className="block relative w-full h-52 sm:h-64 bg-[#071E3B] overflow-hidden cursor-pointer"
         >
           <Image
-            src={vehicle.image || "/images/Cab.png"}
+            src={resolvedSrc}
             alt={vehicle.name}
             fill
+            unoptimized
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
             className="object-cover group-hover:scale-105 transition-transform duration-500 rounded-t-2xl sm:rounded-t-[20px]"
+            onError={() => {
+              if (vehicle.image && resolvedSrc !== "/images/Cab.png") {
+                setFailedSrc(vehicle.image);
+              }
+            }}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#071E3B]/85 via-transparent to-transparent pointer-events-none" />
 

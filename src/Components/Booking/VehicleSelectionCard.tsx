@@ -87,6 +87,7 @@ export default function VehicleSelectionCard({ isModal = true }: VehicleSelectio
         );
 
         const isRecommended =
+          (v.recommendation === true && fitInfo.fits) ||
           recommendedInfo.selectedFleetSlug === slug ||
           recommendedInfo.vehicleId === v.id;
 

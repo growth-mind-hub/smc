@@ -292,11 +292,10 @@ export function BookingModalProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const fetchRecommendation = async () => {
+    const currentCap = Math.max(1, bookingData.passengers ?? 1);
+    const currentLug = Math.max(0, bookingData.luggage ?? 0);
     try {
-      const res = await getVehicleRecommendation(
-        bookingData.passengers || 7,
-        bookingData.luggage || 5
-      );
+      const res = await getVehicleRecommendation(currentCap, currentLug);
       if (res && res.data && res.data.length > 0) {
         const cleanData = res.data.filter(
           (v) => !(v.name || "").toLowerCase().includes("test")
@@ -306,9 +305,6 @@ export function BookingModalProvider({ children }: { children: ReactNode }) {
         const recommendedVehicle =
           (recId != null ? cleanData.find((v) => v.id === recId) : undefined) ||
           cleanData.find((v) => v.recommendation === true);
-
-        const currentCap = bookingData.passengers || 7;
-        const currentLug = bookingData.luggage || 5;
 
         if (
           recommendedVehicle &&
@@ -342,8 +338,8 @@ export function BookingModalProvider({ children }: { children: ReactNode }) {
     } catch {
       // Local capacity-based recommendation fallback strictly matching backend API pricing
       const rec = getRecommendedFleet(
-        bookingData.passengers || 7,
-        bookingData.luggage || 5,
+        currentCap,
+        currentLug,
         bookingData,
         vehicles
       );

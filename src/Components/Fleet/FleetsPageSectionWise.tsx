@@ -71,7 +71,7 @@ export default function FleetsPageSectionWise({ initialVehicles = [] }: FleetsPa
           <section id="executive-travel" className="flex flex-col gap-8 sm:gap-10">
             <div className="flex flex-col gap-3 max-w-3xl">
               <span className="text-[#C6A45A] text-xs sm:text-sm font-bold font-manrope tracking-wider uppercase">
-                EXECUTIVE TRAVEL · VIP MINIBUSES &amp; MPVS
+                EXECUTIVE TRAVEL · VIP MINIBUSES &amp; LIMOUSINES
               </span>
               <h2 className="text-2xl sm:text-4xl lg:text-5xl font-bold font-manrope text-[#071E3B] leading-tight">
                 Travel in Executive Comfort
@@ -97,7 +97,7 @@ export default function FleetsPageSectionWise({ initialVehicles = [] }: FleetsPa
           </section>
         )}
 
-        {/* Section B: Maxi Cabs & MPVs */}
+        {/* Section B: Maxi Cabs & Limousines */}
         {(showSkeleton || maxiCabs.length > 0) && (
           <section id="maxi-cabs" className="flex flex-col gap-8 sm:gap-10">
             <div className="flex flex-col gap-3 max-w-3xl">

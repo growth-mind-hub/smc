@@ -1,13 +1,13 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { NormalizedService, getLocalServices } from "@/lib/prismic/services";
+import { NormalizedService } from "@/lib/prismic/services";
 
 let cachedServices: NormalizedService[] | null = null;
 
 export function useServices() {
   const [services, setServices] = useState<NormalizedService[]>(() => {
-    return cachedServices || getLocalServices();
+    return cachedServices || [];
   });
   const [isLoading, setIsLoading] = useState(!cachedServices);
 

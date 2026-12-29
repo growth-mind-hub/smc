@@ -1,6 +1,5 @@
 import { asText } from "@prismicio/client";
 import { createClient } from "@/prismicio";
-import servicesData from "@/data/services.json";
 
 export interface ServicePricing {
   vehicle: string;
@@ -114,45 +113,6 @@ function slugToTitle(slug: string): string {
 }
 
 /**
- * Normalizes static services from local services.json into NormalizedService format
- */
-export function getLocalServices(): NormalizedService[] {
-  return servicesData.services.map((s, idx) => {
-    const slug = (s.slug || s.id).toLowerCase().trim();
-    return {
-    id: s.id,
-    slug,
-    title: s.title || slugToTitle(s.slug || s.id),
-    subtitle: s.subtitle || "",
-    shortDescription: s.shortDescription || s.heroDescription || "",
-    heroDescription: s.heroDescription || s.shortDescription || "",
-    heroDescriptionRichText: null,
-    paragraphsRichText: null,
-    paragraphs: Array.isArray((s as any).paragraphs) && (s as any).paragraphs.length > 0
-      ? (s as any).paragraphs
-      : [
-          s.heroDescription || s.shortDescription || "",
-          "Every trip includes a licensed English-fluent chauffeur, fixed flat pricing with zero surge fees, and 24/7 Singapore dispatch coordination via WhatsApp.",
-        ].filter(Boolean),
-    icon: normalizeServiceIcon(s.icon),
-    tags: Array.isArray(s.tags) ? s.tags : [],
-    inclusions: Array.isArray(s.inclusions) && s.inclusions.length > 0 ? s.inclusions : DEFAULT_SERVICE_INCLUSIONS,
-    pricing: Array.isArray(s.pricing) && s.pricing.length > 0 ? s.pricing : DEFAULT_SERVICE_PRICING,
-    faqs: Array.isArray(s.faqs) && s.faqs.length > 0 ? s.faqs : DEFAULT_SERVICE_FAQS,
-    fleetPlateNumbers: Array.isArray((s as any).fleetNumbers) ? (s as any).fleetNumbers : [],
-    startingPrice: s.pricing?.[0]?.rate ? `From ${s.pricing[0].rate}` : "From $65 SGD",
-    displayOrder: idx + 1,
-    isFeatured: idx < 4,
-    featuredImageUrl: "",
-    galleryImages: [],
-    metaTitle: (s as any).metaTitle || `${s.title} | Singapore Maxicabs Chauffeur & Charter`,
-    metaDescription: (s as any).metaDescription || s.heroDescription || s.shortDescription || "",
-    metaKeywords: (s as any).metaKeywords || undefined,
-  };
-  });
-}
-
-/**
  * Maps a Prismic service document to NormalizedService with defensive checks
  */
 function mapPrismicService(doc: any): NormalizedService {
@@ -213,41 +173,18 @@ function mapPrismicService(doc: any): NormalizedService {
         .filter((p: string) => p.length > 0)
     : [];
 
-  // Match local service for pricing & FAQ fallbacks if available
-  const localMatch = servicesData.services.find(
-    (s) =>
-      (s.slug || s.id).toLowerCase() === slug ||
-      s.title.toLowerCase() === title.toLowerCase()
-  );
-
-  const fleetPlateNumbers =
-    prismicFleetPlates.length > 0
-      ? prismicFleetPlates
-      : Array.isArray((localMatch as any)?.fleetNumbers)
-      ? ((localMatch as any).fleetNumbers as string[])
-      : [];
+  const fleetPlateNumbers = prismicFleetPlates;
 
   const inclusions =
     prismicInclusions.length > 0
       ? prismicInclusions
-      : localMatch?.inclusions && localMatch.inclusions.length > 0
-      ? localMatch.inclusions
       : DEFAULT_SERVICE_INCLUSIONS;
 
-  const pricing =
-    localMatch?.pricing && localMatch.pricing.length > 0
-      ? localMatch.pricing
-      : DEFAULT_SERVICE_PRICING;
+  const pricing = DEFAULT_SERVICE_PRICING;
 
-  const faqs =
-    localMatch?.faqs && localMatch.faqs.length > 0
-      ? localMatch.faqs
-      : DEFAULT_SERVICE_FAQS;
+  const faqs = DEFAULT_SERVICE_FAQS;
 
-  const tags =
-    localMatch?.tags && localMatch.tags.length > 0
-      ? localMatch.tags
-      : [subtitle, startingPrice].filter(Boolean);
+  const tags = [subtitle, startingPrice].filter(Boolean);
 
   const metaTitle =
     (typeof doc.data?.meta_title === "string" && doc.data.meta_title.trim()) ||
@@ -259,10 +196,7 @@ function mapPrismicService(doc: any): NormalizedService {
     shortDescription;
 
   const docParagraphs = doc.data?.paragraphs;
-  const fallbackParagraphs =
-    localMatch && Array.isArray((localMatch as any).paragraphs) && (localMatch as any).paragraphs.length > 0
-      ? ((localMatch as any).paragraphs as string[])
-      : [
+  const fallbackParagraphs = [
           heroDescription,
           "Every journey is backed by our licensed Singapore chauffeurs, spacious sanitized vehicles, and guaranteed fixed flat rates with ERP tolls included.",
         ].filter(Boolean);
@@ -325,8 +259,8 @@ export async function getPrismicServices(): Promise<NormalizedService[]> {
     console.warn("Prismic services query returned no data or failed; falling back to local data:", error);
   }
 
-  // Graceful fallback to local data
-  return getLocalServices();
+  // Return empty array if Prismic has no data
+  return [];
 }
 
 const SERVICE_UID_ALIASES: Record<string, string> = {
@@ -382,13 +316,5 @@ export async function getPrismicServiceBySlug(rawSlug: string): Promise<Normaliz
     // Proceed to local fallback
   }
 
-  // Fallback to local data
-  const localList = getLocalServices();
-  const found = localList.find(
-    (s) =>
-      s.slug === slug ||
-      s.slug === canonicalSlug ||
-      s.id.toLowerCase() === slug
-  );
-  return found || null;
+  return null;
 }

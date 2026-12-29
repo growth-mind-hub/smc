@@ -140,7 +140,15 @@ export function getRecommendedFleet(
     }
   }
 
-  // Sort ascending by passenger capacity, then luggage capacity, then fare
+  // 1. Honor backend `recommendation === true` flag when it fits the group & wheelchair requirement
+  const backendRecommended = candidates.find(
+    (v) =>
+      v.recommendation === true &&
+      (v.passengerCapacity ?? 0) >= passengers &&
+      (v.luggageCapacity ?? 0) >= luggage
+  );
+
+  // 2. Fallback: sort ascending by passenger capacity, then luggage capacity, then fare
   const sorted = [...candidates].sort((a, b) => {
     const paxDiff = (a.passengerCapacity ?? 0) - (b.passengerCapacity ?? 0);
     if (paxDiff !== 0) return paxDiff;
@@ -154,11 +162,13 @@ export function getRecommendedFleet(
 
   // Find smallest vehicle that fits both passenger and luggage counts
   const bestFit =
+    backendRecommended ||
     sorted.find(
       (v) =>
         (v.passengerCapacity ?? 0) >= passengers &&
         (v.luggageCapacity ?? 0) >= luggage
-    ) || sorted[sorted.length - 1];
+    ) ||
+    sorted[sorted.length - 1];
 
   return {
     vehicleId: bestFit.id,

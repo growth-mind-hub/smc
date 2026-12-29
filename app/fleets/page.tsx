@@ -7,7 +7,7 @@ import { fetchLiveVehicles } from "@/lib/fleetResolver";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "Our Fleet | Sedans, MPVs, Minibuses & Coaches Singapore",
+  title: "Our Fleet | Sedans, Limousines, Minibuses & Coaches Singapore",
   description:
     "Explore our Singapore transport fleet, including Mercedes sedans, Toyota Alphard, Vito, V-Class, minibuses, wheelchair maxi cabs and 23 to 40 seater coaches.",
   keywords:
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     canonical: "https://www.singaporemaxicabs.com.sg/fleets",
   },
   openGraph: {
-    title: "Our Fleet | Sedans, MPVs, Minibuses & Coaches Singapore",
+    title: "Our Fleet | Sedans, Limousines, Minibuses & Coaches Singapore",
     description:
       "Explore our Singapore transport fleet, including Mercedes sedans, Toyota Alphard, Vito, V-Class, minibuses, wheelchair maxi cabs and 23 to 40 seater coaches.",
     url: "https://www.singaporemaxicabs.com.sg/fleets",

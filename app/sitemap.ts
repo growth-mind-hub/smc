@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { fetchLiveVehicles, resolveSlugFromApiVehicle } from "@/lib/fleetResolver";
-import servicesData from "@/data/services.json";
+import { getPrismicServices } from "@/lib/prismic/services";
 
 const BASE_URL = "https://www.singaporemaxicabs.com.sg";
 
@@ -66,8 +66,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
-  // Service detail routes
-  const serviceRoutes: MetadataRoute.Sitemap = servicesData.services.map((s) => ({
+  // Live service detail routes from Prismic
+  const prismicServices = await getPrismicServices();
+  const serviceRoutes: MetadataRoute.Sitemap = prismicServices.map((s) => ({
     url: `${BASE_URL}/services/${s.slug || s.id}`,
     lastModified: now,
     changeFrequency: "weekly",
