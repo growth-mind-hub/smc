@@ -35,13 +35,13 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: "/favicon.ico?v=2", sizes: "any" },
-      { url: "/app-icon.png?v=2", type: "image/png" },
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/app-icon.png", type: "image/png" },
     ],
     apple: [
-      { url: "/app-icon.png?v=2", sizes: "180x180", type: "image/png" },
+      { url: "/apple-icon.png", sizes: "180x180", type: "image/png" },
     ],
-    shortcut: ["/favicon.ico?v=2"],
+    shortcut: ["/favicon.ico"],
   },
   openGraph: {
     title: "Singapore Maxicabs | Premium Maxi Cab & Luxury Chauffeur Service",
